@@ -1,0 +1,3445 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
+  <meta name="theme-color" content="#071311" />
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.0)</title>
+  <style>
+    :root {
+      --bg-main: #071311;
+      --bg-card: #0d1f1c;
+      --bg-card-2: #112824;
+      --bg-input: #091815;
+      --border: #1e3d37;
+      --border-strong: #2b544c;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], input[type="url"], input[type="month"], select, textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    /* 頂部標題列 */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .bus-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin: 0;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .ver-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 月份切換器 */
+    .month-switcher {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .month-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .month-btn:hover {
+      background: var(--bg-card-2);
+      color: #fff;
+    }
+
+    .month-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #34d399;
+      padding: 0 5px;
+      white-space: nowrap;
+    }
+
+    /* PWA 安裝提示列 */
+    .pwa-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(245, 158, 11, 0.12) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    /* 卡片基礎樣式 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    /* 個人底薪與屏蔽快捷列 */
+    .salary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #0d1f1c 0%, #122b26 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .salary-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .salary-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .salary-sub-rate {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .privacy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-strong);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .privacy-btn.masked {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    /* 預覽環境提示條 */
+    .env-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: #fcd34d;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    /* 月結總覽卡片 */
+    .summary-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: block;
+    }
+
+    .summary-total {
+      font-size: 26px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .hours-box {
+      text-align: right;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+    }
+
+    .hours-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
+      display: block;
+    }
+
+    .hours-sub {
+      font-size: 10px;
+      color: var(--text-sub);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .stat-item span:first-child {
+      font-size: 10px;
+      color: var(--text-sub);
+      display: block;
+    }
+
+    .stat-item span:last-child {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* 每月獎金選擇列 */
+    .bonus-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .bonus-btns {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .bonus-pill {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .bonus-pill.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+      font-weight: 800;
+    }
+
+    /* 多選工具列 */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-outline {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-emerald {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald);
+      color: #052e16;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-dark);
+      color: #fff;
+    }
+
+    /* 每日列表卡片 */
+    .day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .day-card.has-data {
+      border-color: #264d45;
+      background: linear-gradient(135deg, #0d1f1c 0%, #122b26 100%);
+    }
+
+    .day-card.selected {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .day-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: #052e16;
+    }
+
+    .check-box.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .date-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 日期數字永遠保持純白色，僅星期日及香港公眾假期之下方星期標籤顯示珊瑚紅 */
+    .date-num {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #f8fafc;
+    }
+
+    .date-wk {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .date-box.red-day .date-wk {
+      color: #f87171;
+      font-weight: 800;
+    }
+
+    .day-mid {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .day-time-line {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-empty-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .tag-emerald { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .tag-amber { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .tag-sky { background: var(--sky-soft); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-purple { background: var(--purple-soft); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.3); }
+    .tag-red { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .tag-slate { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+
+    .day-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .day-delta {
+      font-size: 14px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .day-delta.neg {
+      color: #f87171;
+    }
+
+    .day-delta.zero {
+      color: var(--text-muted);
+    }
+
+    /* 批量操作底部懸浮條 */
+    .batch-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: #122b26;
+      border: 1px solid var(--emerald);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      z-index: 40;
+    }
+
+    /* 底部導覽列 */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(7, 19, 17, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+    }
+
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: var(--radius-md);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-item.active {
+      color: #34d399;
+      background: var(--emerald-soft);
+    }
+
+    /* 彈窗遮罩與抽屜 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 7, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 9999;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .autosave-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      color: #34d399;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 10px 0 6px;
+      display: block;
+    }
+
+    .seg-grid {
+      display: grid;
+      gap: 6px;
+    }
+
+    .seg-6 { grid-template-columns: repeat(3, 1fr); }
+    .seg-5 { grid-template-columns: repeat(5, 1fr); }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-btn {
+      padding: 8px 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+      font-weight: 800;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .preset-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .time-input {
+      font-size: 18px !important;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    /* 開關列 */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .toggle-row.active {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .toggle-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .switch-pill {
+      width: 42px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: #1e3d37;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .switch-pill.on {
+      background: var(--emerald);
+    }
+
+    .switch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.15s ease;
+    }
+
+    .switch-pill.on .switch-dot {
+      transform: translateX(18px);
+    }
+
+    .preview-banner {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* 主畫面圖示預覽卡片 */
+    .icon-showcase {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #091815 0%, #102a25 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .app-icon-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #112824;
+      border: 1px solid var(--emerald);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10001;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">已更新</div>
+
+  <div class="app-shell">
+    <!-- 頂部品牌與月份切換 -->
+    <header class="top-header">
+      <div class="brand-left">
+        <div class="bus-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="15" rx="3" />
+            <path d="M4 10h16M4 14h16M8 18v2M16 18v2M7 6.5h10" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title-row">
+            <h1 class="brand-title">KLC SimBusLo</h1>
+            <span class="ver-pill">v1.0</span>
+          </div>
+          <p class="brand-sub">九龍城巴士佬模擬器 · 非官方個人估算</p>
+        </div>
+      </div>
+
+      <div class="month-switcher">
+        <button type="button" class="month-btn" onclick="changeMonth(-1)" aria-label="上一個月">‹</button>
+        <span id="currentMonthLabel" class="month-label tabular">2026年 12月</span>
+        <button type="button" class="month-btn" onclick="changeMonth(1)" aria-label="下一個月">›</button>
+      </div>
+    </header>
+
+    <!-- PWA 加至主畫面提示列（非全螢幕獨立模式時顯示） -->
+    <div id="pwaInstallBanner" class="pwa-banner hidden">
+      <span>📲 加至主畫面，變身全螢幕真 App</span>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="btn-emerald" style="padding:4px 9px; font-size:11px;" onclick="openInstallGuideModal()">預覽圖示及教學</button>
+        <button type="button" style="color:var(--text-sub); font-size:12px; padding:2px 4px;" onclick="dismissPwaBanner()">✕</button>
+      </div>
+    </div>
+
+    <!-- 個人底薪與一鍵屏蔽快捷列 -->
+    <div class="salary-bar">
+      <button type="button" class="salary-info" style="text-align:left; flex:1;" onclick="openQuickSalaryModal()" title="點擊設定或調整薪金生效期">
+        <span id="payModeBadge" class="mode-badge">月薪制</span>
+        <span id="headerSalaryVal" class="salary-val tabular">$20,956</span>
+        <span id="headerRateSub" class="salary-sub-rate tabular">1水 $65.49</span>
+        <span id="headerEffectiveTag" class="tag tag-sky hidden" style="font-size:10px;"></span>
+        <span style="font-size:11px; color:#34d399; font-weight:700;">✎ 調薪</span>
+      </button>
+      <button type="button" id="privacyToggleBtn" class="privacy-btn" onclick="togglePrivacyMask()">
+        <span id="privacyBtnIcon">🙈</span>
+        <span id="privacyBtnText">屏蔽</span>
+      </button>
+    </div>
+
+    <!-- 預覽環境提醒（僅在對話內嵌預覽視窗時顯示） -->
+    <div id="previewEnvBanner" class="env-banner hidden">
+      <span>💡</span>
+      <span>你而家喺對話「預覽視窗」試用緊，關閉預覽會重設；下載並改名做 <strong>index.html</strong> 放上 <strong>GitHub Pages</strong> 後，所有資料就會永久自動保存。</span>
+    </div>
+
+    <!-- ==================== 分頁 1：每日記錄 ==================== -->
+    <main id="tabRecords">
+      <!-- 月結總覽卡 -->
+      <section class="card">
+        <div class="summary-top">
+          <div>
+            <span id="summaryNetLabel" class="summary-label">本月預計總收入（未計MPF）</span>
+            <span id="monthNetTotal" class="summary-total tabular">$0.00</span>
+            <span id="monthMpfSub" class="summary-label hidden tabular" style="color:#fbbf24; margin-top:2px;"></span>
+          </div>
+          <div class="hours-box">
+            <span id="monthTotalHours" class="hours-main tabular">0.00 小時</span>
+            <span id="monthTotalHoursHm" class="hours-sub tabular">0小時00分 · 補水 0.0水</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span>底薪 / 扣減後基本</span>
+            <span id="monthBasePay" class="tabular" style="color:#f8fafc;">$0.00</span>
+          </div>
+          <div class="stat-item">
+            <span>超時補水 / 時薪工資</span>
+            <span id="monthOtPay" class="tabular" style="color:#34d399;">+$0.00</span>
+          </div>
+          <div class="stat-item">
+            <span>蛇車 / 夜更及通宵津貼</span>
+            <span id="monthShiftPay" class="tabular" style="color:#38bdf8;">+$0.00</span>
+          </div>
+          <div class="stat-item">
+            <span>A/B車 · 錯廠 · 713及獎金</span>
+            <span id="monthAllowancePay" class="tabular" style="color:#fbbf24;">+$0.00</span>
+          </div>
+        </div>
+
+        <div class="bonus-row">
+          <span style="font-size:12px; font-weight:700; color:var(--text-sub);">本月安全／勤工獎金</span>
+          <div class="bonus-btns">
+            <button type="button" id="bonusBtn0" class="bonus-pill" onclick="setMonthBonus(0)">無</button>
+            <button type="button" id="bonusBtn400" class="bonus-pill tabular" onclick="setMonthBonus(400)">$400</button>
+            <button type="button" id="bonusBtn500" class="bonus-pill tabular" onclick="setMonthBonus(500)">$500</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 多選工具列 -->
+      <div class="toolbar-row">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="toggleSelectModeBtn" class="btn-outline" onclick="toggleSelectionMode()">☑️ 選取多日</button>
+          <button type="button" id="selectAllBtn" class="btn-outline hidden" onclick="toggleSelectAllDays()">全選本月</button>
+        </div>
+        <span id="syncStatusBadge" style="font-size:11px; color:var(--text-sub);">● 本地自動儲存</span>
+      </div>
+
+      <!-- 每日卡片列表 -->
+      <div id="dayListContainer" class="day-list"></div>
+    </main>
+
+    <!-- ==================== 分頁 2：統計分析 ==================== -->
+    <main id="tabStats" class="hidden">
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <h2 style="font-size:15px; font-weight:900; margin:0;">本月出勤與津貼明細</h2>
+          <button type="button" class="btn-outline" style="padding:5px 10px; font-size:11px; color:#38bdf8;" onclick="copyMonthScheduleSummary()">📋 複製文字更表</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span>開工日數 / 蛇車更數</span>
+            <span id="statWorkDays" class="tabular">0 日 / 0 蛇</span>
+          </div>
+          <div class="stat-item">
+            <span>713 法假 / 大假平均日薪</span>
+            <span id="statAdw" class="tabular" style="color:#34d399;">$0.00</span>
+            <span style="font-size:9px; color:var(--text-muted); display:block; margin-top:2px;">713差額設有最低 $0 保障，不會倒扣底薪</span>
+          </div>
+          <div class="stat-item">
+            <span>A車 (+$35) / B車 (+$750)</span>
+            <span id="statAbCount" class="tabular" style="color:#38bdf8;">0 次 / 0 次</span>
+          </div>
+          <div class="stat-item">
+            <span>黃師父標記 / 錯廠次數</span>
+            <span id="statMasterWrong" class="tabular" style="color:#fbbf24;">0 日 / 0 次</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 id="yearSummaryTitle" style="font-size:15px; font-weight:900; margin:0;">2026 全年總覽</h2>
+          <span id="yearTotalHours" class="tag tag-sky tabular">0.0 小時</span>
+        </div>
+        <div style="margin-bottom:10px;">
+          <span class="summary-label">全年累計預計收入</span>
+          <span id="yearTotalPay" class="summary-total tabular" style="font-size:22px;">$0.00</span>
+        </div>
+        <div id="yearMonthlyBreakdown" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </section>
+    </main>
+
+    <!-- ==================== 分頁 3：設定及備份 ==================== -->
+    <main id="tabSettings" class="hidden">
+      <!-- App 桌面圖示預覽與版本卡片 -->
+      <section class="card">
+        <h2 style="font-size:15px; font-weight:900; margin:0 0 10px;">📱 手機主畫面 App 圖示預覽</h2>
+        <div class="icon-showcase">
+          <img id="settingsAppIconPreview" class="app-icon-img" alt="KLC SimBusLo 主畫面圖示" />
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:14px; font-weight:900; color:#ffffff;">KLC SimBusLo</div>
+            <div style="font-size:11px; color:#34d399; font-weight:700;">九龍城巴士佬模擬器 (v1.0)</div>
+            <div style="font-size:11px; color:var(--text-sub); margin-top:4px;">
+              加至手機主畫面後即顯示此全出血雙層巴士車頭圖示，支援全螢幕及離線使用。
+            </div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-outline" style="justify-content:center; padding:9px;" onclick="openInstallGuideModal()">📲 加至主畫面步驟</button>
+          <button type="button" class="btn-outline" style="justify-content:center; padding:9px; color:#34d399;" onclick="checkAndReloadApp()">🔄 檢查載入最新版</button>
+        </div>
+      </section>
+
+      <!-- 薪金調整歷史記錄 -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="font-size:15px; font-weight:900; margin:0;">📈 薪金調整歷史記錄（按生效月份）</h2>
+          <button type="button" class="btn-emerald" style="padding:5px 10px; font-size:11px;" onclick="openQuickSalaryModal()">+ 新增調薪生效期</button>
+        </div>
+        <p style="font-size:11px; color:var(--text-sub); margin:0 0 10px;">
+          新增調薪生效月份（例如 <strong style="color:#34d399;">2027-03</strong>）後，該月及之後自動套用新底薪，<strong>之前舊月份嘅底薪同補水記錄會永久保留不變</strong>。
+        </p>
+        <div id="salaryHistoryList" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </section>
+
+      <!-- 津貼及特別費單價設定 -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="font-size:15px; font-weight:900; margin:0;">津貼及特別費單價設定</h2>
+          <span id="storageHealthBadge" class="tag tag-emerald">永久本地儲存已啟用</span>
+        </div>
+
+        <div class="seg-grid seg-3">
+          <div>
+            <label class="section-label">A車特別費 ($)</label>
+            <input type="number" id="cfgARouteBonus" oninput="saveSettingsFromInputs()" />
+          </div>
+          <div>
+            <label class="section-label">B車特別費 ($)</label>
+            <input type="number" id="cfgBRouteBonus" oninput="saveSettingsFromInputs()" />
+          </div>
+          <div>
+            <label class="section-label">錯廠津貼 ($)</label>
+            <input type="number" id="cfgWrongDepot" oninput="saveSettingsFromInputs()" />
+          </div>
+        </div>
+
+        <div class="seg-grid seg-2" style="margin-top:6px;">
+          <div>
+            <label class="section-label">蛇車全月特別更津貼 ($)</label>
+            <input type="number" id="cfgSplitAllowance" oninput="saveSettingsFromInputs()" />
+          </div>
+          <div>
+            <label class="section-label">🐍 蛇車折算方式</label>
+            <select id="cfgSplitMode" onchange="saveSettingsFromInputs()">
+              <option value="monthlyDivDays">月津貼 ÷ 當月日數</option>
+              <option value="fixedDaily">每更固定銀碼 ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <span class="section-label" style="margin-top:12px;">🌙 夜更 / 通宵每更單價（越夜越高，可按糧單微調）</span>
+        <div class="seg-grid seg-3">
+          <div>
+            <label class="section-label">夜更一級 ($)</label>
+            <input type="number" id="cfgNight1" oninput="saveSettingsFromInputs()" />
+          </div>
+          <div>
+            <label class="section-label">夜更二級 ($)</label>
+            <input type="number" id="cfgNight2" oninput="saveSettingsFromInputs()" />
+          </div>
+          <div>
+            <label class="section-label">全通宵 ($)</label>
+            <input type="number" id="cfgNight3" oninput="saveSettingsFromInputs()" />
+          </div>
+        </div>
+
+        <div class="toggle-list" style="margin-top:12px;">
+          <button type="button" id="togMpf" class="toggle-row" onclick="toggleMpfEstimate()">
+            <div>
+              <span class="toggle-title">扣除強積金 MPF 5% 估算（上限 $1,500）</span>
+              <span class="toggle-sub">開啟後於主畫面同時顯示預計實收落袋金額</span>
+            </div>
+            <div id="pillMpf" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="togHourlyCeil" class="toggle-row" onclick="toggleHourlyCeil15()">
+            <div>
+              <span class="toggle-title">時薪制每踏入 15 分鐘進位</span>
+              <span class="toggle-sub">關閉則按實際分鐘比例計算時薪</span>
+            </div>
+            <div id="pillHourlyCeil" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Google Drive 雙向自動同步 -->
+      <section class="card">
+        <h2 style="font-size:15px; font-weight:900; margin:0 0 6px;">☁️ 個人 Google Drive / 試算表雙向同步</h2>
+        <p style="font-size:11px; color:var(--text-sub); margin:0 0 10px;">
+          填入你個人 Google Apps Script 網址後，手機入數會自動同步至你嘅 Google 試算表，方便喺電腦直接打開睇返（完全獨立，其他人睇唔到）。
+        </p>
+        <input type="url" id="cfgGasSyncUrl" placeholder="貼上 https://script.google.com/macros/s/.../exec" oninput="saveSettingsFromInputs()" />
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="btn-emerald" style="flex:1; justify-content:center;" onclick="manualCloudSync()">🔄 立即同步</button>
+          <button type="button" class="btn-outline" style="flex:1; justify-content:center;" onclick="copyGasScriptTemplate()">📋 複製同步腳本</button>
+        </div>
+      </section>
+
+      <!-- 資料匯出與備份 -->
+      <section class="card">
+        <h2 style="font-size:15px; font-weight:900; margin:0 0 10px;">資料匯出與本地備份</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-outline" style="justify-content:center; padding:10px;" onclick="exportMonthCSV()">📊 匯出本月 CSV</button>
+          <button type="button" class="btn-outline" style="justify-content:center; padding:10px;" onclick="exportJsonBackup()">💾 匯出備份檔</button>
+        </div>
+        <div style="margin-top:8px;">
+          <label class="btn-outline" style="width:100%; justify-content:center; padding:10px; cursor:pointer;">
+            📂 匯入還原備份檔 (.json)
+            <input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)" />
+          </label>
+        </div>
+        <p style="font-size:11px; color:var(--text-muted); margin:12px 0 0; text-align:center;">
+          KLC SimBusLo｜九龍城巴士佬模擬器 (v1.0) · 100% 純免費個人估算工具，實際薪酬以正式糧單為準。
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- 批量操作底部懸浮列 -->
+  <div id="batchFloatingBar" class="batch-bar hidden">
+    <span id="batchSelectedCount" style="font-size:12px; font-weight:800; color:#34d399;">已選 0 日</span>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn-outline btn-danger-soft" onclick="openConfirmClearSelected()">🗑 清空所選</button>
+      <button type="button" class="btn-emerald" onclick="openBatchModal()">✏️ 統一輸入</button>
+    </div>
+  </div>
+
+  <!-- 底部三欄導覽列 -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" id="navRecords" class="nav-item active" onclick="switchTab('records')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>每日記錄</span>
+      </button>
+      <button type="button" id="navStats" class="nav-item" onclick="switchTab('stats')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span>統計分析</span>
+      </button>
+      <button type="button" id="navSettings" class="nav-item" onclick="switchTab('settings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>設定及備份</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 單日編輯彈窗 ==================== -->
+  <div id="dayModal" class="modal-backdrop" onclick="if(event.target===this) closeDayModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <h3 id="modalDateTitle" class="modal-title">2026年1月1日</h3>
+          <span id="modalHolidayTag" class="tag tag-red hidden"></span>
+        </div>
+        <span id="modalAutoSaveBadge" class="autosave-pill">✓ 已自動儲存</span>
+      </div>
+
+      <span class="section-label">當日性質 / 假期</span>
+      <div class="seg-grid seg-6">
+        <button type="button" id="dmWork" class="seg-btn" onclick="setModalDayMode('work')">開工</button>
+        <button type="button" id="dmRest" class="seg-btn" onclick="setModalDayMode('rest')">例假</button>
+        <button type="button" id="dmStat" class="seg-btn" onclick="setModalDayMode('statutory')">法假(713)</button>
+        <button type="button" id="dmAnnual" class="seg-btn" onclick="setModalDayMode('annual')">大假(713)</button>
+        <button type="button" id="dmSick" class="seg-btn" onclick="setModalDayMode('sick')">病假(4/5)</button>
+        <button type="button" id="dmUnpaid" class="seg-btn" onclick="setModalDayMode('unpaid')">無薪假</button>
+      </div>
+
+      <div id="workFieldsSection">
+        <span class="section-label">常用更份快捷鍵（一撳自動填入）</span>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" onclick="applyShiftPreset('straight','0600','1430')">☀️ 早更 0600-1430</button>
+          <button type="button" class="preset-chip" onclick="applyShiftPreset('straight','1420','2250')">🌤 中更 1420-2250</button>
+          <button type="button" class="preset-chip" onclick="applyShiftPreset('straight','1830','0315')">🌙 夜更 1830-0315</button>
+          <button type="button" class="preset-chip" onclick="applyShiftPreset('split','0700','1100','1600','2030')">🐍 蛇車 0700/1600</button>
+        </div>
+
+        <span class="section-label">當日工時模式</span>
+        <div class="seg-grid seg-2">
+          <button type="button" id="stStraight" class="seg-btn" onclick="setModalShiftType('straight')">直更</button>
+          <button type="button" id="stSplit" class="seg-btn" onclick="setModalShiftType('split')">🐍 蛇車 (特別更)</button>
+        </div>
+
+        <!-- 直更時間 -->
+        <div id="straightTimeInputs" style="margin-top:10px;">
+          <div class="time-grid">
+            <div>
+              <label class="section-label" style="margin-top:0;">上班時間 (4位數字)</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="inputStart" class="time-input tabular" placeholder="1420" oninput="onModalInputChanged('inputStart','inputEnd')" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">下班時間 (4位數字)</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="inputEnd" class="time-input tabular" placeholder="0115" oninput="onModalInputChanged('inputEnd',null)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 蛇車兩段時間 -->
+        <div id="splitTimeInputs" class="hidden" style="margin-top:10px;">
+          <div class="time-grid">
+            <div>
+              <label class="section-label" style="margin-top:0;">上半場開工</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="inputStart1" class="time-input tabular" placeholder="0630" oninput="onModalInputChanged('inputStart1','inputEnd1')" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">上半場落場</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="inputEnd1" class="time-input tabular" placeholder="1030" oninput="onModalInputChanged('inputEnd1','inputStart2')" />
+            </div>
+          </div>
+          <div class="time-grid" style="margin-top:8px;">
+            <div>
+              <label class="section-label" style="margin-top:0;">下半場開工</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="inputStart2" class="time-input tabular" placeholder="1500" oninput="onModalInputChanged('inputStart2','inputEnd2')" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">下半場收工</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="inputEnd2" class="time-input tabular" placeholder="1930" oninput="onModalInputChanged('inputEnd2',null)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 夜更 / 通宵級別 -->
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
+          <span class="section-label" style="margin:0;">🌙 夜更 / 通宵津貼級別</span>
+          <button type="button" class="btn-outline" style="padding:3px 9px; font-size:11px; color:#38bdf8;" onclick="autoDetectNightTier()">✨ 按時間自動判斷</button>
+        </div>
+        <div class="seg-grid seg-4" style="margin-top:6px;">
+          <button type="button" id="nt0" class="seg-btn" onclick="setModalNightTier(0)">無 ($0)</button>
+          <button type="button" id="nt1" class="seg-btn" onclick="setModalNightTier(1)">夜更一級</button>
+          <button type="button" id="nt2" class="seg-btn" onclick="setModalNightTier(2)">夜更二級</button>
+          <button type="button" id="nt3" class="seg-btn" onclick="setModalNightTier(3)">全通宵</button>
+        </div>
+
+        <!-- 津貼與特別費開關 -->
+        <div class="toggle-list">
+          <button type="button" id="togMeal" class="toggle-row" onclick="toggleModalFlag('mealBreak')">
+            <div>
+              <span class="toggle-title">食飯轉小休</span>
+              <span id="togMealSub" class="toggle-sub">額外加 +2.0 水</span>
+            </div>
+            <div id="pillMeal" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="togDouble" class="toggle-row" onclick="toggleModalFlag('doubleWater')">
+            <div>
+              <span class="toggle-title">雙補水 (×2)</span>
+              <span class="toggle-sub">超時補水及食飯轉小休乘以 2 倍</span>
+            </div>
+            <div id="pillDouble" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="togARoute" class="toggle-row" onclick="toggleModalFlag('isARoute')">
+            <div>
+              <span class="toggle-title">A車特別費</span>
+              <span id="togASub" class="toggle-sub">當日 +$35</span>
+            </div>
+            <div id="pillARoute" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="togBRoute" class="toggle-row" onclick="toggleModalFlag('isBRoute')">
+            <div>
+              <span class="toggle-title" style="color:#fbbf24;">B車特別費</span>
+              <span id="togBSub" class="toggle-sub">當日 +$750</span>
+            </div>
+            <div id="pillBRoute" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="togWrong" class="toggle-row" onclick="toggleModalWrongDepot()">
+            <div>
+              <span class="toggle-title">錯廠津貼</span>
+              <span id="togWrongSub" class="toggle-sub">當日 +$160</span>
+            </div>
+            <div id="pillWrong" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="togMaster" class="toggle-row" onclick="toggleModalFlag('hasMaster')">
+            <div>
+              <span class="toggle-title">黃師父標記（純記錄當日有）</span>
+              <span class="toggle-sub">只作月結日數統計，不影響補水金額</span>
+            </div>
+            <div id="pillMaster" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+        </div>
+      </div>
+
+      <label class="section-label">備註（選填）</label>
+      <input type="text" id="inputNote" placeholder="例如：路線號碼、字軌或備忘" oninput="onModalInputChanged(null,null)" />
+
+      <div class="preview-banner">
+        <div>
+          <span style="font-size:11px; color:var(--text-sub); display:block;">當日工時與補水預覽</span>
+          <span id="modalPreviewHours" class="tabular" style="font-size:13px; font-weight:800; color:#38bdf8;">0小時00分 · 0.0水</span>
+          <span id="modal713FloorNote" class="hidden" style="font-size:10px; color:#34d399; display:block; margin-top:2px;">713差額設有最低 $0 保障，不會倒扣底薪</span>
+        </div>
+        <span id="modalPreviewPay" class="tabular" style="font-size:16px; font-weight:900; color:#34d399;">+$0.00</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px;">
+        <button type="button" class="btn-full btn-danger-soft" onclick="clearCurrentDay()">清除本日</button>
+        <button type="button" class="btn-full btn-emerald" style="justify-content:center;" onclick="closeDayModal()">✓ 完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 批量統一輸入彈窗 ==================== -->
+  <div id="batchModal" class="modal-backdrop" onclick="if(event.target===this) closeBatchModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="batchModalTitle" class="modal-title">✏️ 統一輸入 (已選 0 日)</h3>
+        <button type="button" class="btn-outline" onclick="closeBatchModal()">關閉</button>
+      </div>
+
+      <span class="section-label">當日性質 / 假期</span>
+      <div class="seg-grid seg-6">
+        <button type="button" id="bdmWork" class="seg-btn active" onclick="setBatchDayMode('work')">開工</button>
+        <button type="button" id="bdmRest" class="seg-btn" onclick="setBatchDayMode('rest')">例假</button>
+        <button type="button" id="bdmStat" class="seg-btn" onclick="setBatchDayMode('statutory')">法假(713)</button>
+        <button type="button" id="bdmAnnual" class="seg-btn" onclick="setBatchDayMode('annual')">大假(713)</button>
+        <button type="button" id="bdmSick" class="seg-btn" onclick="setBatchDayMode('sick')">病假(4/5)</button>
+        <button type="button" id="bdmUnpaid" class="seg-btn" onclick="setBatchDayMode('unpaid')">無薪假</button>
+      </div>
+
+      <div id="batchWorkWrap">
+        <span class="section-label">當日工時模式</span>
+        <div class="seg-grid seg-2">
+          <button type="button" id="bstStraight" class="seg-btn active" onclick="setBatchShiftType('straight')">直更</button>
+          <button type="button" id="bstSplit" class="seg-btn" onclick="setBatchShiftType('split')">🐍 蛇車 (特別更)</button>
+        </div>
+
+        <div id="batchStraightInputs" class="time-grid" style="margin-top:8px;">
+          <div>
+            <label class="section-label" style="margin-top:0;">上班時間</label>
+            <input type="text" inputmode="numeric" maxlength="4" id="batchStart" class="time-input tabular" placeholder="1420" />
+          </div>
+          <div>
+            <label class="section-label" style="margin-top:0;">下班時間</label>
+            <input type="text" inputmode="numeric" maxlength="4" id="batchEnd" class="time-input tabular" placeholder="0115" />
+          </div>
+        </div>
+
+        <div id="batchSplitInputs" class="hidden" style="margin-top:8px;">
+          <div class="time-grid">
+            <div>
+              <label class="section-label" style="margin-top:0;">上半場開工</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="batchStart1" class="time-input tabular" placeholder="0630" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">上半場落場</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="batchEnd1" class="time-input tabular" placeholder="1030" />
+            </div>
+          </div>
+          <div class="time-grid" style="margin-top:6px;">
+            <div>
+              <label class="section-label" style="margin-top:0;">下半場開工</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="batchStart2" class="time-input tabular" placeholder="1500" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">下半場收工</label>
+              <input type="text" inputmode="numeric" maxlength="4" id="batchEnd2" class="time-input tabular" placeholder="1930" />
+            </div>
+          </div>
+        </div>
+
+        <label class="section-label">夜更 / 通宵津貼級別</label>
+        <select id="batchNightTier">
+          <option value="0">無 ($0)</option>
+          <option value="1">夜更一級</option>
+          <option value="2">夜更二級</option>
+          <option value="3">全通宵</option>
+        </select>
+
+        <div class="toggle-list">
+          <button type="button" id="btogMeal" class="toggle-row" onclick="toggleBatchFlag('mealBreak')">
+            <span class="toggle-title">食飯轉小休</span>
+            <div id="bpillMeal" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+          <button type="button" id="btogDouble" class="toggle-row" onclick="toggleBatchFlag('doubleWater')">
+            <span class="toggle-title">雙補水 (×2)</span>
+            <div id="bpillDouble" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+          <button type="button" id="btogA" class="toggle-row" onclick="toggleBatchFlag('isARoute')">
+            <span class="toggle-title">A車特別費 (+$35)</span>
+            <div id="bpillA" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+          <button type="button" id="btogB" class="toggle-row" onclick="toggleBatchFlag('isBRoute')">
+            <span class="toggle-title" style="color:#fbbf24;">B車特別費 (+$750)</span>
+            <div id="bpillB" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+          <button type="button" id="btogWrong" class="toggle-row" onclick="toggleBatchFlag('wrongDepot')">
+            <span class="toggle-title">錯廠津貼 (+$160)</span>
+            <div id="bpillWrong" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+          <button type="button" id="btogMaster" class="toggle-row" onclick="toggleBatchFlag('hasMaster')">
+            <span class="toggle-title">黃師父標記（純記錄當日有）</span>
+            <div id="bpillMaster" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+        </div>
+      </div>
+
+      <span class="section-label" style="margin-top:12px;">備註（選填 · 批量套用）</span>
+      <div class="seg-grid seg-3" style="margin-bottom:6px;">
+        <button type="button" id="bnKeep" class="seg-btn active" onclick="setBatchNoteMode('keep')">保持原有</button>
+        <button type="button" id="bnSet" class="seg-btn" onclick="setBatchNoteMode('set')">統一寫入</button>
+        <button type="button" id="bnClear" class="seg-btn" onclick="setBatchNoteMode('clear')">清空備註</button>
+      </div>
+      <input type="text" id="batchNoteInput" placeholder="輸入要套用至所選日期嘅備註（例如：968字軌）" oninput="onBatchNoteTyping()" />
+
+      <button type="button" class="btn-full btn-emerald" style="margin-top:14px; justify-content:center;" onclick="applyBatchValues()">
+        ✓ 確定套用至所選日期
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 確認清空所選彈窗 ==================== -->
+  <div id="confirmClearModal" class="modal-backdrop center" onclick="if(event.target===this) closeConfirmClearSelected()">
+    <div class="modal-sheet" style="max-width:360px;">
+      <h3 class="modal-title" style="margin-bottom:8px;">確認清空所選日期？</h3>
+      <p id="confirmClearMsg" style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">將清除已選日期的所有工時與津貼記錄。</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn-full btn-outline" style="justify-content:center;" onclick="closeConfirmClearSelected()">取消</button>
+        <button type="button" class="btn-full btn-danger-soft" onclick="executeClearSelected()">確定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 調薪與生效月份設定彈窗 ==================== -->
+  <div id="salaryModal" class="modal-backdrop center" onclick="if(event.target===this) closeQuickSalaryModal()">
+    <div class="modal-sheet" style="max-width:410px;">
+      <div class="modal-header">
+        <h3 class="modal-title">💰 設定薪金 / 新增調薪生效期</h3>
+        <button type="button" class="btn-outline" onclick="closeQuickSalaryModal()">關閉</button>
+      </div>
+
+      <span class="section-label">計薪制度</span>
+      <div class="seg-grid seg-2" style="margin-bottom:10px;">
+        <button type="button" id="qsModeMonthly" class="seg-btn active" onclick="setQuickSalaryMode('monthly')">🏢 月薪制</button>
+        <button type="button" id="qsModeHourly" class="seg-btn" onclick="setQuickSalaryMode('hourly')">⏱️ 時薪制</button>
+      </div>
+
+      <div id="qsMonthlyWrap">
+        <label class="section-label">每月基本底薪 ($)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="qsBaseSalary" placeholder="請輸入個人底薪金額" />
+          <button type="button" id="toggleQsSalaryEye" class="btn-outline" onclick="toggleQsSalaryVisibility()">👁️ 顯示</button>
+        </div>
+        <p style="font-size:11px; color:var(--text-sub); margin:5px 0 0;">補水自動按「底薪 ÷ 240 × 1.5」計算，每踏入 15 分鐘進位 0.5 水。</p>
+      </div>
+
+      <div id="qsHourlyWrap" class="hidden">
+        <label class="section-label">基本時薪 ($/小時)</label>
+        <input type="number" id="qsHourlyRate" placeholder="例如 85" />
+      </div>
+
+      <span class="section-label" style="margin-top:12px;">套用範圍（保護舊月薪金記錄）</span>
+      <div class="toggle-list" style="margin-top:4px;">
+        <button type="button" id="qsScopeEffective" class="toggle-row active" onclick="setQuickSalaryScope('effective')">
+          <div>
+            <span class="toggle-title" style="color:#34d399;">由指定月份起生效（保留舊月薪金記錄）</span>
+            <span class="toggle-sub">例如下年 3 月加人工，揀 2027-03，之前月份仍按舊底薪計算</span>
+          </div>
+          <span id="qsRadioEffective" style="font-weight:900; color:#34d399;">●</span>
+        </button>
+
+        <div id="qsEffectiveMonthWrap" style="padding:2px 4px;">
+          <label class="section-label" style="margin-top:2px;">調薪生效月份 (YYYY-MM)</label>
+          <input type="month" id="qsEffectiveFrom" />
+        </div>
+
+        <button type="button" id="qsScopeAll" class="toggle-row" onclick="setQuickSalaryScope('all')">
+          <div>
+            <span class="toggle-title">覆蓋所有月份（修改全部記錄）</span>
+            <span class="toggle-sub">清除舊調薪分段，全部年月統一使用此底薪</span>
+          </div>
+          <span id="qsRadioAll" style="font-weight:900; color:var(--text-muted);">○</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-full btn-emerald" style="margin-top:14px; justify-content:center;" onclick="saveQuickSalaryModal()">
+        ✓ 儲存薪金設定
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 加至主畫面 PWA 安裝教學彈窗 ==================== -->
+  <div id="installGuideModal" class="modal-backdrop center" onclick="if(event.target===this) closeInstallGuideModal()">
+    <div class="modal-sheet" style="max-width:410px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📲 加至主畫面（全螢幕真 App）</h3>
+        <button type="button" class="btn-outline" onclick="closeInstallGuideModal()">關閉</button>
+      </div>
+
+      <!-- 動態生成的桌面圖示真實預覽 -->
+      <div class="icon-showcase" style="margin-bottom:12px;">
+        <img id="modalAppIconPreview" class="app-icon-img" alt="KLC SimBusLo 主畫面圖示預覽" />
+        <div>
+          <div style="font-weight:900; color:#ffffff; font-size:14px;">KLC SimBusLo</div>
+          <div style="font-size:11px; color:#34d399; font-weight:700;">九龍城巴士佬模擬器 (v1.0)</div>
+          <div style="font-size:11px; color:var(--text-sub); margin-top:3px;">
+            左邊就係加落手機桌面後嘅真實 App 圖示，無白邊全螢幕顯示，每次 GitHub 更新自動同步。
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-main); display:flex; flex-direction:column; gap:10px;">
+        <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px;">
+          <strong style="color:#38bdf8;">🍎 iPhone (Safari 瀏覽器)：</strong><br/>
+          1. 用 <strong>Safari</strong> 打開 GitHub Pages 網址。<br/>
+          2. 撳底部中間「<strong>分享 (↑)</strong>」圖示。<br/>
+          3. 向上滑揀「<strong>加至主畫面</strong>」→ 右上角撳「<strong>新增</strong>」。
+        </div>
+        <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px;">
+          <strong style="color:#34d399;">🤖 Android (Chrome 瀏覽器)：</strong><br/>
+          1. 用 <strong>Chrome</strong> 打開 GitHub Pages 網址。<br/>
+          2. 撳右上角「<strong>⋮</strong>」選單。<br/>
+          3. 揀「<strong>加到主畫面</strong>」或「<strong>安裝應用程式</strong>」。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 首次開啟私隱與免責引導彈窗 ==================== -->
+  <div id="welcomeModal" class="modal-backdrop center">
+    <div class="modal-sheet" style="max-width:400px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+        <img id="welcomeAppIconPreview" class="app-icon-img" style="width:54px; height:54px; border-radius:14px;" alt="KLC SimBusLo" />
+        <div>
+          <h3 class="modal-title" style="font-size:15px;">KLC SimBusLo｜九龍城巴士佬模擬器</h3>
+          <span style="font-size:11px; color:#34d399; font-weight:700;">v1.0 · 非官方個人估算工具</span>
+        </div>
+      </div>
+
+      <p style="font-size:12px; color:var(--text-sub); margin:0 0 10px;">
+        本工具為 100% 純免費個人工時及薪金估算模型，所有記錄僅存於你個人手機本地，絕不上傳至任何第三方伺服器。實際薪酬以僱主正式糧單為準。
+      </p>
+
+      <span class="section-label">計薪制度</span>
+      <div class="seg-grid seg-2" style="margin-bottom:8px;">
+        <button type="button" id="wModeMonthly" class="seg-btn active" onclick="setWelcomePayMode('monthly')">🏢 月薪制</button>
+        <button type="button" id="wModeHourly" class="seg-btn" onclick="setWelcomePayMode('hourly')">⏱️ 時薪制</button>
+      </div>
+
+      <div id="wMonthlyInputWrap">
+        <label class="section-label">請輸入個人每月基本底薪 ($)（可稍後再填）</label>
+        <input type="number" id="welcomeBaseSalary" value="20956" placeholder="例如 20956" />
+      </div>
+      <div id="wHourlyInputWrap" class="hidden">
+        <label class="section-label">請輸入個人基本時薪 ($/小時)（可稍後再填）</label>
+        <input type="number" id="welcomeHourlyRate" placeholder="例如 85" />
+      </div>
+
+      <button type="button" class="btn-full btn-emerald" style="margin-top:14px; justify-content:center;" onclick="completeWelcomeSetup()">
+        我明白並同意（僅供個人參考）
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'klc_simbuslo_v1_state';
+
+    // 香港公眾假期官方精準表（2025–2028）
+    const HK_HOLIDAYS_EXACT = {
+      // 2025
+      '2025-01-01': '元旦',
+      '2025-01-29': '農曆年初一',
+      '2025-01-30': '農曆年初二',
+      '2025-01-31': '農曆年初三',
+      '2025-04-04': '清明節',
+      '2025-04-18': '耶穌受難節',
+      '2025-04-19': '耶穌受難節翌日',
+      '2025-04-21': '復活節星期一',
+      '2025-05-01': '勞動節',
+      '2025-05-05': '佛誕',
+      '2025-05-31': '端午節',
+      '2025-07-01': '特區成立紀念日',
+      '2025-10-01': '國慶日',
+      '2025-10-07': '中秋節翌日',
+      '2025-10-29': '重陽節',
+      '2025-12-25': '聖誕節',
+      '2025-12-26': '聖誕節後第一個周日',
+      // 2026
+      '2026-01-01': '元旦',
+      '2026-02-17': '農曆年初一',
+      '2026-02-18': '農曆年初二',
+      '2026-02-19': '農曆年初三',
+      '2026-04-03': '耶穌受難節',
+      '2026-04-04': '耶穌受難節翌日',
+      '2026-04-06': '復活節星期一',
+      '2026-04-07': '清明節翌日補假',
+      '2026-05-01': '勞動節',
+      '2026-05-25': '佛誕翌日補假',
+      '2026-06-19': '端午節',
+      '2026-07-01': '特區成立紀念日',
+      '2026-09-26': '中秋節翌日',
+      '2026-10-01': '國慶日',
+      '2026-10-19': '重陽節翌日補假',
+      '2026-12-25': '聖誕節',
+      '2026-12-26': '聖誕節後第一個周日',
+      // 2027
+      '2027-01-01': '元旦',
+      '2027-02-06': '農曆年初一',
+      '2027-02-08': '農曆年初三',
+      '2027-02-09': '農曆年初四補假',
+      '2027-03-26': '耶穌受難節',
+      '2027-03-27': '耶穌受難節翌日',
+      '2027-03-29': '復活節星期一',
+      '2027-04-05': '清明節',
+      '2027-05-01': '勞動節',
+      '2027-05-13': '佛誕',
+      '2027-06-09': '端午節',
+      '2027-07-01': '特區成立紀念日',
+      '2027-09-16': '中秋節翌日',
+      '2027-10-01': '國慶日',
+      '2027-10-08': '重陽節',
+      '2027-12-25': '聖誕節',
+      '2027-12-27': '聖誕節後第一個周日補假',
+      // 2028
+      '2028-01-01': '元旦',
+      '2028-01-26': '農曆年初一',
+      '2028-01-27': '農曆年初二',
+      '2028-01-28': '農曆年初三',
+      '2028-04-04': '清明節',
+      '2028-04-14': '耶穌受難節',
+      '2028-04-15': '耶穌受難節翌日',
+      '2028-04-17': '復活節星期一',
+      '2028-05-01': '勞動節',
+      '2028-05-02': '佛誕',
+      '2028-05-29': '端午節翌日補假',
+      '2028-07-01': '特區成立紀念日',
+      '2028-10-02': '國慶日翌日補假',
+      '2028-10-04': '中秋節翌日',
+      '2028-10-26': '重陽節',
+      '2028-12-25': '聖誕節',
+      '2028-12-26': '聖誕節後第一個周日'
+    };
+
+    const computedYearHolidaysCache = {};
+
+    function getEasterSunday(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function addHolidayWithSub(map, dateObj, name) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      let subName = name;
+      while (d.getDay() === 0 || map[makeDateStr(d.getFullYear(), d.getMonth() + 1, d.getDate())]) {
+        d.setDate(d.getDate() + 1);
+        subName = name + '補假';
+      }
+      map[makeDateStr(d.getFullYear(), d.getMonth() + 1, d.getDate())] = subName;
+    }
+
+    function getYearPublicHolidays(year) {
+      if (computedYearHolidaysCache[year]) return computedYearHolidaysCache[year];
+      const prefix = `${year}-`;
+      const exactKeys = Object.keys(HK_HOLIDAYS_EXACT).filter(k => k.startsWith(prefix));
+      if (exactKeys.length > 0) {
+        const res = {};
+        exactKeys.forEach(k => { res[k] = HK_HOLIDAYS_EXACT[k]; });
+        computedYearHolidaysCache[year] = res;
+        return res;
+      }
+
+      const map = {};
+      addHolidayWithSub(map, new Date(year, 0, 1), '元旦');
+      addHolidayWithSub(map, new Date(year, 3, 4), '清明節');
+      addHolidayWithSub(map, new Date(year, 4, 1), '勞動節');
+      addHolidayWithSub(map, new Date(year, 6, 1), '特區成立紀念日');
+      addHolidayWithSub(map, new Date(year, 9, 1), '國慶日');
+      addHolidayWithSub(map, new Date(year, 11, 25), '聖誕節');
+      addHolidayWithSub(map, new Date(year, 11, 26), '聖誕節後第一個周日');
+
+      const easter = getEasterSunday(year);
+      const gf = new Date(easter); gf.setDate(easter.getDate() - 2);
+      const gs = new Date(easter); gs.setDate(easter.getDate() - 1);
+      const em = new Date(easter); em.setDate(easter.getDate() + 1);
+      addHolidayWithSub(map, gf, '耶穌受難節');
+      addHolidayWithSub(map, gs, '耶穌受難節翌日');
+      addHolidayWithSub(map, em, '復活節星期一');
+
+      try {
+        const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' });
+        for (let m = 0; m < 12; m++) {
+          const days = getDaysInMonth(year, m + 1);
+          for (let d = 1; d <= days; d++) {
+            const dt = new Date(year, m, d);
+            const parts = fmt.formatToParts(dt);
+            const lm = parts.find(p => p.type === 'month')?.value;
+            const ld = Number(parts.find(p => p.type === 'day')?.value);
+            if (lm === '1' && ld === 1) addHolidayWithSub(map, dt, '農曆年初一');
+            else if (lm === '1' && ld === 2) addHolidayWithSub(map, dt, '農曆年初二');
+            else if (lm === '1' && ld === 3) addHolidayWithSub(map, dt, '農曆年初三');
+            else if (lm === '4' && ld === 8) addHolidayWithSub(map, dt, '佛誕');
+            else if (lm === '5' && ld === 5) addHolidayWithSub(map, dt, '端午節');
+            else if (lm === '8' && ld === 16) addHolidayWithSub(map, dt, '中秋節翌日');
+            else if (lm === '9' && ld === 9) addHolidayWithSub(map, dt, '重陽節');
+          }
+        }
+      } catch (e) {}
+
+      computedYearHolidaysCache[year] = map;
+      return map;
+    }
+
+    function getHkHolidayName(dateStr) {
+      const year = Number(dateStr.slice(0, 4));
+      const map = getYearPublicHolidays(year);
+      return map[dateStr] || null;
+    }
+
+    // 安全儲存包裝器（兼容沙盒預覽、無痕模式與永久 localStorage）
+    const safeStorage = {
+      isPersistent: false,
+      get(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        } catch (e) {}
+        try {
+          if (window.name && window.name.startsWith('KLC_STATE:')) {
+            return window.name.slice(10);
+          }
+        } catch (e) {}
+        return null;
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+          this.isPersistent = true;
+        } catch (e) {
+          this.isPersistent = false;
+        }
+        try {
+          window.name = 'KLC_STATE:' + val;
+        } catch (e) {}
+      }
+    };
+
+    const defaultConfig = {
+      payMode: 'monthly',
+      baseSalary: 20956,
+      hourlyRate: 0,
+      salaryHistory: [
+        { effectiveFrom: '2020-01', payMode: 'monthly', baseSalary: 20956, hourlyRate: 0 }
+      ],
+      baseHours: 8,
+      splitMode: 'monthlyDivDays',
+      splitAllowance: 2250,
+      nightTier1: 20,
+      nightTier2: 40,
+      nightTier3: 60,
+      aRouteBonus: 35,
+      bRouteBonus: 750,
+      wrongDepotRate: 160,
+      gasSyncUrl: '',
+      privacyMasked: false,
+      mpfEstimate: false,
+      hourlyCeil15: false
+    };
+
+    let qsState = {
+      payMode: 'monthly',
+      scope: 'effective'
+    };
+
+    let welcomePayMode = 'monthly';
+
+    let appState = {
+      year: new Date().getFullYear() >= 2026 ? new Date().getFullYear() : 2026,
+      month: new Date().getMonth() + 1,
+      updatedAt: 0,
+      welcomed: false,
+      config: { ...defaultConfig },
+      records: {},
+      monthBonuses: {}
+    };
+
+    let editingDateStr = null;
+    let autoSaveTimer = null;
+    let modalDraft = {};
+    let selectionMode = false;
+    let selectedDates = new Set();
+    let batchDraft = {
+      dayMode: 'work',
+      shiftType: 'straight',
+      mealBreak: false,
+      doubleWater: false,
+      isARoute: false,
+      isBRoute: false,
+      wrongDepot: false,
+      hasMaster: false,
+      noteMode: 'keep'
+    };
+
+    const WEEKDAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    const DAY_MODE_NAMES = {
+      work: '開工',
+      rest: '例假',
+      statutory: '法假(713)',
+      annual: '大假(713)',
+      sick: '病假(4/5)',
+      unpaid: '無薪假'
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getDaysInMonth(y, m) {
+      return new Date(y, m, 0).getDate();
+    }
+
+    function makeDateStr(y, m, d) {
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function makeMonthKey(y, m) {
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function formatMoney(val, showSign = false) {
+      if (appState.config.privacyMasked) return '•••••';
+      const num = Number(val) || 0;
+      const absStr = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (showSign) {
+        if (num > 0.004) return `+$${absStr}`;
+        if (num < -0.004) return `-$${absStr}`;
+        return `$0.00`;
+      }
+      return num < 0 ? `-$${absStr}` : `$${absStr}`;
+    }
+
+    function formatHoursHm(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}小時${String(m).padStart(2, '0')}分`;
+    }
+
+    function parse4DigitMins(str) {
+      const clean = String(str || '').replace(/\D/g, '');
+      if (clean.length !== 4) return null;
+      const hh = parseInt(clean.slice(0, 2), 10);
+      const mm = parseInt(clean.slice(2, 4), 10);
+      if (hh > 29 || mm > 59) return null;
+      return hh * 60 + mm;
+    }
+
+    function calcSegmentMins(sStr, eStr) {
+      const s = parse4DigitMins(sStr);
+      const e = parse4DigitMins(eStr);
+      if (s === null || e === null) return 0;
+      let diff = e - s;
+      if (diff < 0) diff += 1440;
+      return diff;
+    }
+
+    function calcRecordWorkedMins(rec) {
+      if (!rec || (rec.dayMode && rec.dayMode !== 'work')) return 0;
+      if (rec.shiftType === 'split') {
+        return calcSegmentMins(rec.start1, rec.end1) + calcSegmentMins(rec.start2, rec.end2);
+      }
+      return calcSegmentMins(rec.start, rec.end);
+    }
+
+    function getOneWaterRate(ym) {
+      const rateObj = getEffectiveRateForMonth(ym || makeMonthKey(appState.year, appState.month));
+      const base = Number(rateObj.baseSalary) || 0;
+      return ((base / 240) * 1.5) / 2;
+    }
+
+    function normalizeSalaryHistory() {
+      const cfg = appState.config;
+      if (!Array.isArray(cfg.salaryHistory) || cfg.salaryHistory.length === 0) {
+        cfg.salaryHistory = [{
+          effectiveFrom: '2020-01',
+          payMode: cfg.payMode || 'monthly',
+          baseSalary: Number(cfg.baseSalary) || 0,
+          hourlyRate: Number(cfg.hourlyRate) || 0
+        }];
+      }
+      cfg.salaryHistory.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+    }
+
+    function getEffectiveRateForMonth(ym) {
+      normalizeSalaryHistory();
+      const list = appState.config.salaryHistory;
+      let chosen = list[0];
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].effectiveFrom <= ym) {
+          chosen = list[i];
+        } else {
+          break;
+        }
+      }
+      return chosen;
+    }
+
+    function getNightTierPay(tier) {
+      const t = Number(tier) || 0;
+      if (t === 1) return Number(appState.config.nightTier1) || 0;
+      if (t === 2) return Number(appState.config.nightTier2) || 0;
+      if (t === 3) return Number(appState.config.nightTier3) || 0;
+      return 0;
+    }
+
+    function getSplitShiftPay(daysInMonth) {
+      const cfg = appState.config;
+      if (cfg.splitMode === 'fixedDaily') return Number(cfg.splitAllowance) || 0;
+      return (Number(cfg.splitAllowance) || 0) / daysInMonth;
+    }
+
+    function calculate713ADW(targetDateStr) {
+      const [ty, tm, td] = targetDateStr.split('-').map(Number);
+      const targetDate = new Date(ty, tm - 1, td);
+      const startDate = new Date(ty - 1, tm - 1, td);
+
+      let totalWages = 0;
+      let validDays = 0;
+      const cur = new Date(startDate);
+
+      while (cur < targetDate) {
+        const y = cur.getFullYear();
+        const m = cur.getMonth() + 1;
+        const d = cur.getDate();
+        const dStr = makeDateStr(y, m, d);
+        const daysInM = getDaysInMonth(y, m);
+        const prevYm = makeMonthKey(y, m);
+        const rateObj = getEffectiveRateForMonth(prevYm);
+        const rec = appState.records[dStr] || { dayMode: 'work' };
+        const mode = rec.dayMode || 'work';
+        const dailyBase = rateObj.payMode === 'monthly' ? (Number(rateObj.baseSalary) || 0) / daysInM : 0;
+
+        if (mode === 'work') {
+          validDays += 1;
+          const det = computeDayDetails(dStr, rec, daysInM, true);
+          totalWages += dailyBase + det.netDelta;
+        }
+        if (d === daysInM) {
+          const bonus = Number(appState.monthBonuses[prevYm]) || 0;
+          totalWages += bonus;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      if (validDays > 0 && totalWages > 0) {
+        return totalWages / validDays;
+      }
+      const targetRate = getEffectiveRateForMonth(makeMonthKey(ty, tm));
+      return targetRate.payMode === 'monthly'
+        ? (Number(targetRate.baseSalary) || 0) / getDaysInMonth(ty, tm)
+        : 0;
+    }
+
+    function computeDayDetails(dateStr, rec, daysInMonth, skip713 = false) {
+      const cfg = appState.config;
+      const ym = dateStr.slice(0, 7);
+      const rateObj = getEffectiveRateForMonth(ym);
+      const mode = rec?.dayMode || 'work';
+      const dailyBase = rateObj.payMode === 'monthly' ? (Number(rateObj.baseSalary) || 0) / daysInMonth : 0;
+
+      if (mode === 'rest') {
+        return { mode, workedMins: 0, otUnits: 0, otPay: 0, shiftPay: 0, allowancePay: 0, holidayAdj: 0, netDelta: 0 };
+      }
+      if (mode === 'unpaid') {
+        return { mode, workedMins: 0, otUnits: 0, otPay: 0, shiftPay: 0, allowancePay: 0, holidayAdj: 0, netDelta: -dailyBase };
+      }
+      if (mode === 'sick') {
+        return { mode, workedMins: 0, otUnits: 0, otPay: 0, shiftPay: 0, allowancePay: 0, holidayAdj: 0, netDelta: -(dailyBase * 0.2) };
+      }
+      if (mode === 'statutory' || mode === 'annual') {
+        const adw = skip713 ? dailyBase : calculate713ADW(dateStr);
+        // 最低 $0 保障，絕不倒扣底薪
+        const adj = rateObj.payMode === 'monthly' ? Math.max(0, adw - dailyBase) : Math.max(0, adw);
+        return { mode, workedMins: 0, otUnits: 0, otPay: 0, shiftPay: 0, allowancePay: 0, holidayAdj: adj, netDelta: adj };
+      }
+
+      const workedMins = calcRecordWorkedMins(rec || {});
+      const shiftPay = (rec?.shiftType === 'split' ? getSplitShiftPay(daysInMonth) : 0) + getNightTierPay(rec?.nightTier);
+      const aPay = rec?.isARoute ? (Number(cfg.aRouteBonus) || 0) : 0;
+      const bPay = rec?.isBRoute ? (Number(cfg.bRouteBonus) || 0) : 0;
+      const wPay = (Number(rec?.wrongDepot) || 0) * (Number(cfg.wrongDepotRate) || 0);
+      const allowancePay = aPay + bPay + wPay;
+
+      let otUnits = 0;
+      let otPay = 0;
+
+      if (rateObj.payMode === 'hourly') {
+        const effectiveMins = cfg.hourlyCeil15 ? Math.ceil(workedMins / 15) * 15 : workedMins;
+        let billableHours = (effectiveMins / 60) + (rec?.mealBreak ? 1 : 0);
+        const mult = rec?.doubleWater ? 2 : 1;
+        otPay = billableHours * (Number(rateObj.hourlyRate) || 0) * mult;
+      } else {
+        const baseMins = (Number(cfg.baseHours) || 8) * 60;
+        if (workedMins > baseMins) {
+          otUnits += Math.ceil((workedMins - baseMins) / 15) * 0.5;
+        }
+        if (rec?.mealBreak) otUnits += 2.0;
+        if (rec?.doubleWater) otUnits *= 2;
+        otPay = otUnits * getOneWaterRate(ym);
+      }
+
+      return {
+        mode: 'work',
+        workedMins,
+        otUnits,
+        otPay,
+        shiftPay,
+        allowancePay,
+        holidayAdj: 0,
+        netDelta: otPay + shiftPay + allowancePay
+      };
+    }
+
+    function computeMonthSummary(year, month) {
+      const daysInMonth = getDaysInMonth(year, month);
+      const ym = makeMonthKey(year, month);
+      const rateObj = getEffectiveRateForMonth(ym);
+      const baseSalary = rateObj.payMode === 'monthly' ? (Number(rateObj.baseSalary) || 0) : 0;
+      const monthBonus = Number(appState.monthBonuses[ym]) || 0;
+
+      let totalMins = 0, totalOtUnits = 0, totalOtPay = 0, totalShiftPay = 0;
+      let totalAllowPay = 0, totalHolidayAdj = 0, totalUnpaidDed = 0;
+      let workDays = 0, splitCount = 0, aCount = 0, bCount = 0, masterCount = 0, wrongCount = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = makeDateStr(year, month, d);
+        const rec = appState.records[dateStr];
+        if (!rec) continue;
+        const det = computeDayDetails(dateStr, rec, daysInMonth);
+
+        if (det.mode === 'work') {
+          if (det.workedMins > 0 || rec.isARoute || rec.isBRoute || rec.shiftType === 'split' || rec.nightTier > 0) workDays++;
+          if (rec.shiftType === 'split') splitCount++;
+          if (rec.isARoute) aCount++;
+          if (rec.isBRoute) bCount++;
+          if (rec.hasMaster) masterCount++;
+          if (rec.wrongDepot > 0) wrongCount += Number(rec.wrongDepot);
+        }
+
+        totalMins += det.workedMins;
+        totalOtUnits += det.otUnits;
+        totalOtPay += det.otPay;
+        totalShiftPay += det.shiftPay;
+        totalAllowPay += det.allowancePay;
+        if (det.mode === 'unpaid' || det.mode === 'sick') totalUnpaidDed += Math.abs(det.netDelta);
+        else totalHolidayAdj += det.holidayAdj;
+      }
+
+      const actualBase = Math.max(0, baseSalary - totalUnpaidDed);
+      const allowPlusBonus = totalAllowPay + totalHolidayAdj + monthBonus;
+      const netTotal = actualBase + totalOtPay + totalShiftPay + allowPlusBonus;
+      const mpfDed = netTotal >= 7100 ? Math.min(1500, netTotal * 0.05) : 0;
+
+      return {
+        daysInMonth,
+        totalMins,
+        totalOtUnits,
+        actualBase,
+        totalOtPay,
+        totalShiftPay,
+        allowPlusBonus,
+        netTotal,
+        mpfDed,
+        afterMpfTotal: Math.max(0, netTotal - mpfDed),
+        workDays,
+        splitCount,
+        aCount,
+        bCount,
+        masterCount,
+        wrongCount
+      };
+    }
+
+    function persistState(triggerCloud = true) {
+      appState.updatedAt = Date.now();
+      safeStorage.set(STORAGE_KEY, JSON.stringify(appState));
+      if (triggerCloud && appState.config.gasSyncUrl) {
+        pushToCloudDebounced();
+      }
+    }
+
+    function loadState() {
+      const raw = safeStorage.get(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            config: { ...defaultConfig, ...(parsed.config || {}) },
+            records: parsed.records || {},
+            monthBonuses: parsed.monthBonuses || {}
+          };
+          normalizeSalaryHistory();
+        } catch (e) {}
+      }
+    }
+
+    function renderAll() {
+      const { year, month, config } = appState;
+      const curYm = makeMonthKey(year, month);
+      const activeRate = getEffectiveRateForMonth(curYm);
+      document.getElementById('currentMonthLabel').textContent = `${year}年 ${month}月`;
+
+      // 私隱與頂部薪金列
+      const pBtn = document.getElementById('privacyToggleBtn');
+      if (config.privacyMasked) {
+        pBtn.classList.add('masked');
+        document.getElementById('privacyBtnIcon').textContent = '👁️';
+        document.getElementById('privacyBtnText').textContent = '顯示';
+      } else {
+        pBtn.classList.remove('masked');
+        document.getElementById('privacyBtnIcon').textContent = '🙈';
+        document.getElementById('privacyBtnText').textContent = '屏蔽';
+      }
+
+      if (activeRate.payMode === 'hourly') {
+        document.getElementById('payModeBadge').textContent = '時薪制';
+        document.getElementById('headerSalaryVal').textContent = config.privacyMasked ? '•••••' : `$${activeRate.hourlyRate}/時`;
+        document.getElementById('headerRateSub').textContent = '按實際工時計算';
+      } else {
+        document.getElementById('payModeBadge').textContent = '月薪制';
+        document.getElementById('headerSalaryVal').textContent = config.privacyMasked ? '•••••' : `$${Number(activeRate.baseSalary || 0).toLocaleString()}`;
+        document.getElementById('headerRateSub').textContent = config.privacyMasked ? '1水 •••' : `1水 $${getOneWaterRate(curYm).toFixed(2)}`;
+      }
+
+      const effTag = document.getElementById('headerEffectiveTag');
+      if (config.salaryHistory && config.salaryHistory.length > 1) {
+        effTag.textContent = `${activeRate.effectiveFrom}起生效`;
+        effTag.classList.remove('hidden');
+      } else {
+        effTag.classList.add('hidden');
+      }
+
+      // 月結匯總
+      const sum = computeMonthSummary(year, month);
+      const mpfSub = document.getElementById('monthMpfSub');
+      if (config.mpfEstimate) {
+        document.getElementById('summaryNetLabel').textContent = '本月預計實收（已扣 5% MPF）';
+        document.getElementById('monthNetTotal').textContent = formatMoney(sum.afterMpfTotal);
+        mpfSub.textContent = config.privacyMasked ? '稅前 ••••• · MPF •••••' : `稅前 ${formatMoney(sum.netTotal)} · 扣MPF -${formatMoney(sum.mpfDed)}`;
+        mpfSub.classList.remove('hidden');
+      } else {
+        document.getElementById('summaryNetLabel').textContent = '本月預計總收入（未計MPF）';
+        document.getElementById('monthNetTotal').textContent = formatMoney(sum.netTotal);
+        mpfSub.classList.add('hidden');
+      }
+
+      document.getElementById('monthTotalHours').textContent = `${(sum.totalMins / 60).toFixed(2)} 小時`;
+      document.getElementById('monthTotalHoursHm').textContent = `${formatHoursHm(sum.totalMins)} · 補水 ${sum.totalOtUnits.toFixed(1)}水`;
+      document.getElementById('monthBasePay').textContent = formatMoney(sum.actualBase);
+      document.getElementById('monthOtPay').textContent = formatMoney(sum.totalOtPay, true);
+      document.getElementById('monthShiftPay').textContent = formatMoney(sum.totalShiftPay, true);
+      document.getElementById('monthAllowancePay').textContent = formatMoney(sum.allowPlusBonus, true);
+
+      // 本月獎金按鈕
+      const curBonus = Number(appState.monthBonuses[makeMonthKey(year, month)]) || 0;
+      [0, 400, 500].forEach(val => {
+        document.getElementById(`bonusBtn${val}`).classList.toggle('active', curBonus === val);
+      });
+
+      // 多選狀態列
+      const selBtn = document.getElementById('toggleSelectModeBtn');
+      const allBtn = document.getElementById('selectAllBtn');
+      const batchBar = document.getElementById('batchFloatingBar');
+      if (selectionMode) {
+        selBtn.textContent = '✕ 退出多選';
+        allBtn.classList.remove('hidden');
+        allBtn.textContent = selectedDates.size === sum.daysInMonth ? '取消全選' : '全選本月';
+        batchBar.classList.remove('hidden');
+        document.getElementById('batchSelectedCount').textContent = `已選 ${selectedDates.size} 日`;
+      } else {
+        selBtn.textContent = '☑️ 選取多日';
+        allBtn.classList.add('hidden');
+        batchBar.classList.add('hidden');
+      }
+
+      // 每日卡片列表（日期數字永遠保持純白色，星期日及香港公眾假期僅下方星期幾變珊瑚紅）
+      const container = document.getElementById('dayListContainer');
+      let html = '';
+      for (let d = 1; d <= sum.daysInMonth; d++) {
+        const dateStr = makeDateStr(year, month, d);
+        const wkIdx = new Date(year, month - 1, d).getDay();
+        const holidayName = getHkHolidayName(dateStr);
+        const isRedDay = wkIdx === 0 || Boolean(holidayName);
+        const rec = appState.records[dateStr];
+        const det = computeDayDetails(dateStr, rec, sum.daysInMonth);
+        const isSel = selectedDates.has(dateStr);
+
+        let timeLine = holidayName
+          ? `<span style="color:#fca5a5;">${escapeHtml(holidayName)} · <span style="color:var(--text-muted); font-weight:600;">點擊登記</span></span>`
+          : '<span class="day-empty-hint">點擊輸入工時、蛇車、夜更或假期</span>';
+        let badges = [];
+
+        if (holidayName) {
+          badges.push(`<span class="tag tag-red">${escapeHtml(holidayName)}</span>`);
+        }
+
+        if (rec) {
+          if (det.mode !== 'work') {
+            timeLine = `<span style="color:#38bdf8;">${DAY_MODE_NAMES[det.mode]}</span>`;
+          } else if (rec.shiftType === 'split') {
+            const p1 = rec.start1 && rec.end1 ? `${rec.start1}-${rec.end1}` : '';
+            const p2 = rec.start2 && rec.end2 ? `${rec.start2}-${rec.end2}` : '';
+            timeLine = `🐍 ${p1} / ${p2} <span style="color:#fbbf24;">(${formatHoursHm(det.workedMins)})</span>`;
+          } else if (rec.start || rec.end) {
+            timeLine = `${rec.start || '----'} - ${rec.end || '----'} <span style="color:#fbbf24;">(${formatHoursHm(det.workedMins)})</span>`;
+          } else {
+            timeLine = '已登記津貼 / 備註';
+          }
+
+          if (det.otUnits > 0) badges.push(`<span class="tag tag-sky">補水 ${det.otUnits.toFixed(1)}水</span>`);
+          if (rec.shiftType === 'split' && det.mode === 'work') badges.push(`<span class="tag tag-purple">特別更</span>`);
+          if (rec.nightTier > 0 && det.mode === 'work') badges.push(`<span class="tag tag-slate">夜更${rec.nightTier}級</span>`);
+          if (rec.mealBreak && det.mode === 'work') badges.push(`<span class="tag tag-amber">食飯轉小休</span>`);
+          if (rec.doubleWater && det.mode === 'work') badges.push(`<span class="tag tag-red">雙補水×2</span>`);
+          if (rec.isARoute && det.mode === 'work') badges.push(`<span class="tag tag-sky">A車 +$${config.aRouteBonus}</span>`);
+          if (rec.isBRoute && det.mode === 'work') badges.push(`<span class="tag tag-amber">B車 +$${config.bRouteBonus}</span>`);
+          if (rec.wrongDepot > 0 && det.mode === 'work') badges.push(`<span class="tag tag-purple">錯廠 +$${config.wrongDepotRate}</span>`);
+          if (rec.hasMaster && det.mode === 'work') badges.push(`<span class="tag tag-emerald">黃師父</span>`);
+          if (rec.note) badges.push(`<span class="tag tag-slate">${escapeHtml(rec.note)}</span>`);
+        }
+
+        const deltaClass = det.netDelta > 0.004 ? '' : (det.netDelta < -0.004 ? 'neg' : 'zero');
+        const deltaText = rec ? formatMoney(det.netDelta, true) : '—';
+
+        html += `
+          <button type="button" class="day-card ${rec ? 'has-data' : ''} ${isSel ? 'selected' : ''}" onclick="onDayCardClick('${dateStr}')">
+            <div class="day-left">
+              ${selectionMode ? `<div class="check-box ${isSel ? 'checked' : ''}">${isSel ? '✓' : ''}</div>` : ''}
+              <div class="date-box ${isRedDay ? 'red-day' : ''}">
+                <span class="date-num tabular">${d}</span>
+                <span class="date-wk">${WEEKDAYS[wkIdx]}</span>
+              </div>
+              <div class="day-mid">
+                <div class="day-time-line">${timeLine}</div>
+                ${badges.length ? `<div class="badge-row">${badges.join('')}</div>` : ''}
+              </div>
+            </div>
+            <div class="day-right">
+              <span class="day-delta tabular ${deltaClass}">${deltaText}</span>
+            </div>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+
+      renderStatsTab(sum);
+      renderSettingsInputs();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderStatsTab(curMonthSum) {
+      const { year, month } = appState;
+      document.getElementById('statWorkDays').textContent = `${curMonthSum.workDays} 日 / ${curMonthSum.splitCount} 蛇`;
+      const sampleAdw = calculate713ADW(makeDateStr(year, month, 15));
+      document.getElementById('statAdw').textContent = formatMoney(sampleAdw);
+      document.getElementById('statAbCount').textContent = `${curMonthSum.aCount} 次 / ${curMonthSum.bCount} 次`;
+      document.getElementById('statMasterWrong').textContent = `${curMonthSum.masterCount} 日 / ${curMonthSum.wrongCount} 次`;
+
+      document.getElementById('yearSummaryTitle').textContent = `${year} 全年總覽`;
+      let yMins = 0, yPay = 0, listHtml = '';
+      for (let m = 1; m <= 12; m++) {
+        const ms = computeMonthSummary(year, m);
+        yMins += ms.totalMins;
+        yPay += ms.netTotal;
+        listHtml += `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:8px 10px;">
+            <span style="font-weight:700;">${m}月 <span style="color:var(--text-sub); font-size:11px;">(${(ms.totalMins / 60).toFixed(1)}h · ${ms.totalOtUnits.toFixed(1)}水)</span></span>
+            <span class="tabular" style="font-weight:800; color:#34d399;">${formatMoney(ms.netTotal)}</span>
+          </div>
+        `;
+      }
+      document.getElementById('yearTotalHours').textContent = `${(yMins / 60).toFixed(1)} 小時`;
+      document.getElementById('yearTotalPay').textContent = formatMoney(yPay);
+      document.getElementById('yearMonthlyBreakdown').innerHTML = listHtml;
+    }
+
+    function renderSettingsInputs() {
+      const cfg = appState.config;
+      normalizeSalaryHistory();
+
+      // 渲染調薪歷史列表
+      const histWrap = document.getElementById('salaryHistoryList');
+      let histHtml = '';
+      cfg.salaryHistory.forEach((item, idx) => {
+        const isFirst = idx === 0;
+        const labelYm = isFirst && item.effectiveFrom <= '2020-01' ? '初始基準 (2020-01起)' : `${item.effectiveFrom} 起生效`;
+        const modeTxt = item.payMode === 'hourly' ? '時薪制' : '月薪制';
+        const amtTxt = cfg.privacyMasked
+          ? '•••••'
+          : (item.payMode === 'hourly' ? `$${item.hourlyRate}/小時` : `$${Number(item.baseSalary || 0).toLocaleString()}`);
+        histHtml += `
+          <div class="history-item">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="tag tag-emerald tabular">${labelYm}</span>
+                <span class="tag tag-slate">${modeTxt}</span>
+              </div>
+              <div class="tabular" style="font-size:15px; font-weight:800; color:#ffffff; margin-top:4px;">${amtTxt}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="openQuickSalaryModal('${item.effectiveFrom}')">修改</button>
+              ${cfg.salaryHistory.length > 1 ? `<button type="button" class="btn-outline btn-danger-soft" style="padding:5px 9px; font-size:11px;" onclick="deleteSalaryHistoryItem(${idx})">刪除</button>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      histWrap.innerHTML = histHtml;
+
+      document.getElementById('cfgARouteBonus').value = cfg.aRouteBonus;
+      document.getElementById('cfgBRouteBonus').value = cfg.bRouteBonus;
+      document.getElementById('cfgWrongDepot').value = cfg.wrongDepotRate;
+      document.getElementById('cfgSplitAllowance').value = cfg.splitAllowance;
+      document.getElementById('cfgSplitMode').value = cfg.splitMode;
+      document.getElementById('cfgNight1').value = cfg.nightTier1;
+      document.getElementById('cfgNight2').value = cfg.nightTier2;
+      document.getElementById('cfgNight3').value = cfg.nightTier3;
+      const urlInp = document.getElementById('cfgGasSyncUrl');
+      if (document.activeElement !== urlInp) urlInp.value = cfg.gasSyncUrl || '';
+
+      document.getElementById('togMpf').classList.toggle('active', Boolean(cfg.mpfEstimate));
+      document.getElementById('pillMpf').classList.toggle('on', Boolean(cfg.mpfEstimate));
+      document.getElementById('togHourlyCeil').classList.toggle('active', Boolean(cfg.hourlyCeil15));
+      document.getElementById('pillHourlyCeil').classList.toggle('on', Boolean(cfg.hourlyCeil15));
+    }
+
+    // 導覽與月份操作
+    function switchTab(tab) {
+      ['Records', 'Stats', 'Settings'].forEach(name => {
+        const isTarget = name.toLowerCase() === tab;
+        document.getElementById(`tab${name}`).classList.toggle('hidden', !isTarget);
+        document.getElementById(`nav${name}`).classList.toggle('active', isTarget);
+      });
+    }
+
+    function changeMonth(delta) {
+      let m = appState.month + delta;
+      let y = appState.year;
+      if (m > 12) { m = 1; y++; }
+      if (m < 1) { m = 12; y--; }
+      appState.year = y;
+      appState.month = m;
+      selectedDates.clear();
+      persistState(false);
+      renderAll();
+    }
+
+    function togglePrivacyMask() {
+      appState.config.privacyMasked = !appState.config.privacyMasked;
+      persistState(false);
+      renderAll();
+    }
+
+    function toggleMpfEstimate() {
+      appState.config.mpfEstimate = !appState.config.mpfEstimate;
+      persistState(false);
+      renderAll();
+    }
+
+    function toggleHourlyCeil15() {
+      appState.config.hourlyCeil15 = !appState.config.hourlyCeil15;
+      persistState(false);
+      renderAll();
+    }
+
+    function setMonthBonus(val) {
+      appState.monthBonuses[makeMonthKey(appState.year, appState.month)] = val;
+      persistState(true);
+      renderAll();
+    }
+
+    // 單日彈窗與即時自動儲存
+    function onDayCardClick(dateStr) {
+      if (selectionMode) {
+        if (selectedDates.has(dateStr)) selectedDates.delete(dateStr);
+        else selectedDates.add(dateStr);
+        renderAll();
+        return;
+      }
+      openDayModal(dateStr);
+    }
+
+    function openDayModal(dateStr) {
+      editingDateStr = dateStr;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const wk = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+      document.getElementById('modalDateTitle').textContent = `${y}年${m}月${d}日 (${wk})`;
+
+      const holidayName = getHkHolidayName(dateStr);
+      const hTag = document.getElementById('modalHolidayTag');
+      if (holidayName) {
+        hTag.textContent = holidayName;
+        hTag.classList.remove('hidden');
+      } else {
+        hTag.classList.add('hidden');
+      }
+
+      const existing = appState.records[dateStr] || {};
+      modalDraft = {
+        dayMode: existing.dayMode || 'work',
+        shiftType: existing.shiftType || 'straight',
+        start: existing.start || '',
+        end: existing.end || '',
+        start1: existing.start1 || '',
+        end1: existing.end1 || '',
+        start2: existing.start2 || '',
+        end2: existing.end2 || '',
+        nightTier: Number(existing.nightTier) || 0,
+        mealBreak: Boolean(existing.mealBreak),
+        doubleWater: Boolean(existing.doubleWater),
+        isARoute: Boolean(existing.isARoute),
+        isBRoute: Boolean(existing.isBRoute),
+        wrongDepot: Number(existing.wrongDepot) || 0,
+        hasMaster: Boolean(existing.hasMaster),
+        note: existing.note || ''
+      };
+
+      document.getElementById('inputStart').value = modalDraft.start;
+      document.getElementById('inputEnd').value = modalDraft.end;
+      document.getElementById('inputStart1').value = modalDraft.start1;
+      document.getElementById('inputEnd1').value = modalDraft.end1;
+      document.getElementById('inputStart2').value = modalDraft.start2;
+      document.getElementById('inputEnd2').value = modalDraft.end2;
+      document.getElementById('inputNote').value = modalDraft.note;
+
+      document.getElementById('togASub').textContent = `當日 +$${appState.config.aRouteBonus}`;
+      document.getElementById('togBSub').textContent = `當日 +$${appState.config.bRouteBonus}`;
+      document.getElementById('togWrongSub').textContent = `當日 +$${appState.config.wrongDepotRate}`;
+      const modalRate = getEffectiveRateForMonth(dateStr.slice(0, 7));
+      document.getElementById('togMealSub').textContent = modalRate.payMode === 'hourly' ? '額外加 +1 小時' : '額外加 +2.0 水';
+
+      syncModalUI();
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    function applyShiftPreset(shiftType, t1, t2, t3 = '', t4 = '') {
+      modalDraft.dayMode = 'work';
+      modalDraft.shiftType = shiftType;
+      if (shiftType === 'straight') {
+        modalDraft.start = t1;
+        modalDraft.end = t2;
+        document.getElementById('inputStart').value = t1;
+        document.getElementById('inputEnd').value = t2;
+      } else {
+        modalDraft.start1 = t1;
+        modalDraft.end1 = t2;
+        modalDraft.start2 = t3;
+        modalDraft.end2 = t4;
+        document.getElementById('inputStart1').value = t1;
+        document.getElementById('inputEnd1').value = t2;
+        document.getElementById('inputStart2').value = t3;
+        document.getElementById('inputEnd2').value = t4;
+      }
+      syncModalUI();
+      scheduleAutoSave();
+      showToast('已套用更份時間');
+    }
+
+    function syncModalUI() {
+      const dmMap = { work: 'dmWork', rest: 'dmRest', statutory: 'dmStat', annual: 'dmAnnual', sick: 'dmSick', unpaid: 'dmUnpaid' };
+      Object.entries(dmMap).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle('active', modalDraft.dayMode === k);
+      });
+
+      const isWork = modalDraft.dayMode === 'work';
+      document.getElementById('workFieldsSection').classList.toggle('hidden', !isWork);
+
+      document.getElementById('stStraight').classList.toggle('active', modalDraft.shiftType === 'straight');
+      document.getElementById('stSplit').classList.toggle('active', modalDraft.shiftType === 'split');
+      document.getElementById('straightTimeInputs').classList.toggle('hidden', modalDraft.shiftType !== 'straight');
+      document.getElementById('splitTimeInputs').classList.toggle('hidden', modalDraft.shiftType !== 'split');
+
+      [0, 1, 2, 3].forEach(t => {
+        document.getElementById(`nt${t}`).classList.toggle('active', modalDraft.nightTier === t);
+      });
+
+      const setTog = (rowId, pillId, on) => {
+        document.getElementById(rowId).classList.toggle('active', on);
+        document.getElementById(pillId).classList.toggle('on', on);
+      };
+      setTog('togMeal', 'pillMeal', modalDraft.mealBreak);
+      setTog('togDouble', 'pillDouble', modalDraft.doubleWater);
+      setTog('togARoute', 'pillARoute', modalDraft.isARoute);
+      setTog('togBRoute', 'pillBRoute', modalDraft.isBRoute);
+      setTog('togWrong', 'pillWrong', modalDraft.wrongDepot > 0);
+      setTog('togMaster', 'pillMaster', modalDraft.hasMaster);
+
+      const [y, m] = editingDateStr.split('-').map(Number);
+      const det = computeDayDetails(editingDateStr, modalDraft, getDaysInMonth(y, m));
+      const is713Holiday = modalDraft.dayMode === 'statutory' || modalDraft.dayMode === 'annual';
+      document.getElementById('modal713FloorNote').classList.toggle('hidden', !is713Holiday);
+      document.getElementById('modalPreviewHours').textContent = `${formatHoursHm(det.workedMins)} · ${det.otUnits.toFixed(1)}水`;
+      document.getElementById('modalPreviewPay').textContent = formatMoney(det.netDelta, true);
+    }
+
+    function setModalDayMode(mode) {
+      modalDraft.dayMode = mode;
+      syncModalUI();
+      scheduleAutoSave();
+    }
+
+    function setModalShiftType(type) {
+      modalDraft.shiftType = type;
+      syncModalUI();
+      scheduleAutoSave();
+    }
+
+    function setModalNightTier(tier) {
+      modalDraft.nightTier = tier;
+      syncModalUI();
+      scheduleAutoSave();
+    }
+
+    function toggleModalFlag(key) {
+      modalDraft[key] = !modalDraft[key];
+      syncModalUI();
+      scheduleAutoSave();
+    }
+
+    function toggleModalWrongDepot() {
+      modalDraft.wrongDepot = modalDraft.wrongDepot > 0 ? 0 : 1;
+      syncModalUI();
+      scheduleAutoSave();
+    }
+
+    function autoDetectNightTier() {
+      const endStr = modalDraft.shiftType === 'split'
+        ? document.getElementById('inputEnd2').value
+        : document.getElementById('inputEnd').value;
+      const eMins = parse4DigitMins(endStr);
+      if (eMins === null) {
+        showToast('請先輸入 4 位下班時間');
+        return;
+      }
+      if (eMins >= 300 && eMins <= 480) modalDraft.nightTier = 3;
+      else if (eMins >= 150 && eMins < 300) modalDraft.nightTier = 2;
+      else if (eMins >= 60 && eMins < 150) modalDraft.nightTier = 1;
+      else modalDraft.nightTier = 0;
+      syncModalUI();
+      scheduleAutoSave();
+      showToast('已按收工時間自動判斷夜更級別');
+    }
+
+    function onModalInputChanged(curId, nextId) {
+      ['inputStart', 'inputEnd', 'inputStart1', 'inputEnd1', 'inputStart2', 'inputEnd2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = el.value.replace(/\D/g, '').slice(0, 4);
+      });
+      if (curId && nextId) {
+        const curEl = document.getElementById(curId);
+        if (curEl && curEl.value.length === 4) {
+          const nextEl = document.getElementById(nextId);
+          if (nextEl) nextEl.focus();
+        }
+      }
+      modalDraft.start = document.getElementById('inputStart').value;
+      modalDraft.end = document.getElementById('inputEnd').value;
+      modalDraft.start1 = document.getElementById('inputStart1').value;
+      modalDraft.end1 = document.getElementById('inputEnd1').value;
+      modalDraft.start2 = document.getElementById('inputStart2').value;
+      modalDraft.end2 = document.getElementById('inputEnd2').value;
+      modalDraft.note = document.getElementById('inputNote').value;
+      syncModalUI();
+      scheduleAutoSave();
+    }
+
+    function scheduleAutoSave() {
+      const badge = document.getElementById('modalAutoSaveBadge');
+      badge.textContent = '儲存中...';
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        flushCurrentModalRecord(true);
+        badge.textContent = '✓ 已自動儲存';
+      }, 180);
+    }
+
+    function flushCurrentModalRecord(triggerCloud = true) {
+      if (!editingDateStr) return;
+      const d = modalDraft;
+      const isEmpty = d.dayMode === 'work' && !d.start && !d.end && !d.start1 && !d.end1 && !d.start2 && !d.end2 &&
+        !d.nightTier && !d.mealBreak && !d.doubleWater && !d.isARoute && !d.isBRoute && !d.wrongDepot && !d.hasMaster && !d.note.trim();
+
+      if (isEmpty) delete appState.records[editingDateStr];
+      else appState.records[editingDateStr] = { ...d };
+
+      persistState(triggerCloud);
+      renderAll();
+    }
+
+    function clearCurrentDay() {
+      if (!editingDateStr) return;
+      delete appState.records[editingDateStr];
+      persistState(true);
+      renderAll();
+      closeDayModal();
+      showToast('已清除本日記錄');
+    }
+
+    function closeDayModal() {
+      clearTimeout(autoSaveTimer);
+      flushCurrentModalRecord(true);
+      editingDateStr = null;
+      document.getElementById('dayModal').classList.remove('open');
+    }
+
+    // 防 Kill App 強制落盤
+    ['visibilitychange', 'pagehide', 'beforeunload'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (editingDateStr) flushCurrentModalRecord(true);
+      });
+    });
+
+    // 多選批量功能
+    function toggleSelectionMode() {
+      selectionMode = !selectionMode;
+      selectedDates.clear();
+      renderAll();
+    }
+
+    function toggleSelectAllDays() {
+      const days = getDaysInMonth(appState.year, appState.month);
+      if (selectedDates.size === days) {
+        selectedDates.clear();
+      } else {
+        for (let d = 1; d <= days; d++) selectedDates.add(makeDateStr(appState.year, appState.month, d));
+      }
+      renderAll();
+    }
+
+    function openBatchModal() {
+      if (selectedDates.size === 0) {
+        showToast('請先剔選至少一日');
+        return;
+      }
+      document.getElementById('batchModalTitle').textContent = `✏️ 統一輸入 (已選 ${selectedDates.size} 日)`;
+      batchDraft.noteMode = 'keep';
+      document.getElementById('batchNoteInput').value = '';
+      syncBatchUI();
+      document.getElementById('batchModal').classList.add('open');
+    }
+
+    function closeBatchModal() {
+      document.getElementById('batchModal').classList.remove('open');
+    }
+
+    function setBatchDayMode(m) {
+      batchDraft.dayMode = m;
+      syncBatchUI();
+    }
+
+    function setBatchShiftType(t) {
+      batchDraft.shiftType = t;
+      syncBatchUI();
+    }
+
+    function toggleBatchFlag(k) {
+      batchDraft[k] = !batchDraft[k];
+      syncBatchUI();
+    }
+
+    function setBatchNoteMode(mode) {
+      batchDraft.noteMode = mode;
+      if (mode === 'clear') {
+        document.getElementById('batchNoteInput').value = '';
+      }
+      syncBatchUI();
+    }
+
+    function onBatchNoteTyping() {
+      const val = document.getElementById('batchNoteInput').value;
+      if (val.length > 0 && batchDraft.noteMode !== 'set') {
+        batchDraft.noteMode = 'set';
+        syncBatchUI();
+      }
+    }
+
+    function syncBatchUI() {
+      const dmMap = { work: 'bdmWork', rest: 'bdmRest', statutory: 'bdmStat', annual: 'bdmAnnual', sick: 'bdmSick', unpaid: 'bdmUnpaid' };
+      Object.entries(dmMap).forEach(([k, id]) => document.getElementById(id).classList.toggle('active', batchDraft.dayMode === k));
+      document.getElementById('batchWorkWrap').classList.toggle('hidden', batchDraft.dayMode !== 'work');
+      document.getElementById('bstStraight').classList.toggle('active', batchDraft.shiftType === 'straight');
+      document.getElementById('bstSplit').classList.toggle('active', batchDraft.shiftType === 'split');
+      document.getElementById('batchStraightInputs').classList.toggle('hidden', batchDraft.shiftType !== 'straight');
+      document.getElementById('batchSplitInputs').classList.toggle('hidden', batchDraft.shiftType !== 'split');
+
+      const map = [
+        ['btogMeal', 'bpillMeal', batchDraft.mealBreak],
+        ['btogDouble', 'bpillDouble', batchDraft.doubleWater],
+        ['btogA', 'bpillA', batchDraft.isARoute],
+        ['btogB', 'bpillB', batchDraft.isBRoute],
+        ['btogWrong', 'bpillWrong', batchDraft.wrongDepot],
+        ['btogMaster', 'bpillMaster', batchDraft.hasMaster]
+      ];
+      map.forEach(([r, p, on]) => {
+        document.getElementById(r).classList.toggle('active', on);
+        document.getElementById(p).classList.toggle('on', on);
+      });
+
+      document.getElementById('bnKeep').classList.toggle('active', batchDraft.noteMode === 'keep');
+      document.getElementById('bnSet').classList.toggle('active', batchDraft.noteMode === 'set');
+      document.getElementById('bnClear').classList.toggle('active', batchDraft.noteMode === 'clear');
+    }
+
+    function applyBatchValues() {
+      const clean = id => document.getElementById(id).value.replace(/\D/g, '').slice(0, 4);
+      const start = clean('batchStart'), end = clean('batchEnd');
+      const start1 = clean('batchStart1'), end1 = clean('batchEnd1');
+      const start2 = clean('batchStart2'), end2 = clean('batchEnd2');
+      const nightTier = Number(document.getElementById('batchNightTier').value) || 0;
+      const noteText = document.getElementById('batchNoteInput').value || '';
+
+      selectedDates.forEach(dateStr => {
+        const prevNote = (appState.records[dateStr] && appState.records[dateStr].note) || '';
+        let finalNote = prevNote;
+        if (batchDraft.noteMode === 'set') finalNote = noteText;
+        else if (batchDraft.noteMode === 'clear') finalNote = '';
+
+        appState.records[dateStr] = {
+          dayMode: batchDraft.dayMode,
+          shiftType: batchDraft.shiftType,
+          start, end, start1, end1, start2, end2,
+          nightTier,
+          mealBreak: batchDraft.mealBreak,
+          doubleWater: batchDraft.doubleWater,
+          isARoute: batchDraft.isARoute,
+          isBRoute: batchDraft.isBRoute,
+          wrongDepot: batchDraft.wrongDepot ? 1 : 0,
+          hasMaster: batchDraft.hasMaster,
+          note: finalNote
+        };
+      });
+
+      const count = selectedDates.size;
+      persistState(true);
+      closeBatchModal();
+      selectionMode = false;
+      selectedDates.clear();
+      renderAll();
+      showToast(`已成功套用至 ${count} 日`);
+    }
+
+    function openConfirmClearSelected() {
+      if (selectedDates.size === 0) {
+        showToast('請先剔選至少一日');
+        return;
+      }
+      document.getElementById('confirmClearMsg').textContent = `確定要清空已選取的 ${selectedDates.size} 日記錄？此操作無法還原。`;
+      document.getElementById('confirmClearModal').classList.add('open');
+    }
+
+    function closeConfirmClearSelected() {
+      document.getElementById('confirmClearModal').classList.remove('open');
+    }
+
+    function executeClearSelected() {
+      const count = selectedDates.size;
+      selectedDates.forEach(d => delete appState.records[d]);
+      persistState(true);
+      closeConfirmClearSelected();
+      selectionMode = false;
+      selectedDates.clear();
+      renderAll();
+      showToast(`已清空 ${count} 日記錄`);
+    }
+
+    // 調薪與生效期彈窗控制
+    function openQuickSalaryModal(presetYm) {
+      const targetYm = presetYm || makeMonthKey(appState.year, appState.month);
+      const existingExact = appState.config.salaryHistory.find(x => x.effectiveFrom === targetYm);
+      const baseObj = existingExact || getEffectiveRateForMonth(targetYm);
+
+      qsState.payMode = baseObj.payMode || 'monthly';
+      qsState.scope = 'effective';
+
+      document.getElementById('qsEffectiveFrom').value = targetYm;
+      const bsInp = document.getElementById('qsBaseSalary');
+      bsInp.type = 'password';
+      bsInp.value = baseObj.baseSalary || '';
+      document.getElementById('toggleQsSalaryEye').textContent = '👁️ 顯示';
+      document.getElementById('qsHourlyRate').value = baseObj.hourlyRate || '';
+
+      syncQuickSalaryUI();
+      document.getElementById('salaryModal').classList.add('open');
+    }
+
+    function closeQuickSalaryModal() {
+      document.getElementById('salaryModal').classList.remove('open');
+    }
+
+    function setQuickSalaryMode(mode) {
+      qsState.payMode = mode;
+      syncQuickSalaryUI();
+    }
+
+    function setQuickSalaryScope(scope) {
+      qsState.scope = scope;
+      syncQuickSalaryUI();
+    }
+
+    function toggleQsSalaryVisibility() {
+      const inp = document.getElementById('qsBaseSalary');
+      const btn = document.getElementById('toggleQsSalaryEye');
+      if (inp.type === 'password') {
+        inp.type = 'number';
+        btn.textContent = '🙈 隱藏';
+      } else {
+        inp.type = 'password';
+        btn.textContent = '👁️ 顯示';
+      }
+    }
+
+    function syncQuickSalaryUI() {
+      document.getElementById('qsModeMonthly').classList.toggle('active', qsState.payMode === 'monthly');
+      document.getElementById('qsModeHourly').classList.toggle('active', qsState.payMode === 'hourly');
+      document.getElementById('qsMonthlyWrap').classList.toggle('hidden', qsState.payMode !== 'monthly');
+      document.getElementById('qsHourlyWrap').classList.toggle('hidden', qsState.payMode !== 'hourly');
+
+      const isEff = qsState.scope === 'effective';
+      document.getElementById('qsScopeEffective').classList.toggle('active', isEff);
+      document.getElementById('qsScopeAll').classList.toggle('active', !isEff);
+      document.getElementById('qsRadioEffective').textContent = isEff ? '●' : '○';
+      document.getElementById('qsRadioEffective').style.color = isEff ? '#34d399' : 'var(--text-muted)';
+      document.getElementById('qsRadioAll').textContent = !isEff ? '●' : '○';
+      document.getElementById('qsRadioAll').style.color = !isEff ? '#34d399' : 'var(--text-muted)';
+      document.getElementById('qsEffectiveMonthWrap').classList.toggle('hidden', !isEff);
+    }
+
+    function saveQuickSalaryModal() {
+      const baseSalary = Math.max(0, parseFloat(document.getElementById('qsBaseSalary').value) || 0);
+      const hourlyRate = Math.max(0, parseFloat(document.getElementById('qsHourlyRate').value) || 0);
+      const effYm = document.getElementById('qsEffectiveFrom').value || makeMonthKey(appState.year, appState.month);
+
+      appState.config.payMode = qsState.payMode;
+      appState.config.baseSalary = baseSalary;
+      appState.config.hourlyRate = hourlyRate;
+
+      if (qsState.scope === 'all') {
+        appState.config.salaryHistory = [{
+          effectiveFrom: '2020-01',
+          payMode: qsState.payMode,
+          baseSalary,
+          hourlyRate
+        }];
+        showToast('已更新所有月份薪金設定');
+      } else {
+        normalizeSalaryHistory();
+        const idx = appState.config.salaryHistory.findIndex(x => x.effectiveFrom === effYm);
+        const entry = { effectiveFrom: effYm, payMode: qsState.payMode, baseSalary, hourlyRate };
+        if (idx >= 0) appState.config.salaryHistory[idx] = entry;
+        else appState.config.salaryHistory.push(entry);
+        normalizeSalaryHistory();
+        showToast(`已設定由 ${effYm} 起生效（舊月記錄已保留）`);
+      }
+
+      persistState(true);
+      renderAll();
+      closeQuickSalaryModal();
+    }
+
+    function deleteSalaryHistoryItem(idx) {
+      if (appState.config.salaryHistory.length <= 1) return;
+      appState.config.salaryHistory.splice(idx, 1);
+      normalizeSalaryHistory();
+      persistState(true);
+      renderAll();
+      showToast('已刪除該調薪記錄');
+    }
+
+    // 設定頁儲存
+    function saveSettingsFromInputs() {
+      const cfg = appState.config;
+      cfg.aRouteBonus = Math.max(0, parseFloat(document.getElementById('cfgARouteBonus').value) || 0);
+      cfg.bRouteBonus = Math.max(0, parseFloat(document.getElementById('cfgBRouteBonus').value) || 0);
+      cfg.wrongDepotRate = Math.max(0, parseFloat(document.getElementById('cfgWrongDepot').value) || 0);
+      cfg.splitAllowance = Math.max(0, parseFloat(document.getElementById('cfgSplitAllowance').value) || 0);
+      cfg.splitMode = document.getElementById('cfgSplitMode').value;
+      cfg.nightTier1 = Math.max(0, parseFloat(document.getElementById('cfgNight1').value) || 0);
+      cfg.nightTier2 = Math.max(0, parseFloat(document.getElementById('cfgNight2').value) || 0);
+      cfg.nightTier3 = Math.max(0, parseFloat(document.getElementById('cfgNight3').value) || 0);
+      cfg.gasSyncUrl = (document.getElementById('cfgGasSyncUrl').value || '').trim();
+      persistState(true);
+      renderAll();
+    }
+
+    // 歡迎彈窗
+    function setWelcomePayMode(mode) {
+      welcomePayMode = mode;
+      document.getElementById('wModeMonthly').classList.toggle('active', mode === 'monthly');
+      document.getElementById('wModeHourly').classList.toggle('active', mode === 'hourly');
+      document.getElementById('wMonthlyInputWrap').classList.toggle('hidden', mode !== 'monthly');
+      document.getElementById('wHourlyInputWrap').classList.toggle('hidden', mode !== 'hourly');
+    }
+
+    function completeWelcomeSetup() {
+      const baseVal = Math.max(0, parseFloat(document.getElementById('welcomeBaseSalary').value) || 0);
+      const hourVal = Math.max(0, parseFloat(document.getElementById('welcomeHourlyRate').value) || 0);
+      appState.config.payMode = welcomePayMode;
+      appState.config.baseSalary = welcomePayMode === 'monthly' ? baseVal : 0;
+      appState.config.hourlyRate = welcomePayMode === 'hourly' ? hourVal : 0;
+      appState.config.salaryHistory = [{
+        effectiveFrom: '2020-01',
+        payMode: welcomePayMode,
+        baseSalary: appState.config.baseSalary,
+        hourlyRate: appState.config.hourlyRate
+      }];
+      appState.welcomed = true;
+      persistState(true);
+      document.getElementById('welcomeModal').classList.remove('open');
+      renderAll();
+    }
+
+    // PWA 安裝教學與更新
+    function openInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.add('open');
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.remove('open');
+    }
+
+    function dismissPwaBanner() {
+      document.getElementById('pwaInstallBanner').classList.add('hidden');
+      try { sessionStorage.setItem('pwa_banner_dismissed', '1'); } catch (e) {}
+    }
+
+    function checkAndReloadApp() {
+      persistState(true);
+      showToast('正在檢查並重新載入最新版...');
+      setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', Date.now());
+        window.location.replace(url.toString());
+      }, 450);
+    }
+
+    // 複製本月純文字更表摘要（無金額，方便貼落 WhatsApp / 備忘錄）
+    function copyMonthScheduleSummary() {
+      const { year, month } = appState;
+      const days = getDaysInMonth(year, month);
+      const sum = computeMonthSummary(year, month);
+      const lines = [
+        `【KLC SimBusLo｜${year}年${month}月更表摘要】`,
+        `開工：${sum.workDays}日｜蛇車：${sum.splitCount}更｜總補水：${sum.totalOtUnits.toFixed(1)}水`
+      ];
+      for (let d = 1; d <= days; d++) {
+        const dateStr = makeDateStr(year, month, d);
+        const rec = appState.records[dateStr];
+        if (!rec) continue;
+        const wk = WEEKDAYS[new Date(year, month - 1, d).getDay()];
+        const det = computeDayDetails(dateStr, rec, days);
+        let desc = DAY_MODE_NAMES[det.mode];
+        if (det.mode === 'work') {
+          if (rec.shiftType === 'split') desc = `蛇車 ${rec.start1 || ''}-${rec.end1 || ''} / ${rec.start2 || ''}-${rec.end2 || ''}`;
+          else if (rec.start || rec.end) desc = `${rec.start || ''}-${rec.end || ''}`;
+          if (det.otUnits > 0) desc += ` (${det.otUnits.toFixed(1)}水)`;
+          if (rec.isARoute) desc += ' [A車]';
+          if (rec.isBRoute) desc += ' [B車]';
+          if (rec.hasMaster) desc += ' [黃師父]';
+        }
+        if (rec.note) desc += ` · ${rec.note}`;
+        lines.push(`${month}/${d}(${wk}): ${desc}`);
+      }
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製本月純文字更表摘要');
+    }
+
+    // Google Drive 雲端雙向同步
+    let cloudDebounceTimer = null;
+    function pushToCloudDebounced() {
+      clearTimeout(cloudDebounceTimer);
+      cloudDebounceTimer = setTimeout(() => syncWithCloud('push'), 1200);
+    }
+
+    async function manualCloudSync() {
+      if (!appState.config.gasSyncUrl) {
+        showToast('請先貼上個人 Google Apps Script 網址');
+        return;
+      }
+      await syncWithCloud('pullThenPush');
+    }
+
+    async function syncWithCloud(mode) {
+      const url = appState.config.gasSyncUrl;
+      if (!url) return;
+      const badge = document.getElementById('syncStatusBadge');
+      badge.textContent = '☁️ 雲端同步中...';
+      try {
+        if (mode === 'pullThenPush') {
+          const res = await fetch(url);
+          const remote = await res.json();
+          if (remote && remote.updatedAt && remote.updatedAt > (appState.updatedAt || 0)) {
+            appState.records = remote.records || appState.records;
+            appState.monthBonuses = remote.monthBonuses || appState.monthBonuses;
+            appState.updatedAt = remote.updatedAt;
+            persistState(false);
+            renderAll();
+            badge.textContent = '☁️ 已由雲端載入最新';
+            showToast('已從 Google Drive 同步最新記錄');
+            return;
+          }
+        }
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(appState)
+        });
+        badge.textContent = '☁️ 已自動同步至雲端';
+        if (mode === 'pullThenPush') showToast('已上傳至個人 Google Drive');
+      } catch (e) {
+        badge.textContent = '● 本地已儲存 (離線)';
+      }
+    }
+
+    function copyGasScriptTemplate() {
+      const scriptText = `function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('KLCSimBusLoDB') || ss.insertSheet('KLCSimBusLoDB');
+  var val = sheet.getRange('A1').getValue();
+  return ContentService.createTextOutput(val || '{}').setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('KLCSimBusLoDB') || ss.insertSheet('KLCSimBusLoDB');
+  sheet.getRange('A1').setValue(e.postData.contents);
+  return ContentService.createTextOutput('OK');
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = scriptText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製 Google Apps Script 代碼');
+    }
+
+    // CSV 與 JSON 匯出匯入
+    function exportMonthCSV() {
+      const { year, month } = appState;
+      const days = getDaysInMonth(year, month);
+      const rows = [['日期', '星期', '公眾假期', '性質', '更份', '實際工時(小時)', '補水單位', 'A車', 'B車', '錯廠', '黃師父', '當日增減($)', '備註']];
+      for (let d = 1; d <= days; d++) {
+        const dateStr = makeDateStr(year, month, d);
+        const wk = WEEKDAYS[new Date(year, month - 1, d).getDay()];
+        const hol = getHkHolidayName(dateStr) || '';
+        const rec = appState.records[dateStr] || {};
+        const det = computeDayDetails(dateStr, rec, days);
+        rows.push([
+          dateStr, wk, hol, DAY_MODE_NAMES[det.mode], rec.shiftType === 'split' ? '蛇車' : '直更',
+          (det.workedMins / 60).toFixed(2), det.otUnits.toFixed(1),
+          rec.isARoute ? '是' : '否', rec.isBRoute ? '是' : '否',
+          rec.wrongDepot ? '是' : '否', rec.hasMaster ? '有' : '無',
+          det.netDelta.toFixed(2), `"${(rec.note || '').replace(/"/g, '""')}"`
+        ]);
+      }
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `KLC_SimBusLo_${year}年${month}月.csv`;
+      a.click();
+      showToast('已匯出本月 CSV');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `KLC_SimBusLo_備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('已匯出 JSON 備份檔');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.records) {
+            appState = { ...appState, ...parsed, config: { ...defaultConfig, ...(parsed.config || {}) } };
+            normalizeSalaryHistory();
+            persistState(true);
+            renderAll();
+            showToast('已成功還原備份資料');
+          }
+        } catch (err) {
+          showToast('備份檔格式不正確');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 動態繪製高解像度雙層巴士車頭主畫面圖示（180x180 / 192x192 / 512x512 全出血無白邊）
+    function makeBusIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 512;
+
+      // 1. 全出血深翡翠墨綠漸層背景（iOS 自動裁圓角時絕無白邊）
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, '#071b17');
+      bgGrad.addColorStop(1, '#0e332c');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // 柔和光暈背光
+      const glow = ctx.createRadialGradient(256 * s, 210 * s, 20 * s, 256 * s, 220 * s, 220 * s);
+      glow.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+      glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, size, size);
+
+      // 2. 雙層巴士車身主輪廓（琥珀金漸層）
+      const busX = 116 * s, busY = 58 * s, busW = 280 * s, busH = 328 * s;
+      const bodyGrad = ctx.createLinearGradient(busX, busY, busX, busY + busH);
+      bodyGrad.addColorStop(0, '#fbbf24');
+      bodyGrad.addColorStop(0.55, '#f59e0b');
+      bodyGrad.addColorStop(1, '#d97706');
+
+      // 左右側鏡
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.roundRect(92 * s, 145 * s, 20 * s, 44 * s, 6 * s);
+      ctx.roundRect(400 * s, 145 * s, 20 * s, 44 * s, 6 * s);
+      ctx.fill();
+
+      // 車輪
+      ctx.fillStyle = '#040b0a';
+      ctx.beginPath();
+      ctx.roundRect(142 * s, 372 * s, 48 * s, 36 * s, 10 * s);
+      ctx.roundRect(322 * s, 372 * s, 48 * s, 36 * s, 10 * s);
+      ctx.fill();
+
+      // 車身主體
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(busX, busY, busW, busH, 34 * s);
+      ctx.fill();
+
+      // 車頂高光線
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 4 * s;
+      ctx.beginPath();
+      ctx.roundRect(busX + 4 * s, busY + 4 * s, busW - 8 * s, busH - 8 * s, 30 * s);
+      ctx.stroke();
+
+      // 3. 上層大擋風玻璃
+      ctx.fillStyle = '#081715';
+      ctx.beginPath();
+      ctx.roundRect(136 * s, 82 * s, 240 * s, 86 * s, 16 * s);
+      ctx.fill();
+
+      // 玻璃反光斜紋
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(152 * s, 88 * s);
+      ctx.lineTo(205 * s, 88 * s);
+      ctx.lineTo(175 * s, 162 * s);
+      ctx.lineTo(142 * s, 162 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. 中間發光 LED 路線牌（顯示 KLC）
+      ctx.fillStyle = '#050d0c';
+      ctx.beginPath();
+      ctx.roundRect(146 * s, 180 * s, 220 * s, 44 * s, 10 * s);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `900 ${Math.round(30 * s)}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('KLC', 256 * s, 203 * s);
+
+      // 5. 下層擋風玻璃
+      ctx.fillStyle = '#081715';
+      ctx.beginPath();
+      ctx.roundRect(136 * s, 236 * s, 240 * s, 76 * s, 14 * s);
+      ctx.fill();
+
+      // 下層玻璃中柱
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(252 * s, 236 * s, 8 * s, 76 * s);
+
+      // 6. 雙圓車頭燈與鬼面罩
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.arc(162 * s, 344 * s, 16 * s, 0, Math.PI * 2);
+      ctx.arc(350 * s, 344 * s, 16 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#091815';
+      ctx.beginPath();
+      ctx.roundRect(204 * s, 332 * s, 104 * s, 24 * s, 8 * s);
+      ctx.fill();
+
+      // 7. 底部品牌字樣 SimBusLo
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `900 ${Math.round(44 * s)}px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SimBusLo', 256 * s, 456 * s);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initPwaAssets() {
+      try {
+        const icon180 = makeBusIconDataUrl(180);
+        const icon192 = makeBusIconDataUrl(192);
+        const icon512 = makeBusIconDataUrl(512);
+
+        // 注入到所有預覽圖片元件
+        ['settingsAppIconPreview', 'modalAppIconPreview', 'welcomeAppIconPreview'].forEach(id => {
+          const img = document.getElementById(id);
+          if (img) img.src = icon192;
+        });
+
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.sizes = '180x180';
+        appleLink.href = icon180;
+        document.head.appendChild(appleLink);
+
+        const faviconLink = document.createElement('link');
+        faviconLink.rel = 'icon';
+        faviconLink.type = 'image/png';
+        faviconLink.href = icon192;
+        document.head.appendChild(faviconLink);
+
+        const manifest = {
+          name: 'KLC SimBusLo｜九龍城巴士佬模擬器',
+          short_name: 'KLC SimBusLo',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#071311',
+          theme_color: '#071311',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = URL.createObjectURL(mBlob);
+        document.head.appendChild(mLink);
+      } catch (e) {}
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      initPwaAssets();
+      loadState();
+      let canPersist = false;
+      try {
+        window.localStorage.setItem('__klc_test__', '1');
+        window.localStorage.removeItem('__klc_test__');
+        canPersist = true;
+      } catch (e) {}
+
+      const isIframePreview = window.self !== window.top;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isIframePreview || !canPersist) {
+        document.getElementById('previewEnvBanner').classList.remove('hidden');
+        const hBadge = document.getElementById('storageHealthBadge');
+        hBadge.textContent = '暫時預覽模式（放上網即永久保存）';
+        hBadge.className = 'tag tag-amber';
+      } else if (!isStandalone) {
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('pwa_banner_dismissed') === '1'; } catch (e) {}
+        if (!dismissed) {
+          document.getElementById('pwaInstallBanner').classList.remove('hidden');
+        }
+      }
+
+      renderAll();
+      if (!appState.welcomed) {
+        document.getElementById('welcomeModal').classList.add('open');
+      }
+      if (appState.config.gasSyncUrl) {
+        syncWithCloud('pullThenPush');
+      }
+    });
+  </script>
+</body>
+</html>
