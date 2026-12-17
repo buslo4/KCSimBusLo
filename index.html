@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#041f18" id="metaThemeColor" />
   <meta name="app-version" content="1.2" />
   <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.2)</title>
-  <!-- CHANGELOG_DATA_START -->{"version":"1.2","date":"2026-12","items":["新增「📍 自動定位今日」與「✨ 高亮標記今日」雙獨立開關：可於設定頁各自自由開關，開啟今月自動捲動並標示今日外框與徽章","新增「📋 複製前一日」按鈕：單日入更彈窗一鍵複製前一日更表設定（精準支援跨月及跨年）","新增「🔠 特大字體 (特大)」及專屬防爆格排版：4 格補水、小統計與津貼自動轉 2 欄大格，更易睇易撳","升級「📊 月結統計」：新增「本月 / 全年 (1–12月) / 課稅年度 (4–3月)」總覽切換，支援逐月明細點擊跳轉及年度 CSV 匯出"]}<!-- CHANGELOG_DATA_END -->
+  <script type="application/json" id="app-changelog-data">{"version":"1.2","date":"2026-12","items":["新增「📍 自動定位今日」與「✨ 高亮標記今日」雙獨立開關：可於設定頁各自自由開關，開啟今月自動捲動並標示今日外框與徽章","新增「📋 複製前一日」按鈕：單日入更彈窗一鍵複製前一日更表設定（精準支援跨月及跨年）","新增「🔠 特大字體 (特大)」及專屬防爆格排版：4 格補水、小統計與津貼自動轉 2 欄大格，更易睇易撳","升級「📊 月結統計」：新增「本月 / 全年 (1–12月) / 課稅年度 (4–3月)」總覽切換，支援逐月明細點擊跳轉及年度 CSV 匯出"]}</script>
   <style>
     :root {
       --bg-main: #041f18;
@@ -2453,7 +2453,7 @@
             const txt = await r2.text();
             const mVer = txt.match(/<meta\s+name="app-version"\s+content="([^"]+)"/i);
             if (mVer) remoteVer = mVer[1];
-            const mLog = txt.match(/<!-- CHANGELOG_DATA_START -->([\s\S]*?)<!-- CHANGELOG_DATA_END -->/);
+            const mLog = txt.match(/<script[^>]*id=["']app-changelog-data["'][^>]*>([\s\S]*?)<\/script>/i);
             if (mLog) { const j = JSON.parse(mLog[1]); remoteItems = j.items || []; }
           }
         } catch (e) {}
