@@ -16,6 +16,7 @@
       "version": "1.1",
       "date": "2026-12",
       "notes": [
+        "永久鎖死「早／夜更 (dutyPeriod)」及「黃師父 (yellowMaster)」欄位名，新增啟動自動搶救舊標記及合併儲存防洗檔機制",
         "新增「🌐 繁體 / 简体」無損介面語言切換（不影響自填備註）",
         "新增「🔄 極慳 Data 新版本偵測」：支援每星期自動或只手動偵測，更新前預覽改動內容並嚴格先問後更",
         "新增「📋 版本更新通告」：每次升級後僅於首次開啟主動彈出，日後可於設定頁隨時重溫",
@@ -1853,7 +1854,7 @@
         <!-- 班次與純記錄標記 -->
         <span class="section-label">班次與純記錄標記（黃師父不計錢）</span>
         <div class="seg-grid seg-3">
-          <button type="button" id="markEarlyBtn" class="seg-btn" onclick="toggleShiftMark('early')">☀️ 早更</button>
+          <button type="button" id="markEarlyBtn" class="seg-btn" onclick="toggleShiftMark('morning')">☀️ 早更</button>
           <button type="button" id="markNightBtn" class="seg-btn" onclick="toggleShiftMark('night')">🌙 夜更</button>
           <button type="button" id="markYellowBtn" class="seg-btn" onclick="toggleDayFlag('yellowMaster')">🟡 黃師父</button>
         </div>
@@ -2035,6 +2036,7 @@
     const LAST_VERSION_KEY = 'klc_simbuslo_v1_last_version';
 
     const LOCAL_CHANGELOG = [
+      '永久鎖死「早／夜更 (dutyPeriod)」及「黃師父 (yellowMaster)」欄位名，新增啟動自動搶救舊標記及合併儲存防洗檔機制',
       '新增「🌐 繁體 / 简体」無損介面語言切換（不影響自填備註）',
       '新增「🔄 極慳 Data 新版本偵測」：支援每星期自動或只手動偵測，更新前預覽改動內容並嚴格先問後更',
       '新增「📋 版本更新通告」：每次升級後僅於首次開啟主動彈出，日後可於設定頁隨時重溫',
@@ -2243,6 +2245,77 @@
       try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
     }
 
+    // 啟動及匯入時自動遷移並搶救舊版早夜更與黃師父標記，永久鎖定 dutyPeriod 與 yellowMaster
+    function migrateAllRecords(showNotice = true) {
+      if (!appState.records || typeof appState.records !== 'object') return 0;
+      const periodAliases = [
+        'shiftPeriod', 'dayNight', 'shiftMark', 'shiftPeriodType', 'dutyType',
+        'shiftTime', 'period', 'amPm', 'earlyNight', 'shiftTag', 'shiftBadge', 'shiftMode'
+      ];
+      const morningBoolAliases = ['isMorningShift', 'morningShift', 'earlyShift', 'isEarlyShift'];
+      const nightBoolAliases = ['isNightShift', 'nightShift', 'lateShift'];
+      const yellowAliases = [
+        'yellowSifu', 'isYellowMaster', 'isYellow', 'yellow', 'sifu',
+        'huangSifu', 'yellowFlag', 'yellowTag', 'yellowMentor', 'yellowDriver', 'masterMark'
+      ];
+
+      let migratedCount = 0;
+      Object.keys(appState.records).forEach(dateStr => {
+        const rec = appState.records[dateStr];
+        if (!rec || typeof rec !== 'object') return;
+        let changed = false;
+
+        // 1. 搶救早更 / 夜更標記 -> 統一寫入 dutyPeriod ('morning' | 'night' | '')
+        if (!rec.dutyPeriod) {
+          let found = '';
+          for (let i = 0; i < periodAliases.length; i++) {
+            const raw = rec[periodAliases[i]];
+            if (raw !== undefined && raw !== null && raw !== '') {
+              const val = String(raw).trim().toLowerCase();
+              if (['morning', 'early', 'am', 'day', '早', '早更'].includes(val)) {
+                found = 'morning';
+                break;
+              }
+              if (['night', 'pm', 'late', '夜', '夜更', '晚'].includes(val)) {
+                found = 'night';
+                break;
+              }
+            }
+          }
+          if (!found) {
+            if (morningBoolAliases.some(k => Boolean(rec[k]))) found = 'morning';
+            else if (nightBoolAliases.some(k => Boolean(rec[k]))) found = 'night';
+          }
+          if (found) {
+            rec.dutyPeriod = found;
+            changed = true;
+          }
+        } else if (rec.dutyPeriod === 'early') {
+          rec.dutyPeriod = 'morning';
+          changed = true;
+        }
+
+        // 2. 搶救黃師父標記 -> 統一寫入 yellowMaster (true | false)
+        if (typeof rec.yellowMaster !== 'boolean') {
+          const hasYellow = yellowAliases.some(k => Boolean(rec[k]));
+          if (hasYellow) {
+            rec.yellowMaster = true;
+            changed = true;
+          }
+        }
+
+        if (changed) migratedCount++;
+      });
+
+      if (migratedCount > 0) {
+        saveState();
+        if (showNotice) {
+          setTimeout(() => showToast(`已自動還原並鎖定 ${migratedCount} 筆舊更表標記`), 400);
+        }
+      }
+      return migratedCount;
+    }
+
     function loadState() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -2257,6 +2330,7 @@
             monthBonuses: parsed.monthBonuses || {}
           };
           normalizeSalaryHistory();
+          migrateAllRecords(true);
         }
       } catch (e) {}
     }
@@ -2486,8 +2560,8 @@
           if (rec.bRoute) bCnt++;
           if (rec.wrongDepot) wrongCnt++;
           if (rec.shiftType === 'split') splitCnt++;
-          if (rec.shiftMark === 'early') earlyMarkCnt++;
-          if (rec.shiftMark === 'night') nightMarkCnt++;
+          if (rec.dutyPeriod === 'morning') earlyMarkCnt++;
+          if (rec.dutyPeriod === 'night') nightMarkCnt++;
           if (rec.yellowMaster) yellowCnt++;
         }
 
@@ -2677,8 +2751,8 @@
           }
 
           if (det.dayType === 'work') {
-            if (rec.shiftMark === 'early') tags.push(`<span class="tag tag-amber">☀️ 早更</span>`);
-            if (rec.shiftMark === 'night') tags.push(`<span class="tag tag-purple">🌙 夜更</span>`);
+            if (rec.dutyPeriod === 'morning') tags.push(`<span class="tag tag-amber">☀️ 早更</span>`);
+            if (rec.dutyPeriod === 'night') tags.push(`<span class="tag tag-purple">🌙 夜更</span>`);
             if (rec.yellowMaster) tags.push(`<span class="tag tag-yellow">🟡 黃師父</span>`);
             if (det.waterUnits > 0) {
               tags.push(`<span class="tag tag-sky">${isHourly ? `超時 ${det.waterUnits.toFixed(2)}h` : `補水 ${det.waterUnits.toFixed(1)}水`}</span>`);
@@ -2741,8 +2815,8 @@
             const shortMap = { rest: 'RD', statutory: '法', annual: '大', sick: '病', unpaid: '事' };
             badges.push(`<span class="micro-badge mb-leave">${shortMap[det.dayType] || '假'}</span>`);
           } else {
-            if (rec.shiftMark === 'early') badges.push(`<span class="micro-badge mb-early">早</span>`);
-            if (rec.shiftMark === 'night') badges.push(`<span class="micro-badge mb-night">夜</span>`);
+            if (rec.dutyPeriod === 'morning') badges.push(`<span class="micro-badge mb-early">早</span>`);
+            if (rec.dutyPeriod === 'night') badges.push(`<span class="micro-badge mb-night">夜</span>`);
             if (rec.yellowMaster) badges.push(`<span class="micro-badge mb-yellow">黃</span>`);
             if (rec.shiftType === 'split') badges.push(`<span class="micro-badge mb-split">蛇</span>`);
           }
@@ -2960,7 +3034,7 @@
       dayDraft = {
         dayType: 'work', shiftType: 'single',
         start: '', end: '', start1: '', end1: '', start2: '', end2: '',
-        shiftMark: '', yellowMaster: false,
+        dutyPeriod: '', yellowMaster: false,
         noMealDeduct: false, doubleOt: false,
         night: false, overnight: false, aRoute: false, bRoute: false, wrongDepot: false,
         otherAllow: '', note: ''
@@ -2972,7 +3046,10 @@
     }
 
     function applyBatchInput() {
-      selectedDates.forEach(dStr => { appState.records[dStr] = { ...dayDraft }; });
+      selectedDates.forEach(dStr => {
+        const existing = appState.records[dStr] || {};
+        appState.records[dStr] = { ...existing, ...dayDraft };
+      });
       const cnt = selectedDates.size;
       saveState();
       isBatchModal = false;
@@ -3005,7 +3082,7 @@
         start: ex.start || '', end: ex.end || '',
         start1: ex.start1 || '', end1: ex.end1 || '',
         start2: ex.start2 || '', end2: ex.end2 || '',
-        shiftMark: ex.shiftMark || '',
+        dutyPeriod: ex.dutyPeriod || '',
         yellowMaster: Boolean(ex.yellowMaster),
         noMealDeduct: Boolean(ex.noMealDeduct),
         doubleOt: Boolean(ex.doubleOt),
@@ -3049,8 +3126,8 @@
       document.getElementById('singleTimeBox').classList.toggle('hidden', dayDraft.shiftType !== 'single');
       document.getElementById('splitTimeBox').classList.toggle('hidden', dayDraft.shiftType !== 'split');
 
-      document.getElementById('markEarlyBtn').classList.toggle('active', dayDraft.shiftMark === 'early');
-      document.getElementById('markNightBtn').classList.toggle('active', dayDraft.shiftMark === 'night');
+      document.getElementById('markEarlyBtn').classList.toggle('active', dayDraft.dutyPeriod === 'morning');
+      document.getElementById('markNightBtn').classList.toggle('active', dayDraft.dutyPeriod === 'night');
       document.getElementById('markYellowBtn').classList.toggle('active-yellow', Boolean(dayDraft.yellowMaster));
 
       document.getElementById('togNoMeal').classList.toggle('active', dayDraft.noMealDeduct);
@@ -3080,7 +3157,7 @@
 
     function setDayType(t) { dayDraft.dayType = t; if (!isBatchModal) persistDayDraft(); syncDayModalUI(); }
     function setShiftType(t) { dayDraft.shiftType = t; if (!isBatchModal) persistDayDraft(); syncDayModalUI(); }
-    function toggleShiftMark(m) { dayDraft.shiftMark = dayDraft.shiftMark === m ? '' : m; if (!isBatchModal) persistDayDraft(); syncDayModalUI(); }
+    function toggleShiftMark(m) { dayDraft.dutyPeriod = dayDraft.dutyPeriod === m ? '' : m; if (!isBatchModal) persistDayDraft(); syncDayModalUI(); }
     function toggleDayFlag(k) { dayDraft[k] = !dayDraft[k]; if (!isBatchModal) persistDayDraft(); syncDayModalUI(); }
 
     function onTimeTyping(curId, nextId) {
@@ -3111,10 +3188,14 @@
       if (!editingDateStr || isBatchModal) return;
       const d = dayDraft;
       const isEmpty = d.dayType === 'work' && !d.start && !d.end && !d.start1 && !d.end1 && !d.start2 && !d.end2 &&
-        !d.shiftMark && !d.yellowMaster && !d.noMealDeduct && !d.doubleOt && !d.night && !d.overnight &&
+        !d.dutyPeriod && !d.yellowMaster && !d.noMealDeduct && !d.doubleOt && !d.night && !d.overnight &&
         !d.aRoute && !d.bRoute && !d.wrongDepot && !Number(d.otherAllow) && !d.note.trim();
-      if (isEmpty) delete appState.records[editingDateStr];
-      else appState.records[editingDateStr] = { ...d };
+      if (isEmpty) {
+        delete appState.records[editingDateStr];
+      } else {
+        const existing = appState.records[editingDateStr] || {};
+        appState.records[editingDateStr] = { ...existing, ...d };
+      }
       saveState();
       renderAll();
     }
@@ -3419,7 +3500,7 @@
         const hol = getHkHolidayName(dateStr) || '';
         const rec = appState.records[dateStr] || {};
         const det = computeDay(dateStr, rec, days);
-        const sm = rec.shiftMark === 'early' ? '早更' : (rec.shiftMark === 'night' ? '夜更' : '');
+        const sm = rec.dutyPeriod === 'morning' ? '早更' : (rec.dutyPeriod === 'night' ? '夜更' : '');
         rows.push([
           dateStr, wk, hol, DAY_TYPE_LABELS[det.dayType], rec.shiftType === 'split' ? '蛇車' : '直更',
           sm, rec.yellowMaster ? '是' : '', (det.netMins / 60).toFixed(2), det.waterUnits.toFixed(2),
@@ -3455,6 +3536,7 @@
             const def = createDefaultState();
             appState = { ...def, ...parsed, config: { ...def.config, ...(parsed.config || {}) } };
             normalizeSalaryHistory();
+            migrateAllRecords(false);
             saveState();
             renderAll();
             showToast('已成功還原備份資料');
