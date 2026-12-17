@@ -406,6 +406,8 @@
     .btn-emerald { background: var(--emerald); color: #041f18; }
     .btn-outline { background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-main); }
     .btn-danger-soft { background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.45); color: var(--coral); }
+    .btn-danger-solid { background: var(--danger); border: 1px solid var(--danger); color: #ffffff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35); }
+    .btn-danger-solid:disabled { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.35); color: rgba(248, 250, 252, 0.55); box-shadow: none; cursor: not-allowed; transform: none; }
 
     .icon-showcase {
       display: flex; align-items: center; gap: 14px; background: var(--bg-input);
@@ -1157,12 +1159,25 @@
 
   <!-- ==================== 重設確認彈窗 ==================== -->
   <div id="resetConfirmModal" class="modal-backdrop center" onclick="if(event.target===this) closeResetConfirmModal()">
-    <div class="modal-sheet" style="max-width:360px;">
-      <h3 class="modal-title" style="color:var(--coral); margin-bottom:8px;">🗑️ 確定重設所有資料？</h3>
-      <p style="font-size:0.88em; color:var(--text-muted); margin:0 0 14px;">將清空所有更表記錄及調薪歷史，並將底薪重新歸零（$0）及重開初次設定精靈。此操作無法還原。</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div class="modal-sheet" style="max-width:390px; border: 2px solid var(--danger);">
+      <div class="modal-header" style="border-bottom-color: rgba(239, 68, 68, 0.35);">
+        <h3 class="modal-title" style="color:var(--coral);">⚠️ 危險操作：確定重設所有資料？</h3>
+        <button type="button" class="pill-btn" onclick="closeResetConfirmModal()">關閉</button>
+      </div>
+      <div style="background:var(--danger-soft); border:1px solid rgba(239,68,68,0.45); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:0.86em; font-weight:900; color:var(--coral); margin-bottom:5px;">此操作將會永久清空以下所有本地資料，無法復原：</div>
+        <ul style="margin:0; padding-left:18px; font-size:0.82em; line-height:1.55; color:var(--text-main);">
+          <li>所有月份嘅更表、工時、補水與津貼紀錄</li>
+          <li>基本底薪、時薪及所有調薪歷史紀錄</li>
+          <li>每月獎金、外觀主題、字型及個人偏好設定</li>
+        </ul>
+      </div>
+      <button type="button" class="btn-full btn-outline" style="margin-bottom:10px; padding:10px; font-size:0.88em; border-color:var(--emerald); color:var(--emerald);" onclick="exportJsonBackup()">
+        💾 先匯出 JSON 備份（保留現有紀錄）
+      </button>
+      <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
         <button type="button" class="btn-full btn-outline" onclick="closeResetConfirmModal()">取消</button>
-        <button type="button" class="btn-full btn-danger-soft" onclick="executeResetAll()">確定重設</button>
+        <button type="button" id="resetConfirmBtn" class="btn-full btn-danger-solid tabular" disabled onclick="executeResetAll()">確認重設 (5秒)</button>
       </div>
     </div>
   </div>
@@ -1339,6 +1354,8 @@
     let statsTaxStartYear = new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1;
     let yearCountMode = 'recorded';
     let lastBackTime = 0;
+    let resetCountdownTimer = null;
+    let resetCountdownLeft = 0;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2386,41 +2403,113 @@
 
     function exportYearCSV() {
       const months = getScopeMonths();
-      const rows = [['月份','出勤日數','總工時(小時)','底薪/基本($)','補水($)','津貼/713/獎金($)','病假調整($)','稅前總額($)','MPF($)','實收($)']];
+      const rows = [['年份','月份','出勤日數','總工時(小時)','基本底薪/工資($)','超時補水($)','津貼/713/獎金($)','病假調整($)','預計稅前總收入($)','預計MPF($)','預計實收($)','法假','大假','病假','無薪假']];
       months.forEach(({ y, m }) => {
         const s = computeMonthSummary(y, m);
-        rows.push([`${y}-${String(m).padStart(2,'0')}`, s.workDays, (s.totalMins/60).toFixed(2), s.actualBase.toFixed(2), s.totalOtPay.toFixed(2), s.allowAll.toFixed(2), s.totalSickAdj.toFixed(2), s.grossTotal.toFixed(2), s.mpfDed.toFixed(2), s.netAfterMpf.toFixed(2)]);
+        const include = yearCountMode === 'all12' || s.hasAnyRec;
+        rows.push([
+          y, m,
+          include ? s.workDays : 0,
+          include ? (s.totalMins / 60).toFixed(2) : '0.00',
+          include ? s.actualBase.toFixed(2) : '0.00',
+          include ? s.totalOtPay.toFixed(2) : '0.00',
+          include ? s.allowAll.toFixed(2) : '0.00',
+          include ? s.totalSickAdj.toFixed(2) : '0.00',
+          include ? s.grossTotal.toFixed(2) : '0.00',
+          include ? s.mpfDed.toFixed(2) : '0.00',
+          include ? s.netAfterMpf.toFixed(2) : '0.00',
+          include ? s.statCnt : 0,
+          include ? s.annualCnt : 0,
+          include ? s.sickCnt : 0,
+          include ? s.unpaidCnt : 0
+        ]);
       });
+      const label = statsScope === 'year' ? `${statsYear}年` : `${statsTaxStartYear}_${statsTaxStartYear + 1}課稅年度`;
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')], { type:'text/csv;charset=utf-8;' }));
-      a.download = `KLC_SimBusLo_年度統計_${statsScope==='year'?statsYear:statsTaxStartYear}.csv`; a.click(); showToast('已匯出年度 CSV');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `KLC_SimBusLo_${label}.csv`;
+      a.click();
+      showToast('已匯出年度 CSV');
     }
 
     function exportJsonBackup() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(appState,null,2)], { type:'application/json' }));
-      a.download = `KLC_SimBusLo_備份_${getTodayDateStr()}.json`; a.click(); showToast('已匯出 JSON 備份');
+      try {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `KLC_SimBusLo_備份_${getTodayDateStr()}.json`;
+        a.click();
+        showToast('已匯出 JSON 備份檔');
+      } catch (e) {
+        showToast('匯出失敗，請重試');
+      }
     }
 
     function importJsonBackup(event) {
-      const file = event.target.files?.[0]; if (!file) return;
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && parsed.records) {
-            const def = createDefaultState();
-            appState = { ...def, ...parsed, config: { ...def.config, ...(parsed.config || {}) } };
-            normalizeSalaryHistory(); migrateRecords(appState.records); saveState(); renderAll(); showToast('已成功還原備份資料');
-          }
-        } catch (err) { showToast('備份檔格式不正確'); }
+          if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+          const def = createDefaultState();
+          appState = {
+            ...def,
+            ...parsed,
+            config: { ...def.config, ...(parsed.config || {}) },
+            records: parsed.records || {},
+            monthBonuses: parsed.monthBonuses || {}
+          };
+          normalizeSalaryHistory();
+          const rescued = migrateRecords(appState.records);
+          saveState();
+          renderAll();
+          showToast(rescued > 0 ? `已還原備份並搶救 ${rescued} 筆舊標記` : '已成功還原 JSON 備份');
+        } catch (err) {
+          showToast('備份檔格式錯誤，無法還原');
+        }
+        event.target.value = '';
       };
-      reader.readAsText(file); event.target.value = '';
+      reader.readAsText(file);
     }
 
-    function openResetConfirmModal() { document.getElementById('resetConfirmModal').classList.add('open'); }
-    function closeResetConfirmModal() { document.getElementById('resetConfirmModal').classList.remove('open'); }
+    function updateResetConfirmBtnText(text) {
+      const btn = document.getElementById('resetConfirmBtn');
+      if (!btn) return;
+      btn.textContent = appState.config.language === 'zh-Hans' ? toSimplified(text) : text;
+    }
+
+    function openResetConfirmModal() {
+      if (resetCountdownTimer) { clearInterval(resetCountdownTimer); resetCountdownTimer = null; }
+      resetCountdownLeft = 5;
+      const btn = document.getElementById('resetConfirmBtn');
+      btn.disabled = true;
+      updateResetConfirmBtnText(`確認重設 (${resetCountdownLeft}秒)`);
+      document.getElementById('resetConfirmModal').classList.add('open');
+      applyLanguageDOM();
+      resetCountdownTimer = setInterval(() => {
+        resetCountdownLeft -= 1;
+        if (resetCountdownLeft > 0) {
+          updateResetConfirmBtnText(`確認重設 (${resetCountdownLeft}秒)`);
+        } else {
+          clearInterval(resetCountdownTimer);
+          resetCountdownTimer = null;
+          btn.disabled = false;
+          updateResetConfirmBtnText('🗑️ 確認永久重設');
+        }
+      }, 1000);
+    }
+
+    function closeResetConfirmModal() {
+      if (resetCountdownTimer) { clearInterval(resetCountdownTimer); resetCountdownTimer = null; }
+      resetCountdownLeft = 0;
+      document.getElementById('resetConfirmModal').classList.remove('open');
+    }
+
     function executeResetAll() {
+      if (resetCountdownLeft > 0) return;
+      if (resetCountdownTimer) { clearInterval(resetCountdownTimer); resetCountdownTimer = null; }
       try { window.localStorage.removeItem(STORAGE_KEY); window.localStorage.removeItem(WIZARD_KEY); window.localStorage.removeItem(LAST_VERSION_KEY); } catch (e) {}
       appState = createDefaultState(); saveState(); closeResetConfirmModal(); renderAll(); openWizardModal(); showToast('已重設所有資料，底薪已歸 $0');
     }
@@ -2504,6 +2593,7 @@
             if (id === 'dayModal') closeDayModal();
             else if (id === 'bulkModal') closeBulkModal();
             else if (id === 'changelogModal') closeChangelogModal();
+            else if (id === 'resetConfirmModal') closeResetConfirmModal();
             else document.getElementById(id).classList.remove('open');
             try { history.pushState({ klcGuard: 1 }, ''); } catch (e) {}
             return;
