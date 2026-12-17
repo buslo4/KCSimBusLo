@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-theme="dark" data-font-size="medium">
+<html lang="zh-HK" data-theme="dark" data-font="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -62,23 +62,23 @@
     }
 
     html[data-theme="light"] {
-      --bg-main: #eef7f3;
+      --bg-main: #eef5f2;
       --bg-card: #ffffff;
-      --bg-card-2: #f4fbf8;
-      --bg-input: #f1f5f9;
-      --border: #cde5db;
-      --border-strong: #93c9b4;
+      --bg-card-2: #f4faf7;
+      --bg-input: #f8fbf9;
+      --border: #cde2d9;
+      --border-strong: #9ccbb8;
       --emerald: #059669;
       --emerald-dark: #047857;
       --emerald-soft: rgba(5, 150, 105, 0.12);
       --amber: #d97706;
       --amber-light: #b45309;
-      --amber-soft: rgba(217, 119, 6, 0.14);
+      --amber-soft: rgba(217, 119, 6, 0.12);
       --sky: #0284c7;
       --sky-soft: rgba(2, 132, 199, 0.12);
-      --purple: #7c3aed;
-      --purple-soft: rgba(124, 58, 237, 0.12);
-      --purple-text: #6d28d9;
+      --purple: #9333ea;
+      --purple-soft: rgba(147, 51, 234, 0.12);
+      --purple-text: #7e22ce;
       --huang-bg: rgba(234, 179, 8, 0.18);
       --huang-text: #a16207;
       --huang-border: rgba(202, 138, 4, 0.5);
@@ -93,24 +93,24 @@
       --text-accent-green: #059669;
       --text-on-emerald: #ffffff;
       --date-num-color: #0f172a;
-      --summary-grad: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
-      --day-has-grad: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
-      --icon-showcase-grad: linear-gradient(135deg, #f1f7f4 0%, #e1f2eb 100%);
+      --summary-grad: linear-gradient(145deg, #ffffff 0%, #f4faf7 100%);
+      --day-has-grad: linear-gradient(135deg, #ffffff 0%, #f4faf7 100%);
+      --icon-showcase-grad: linear-gradient(135deg, #f4faf7 0%, #e4f2ec 100%);
       --nav-bg: rgba(255, 255, 255, 0.96);
       --backdrop-bg: rgba(15, 23, 42, 0.48);
       --switch-off: #cbd5e1;
       --toast-bg: #064e3b;
       --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       --summary-shadow: 0 6px 20px rgba(15, 23, 42, 0.09);
-      --divider-soft: rgba(147, 201, 180, 0.55);
-      --divider-stat: rgba(205, 229, 219, 0.85);
+      --divider-soft: rgba(156, 203, 184, 0.55);
+      --divider-stat: rgba(205, 226, 217, 0.85);
       --tag-slate-bg: rgba(71, 85, 105, 0.12);
       --tag-slate-text: #334155;
     }
 
-    html[data-font-size="small"] { --fs: 0.88; }
-    html[data-font-size="medium"] { --fs: 1; }
-    html[data-font-size="large"] { --fs: 1.15; }
+    html[data-font="sm"] { --fs: 0.9; }
+    html[data-font="md"] { --fs: 1; }
+    html[data-font="lg"] { --fs: 1.14; }
 
     * {
       box-sizing: border-box;
@@ -264,6 +264,11 @@
       border-color: var(--emerald);
       color: var(--text-on-emerald);
       font-weight: 900;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     /* 月份切換列 */
@@ -638,7 +643,7 @@
     .batch-btns {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
@@ -1488,9 +1493,10 @@
       <div id="batchActionBar" class="batch-action-bar hidden">
         <span id="batchCountLabel" class="batch-count-txt tabular">已選 0 日</span>
         <div class="batch-btns">
-          <button type="button" id="batchSelectAllBtn" class="pill-btn" onclick="toggleSelectAllMonth()">全選本月</button>
-          <button type="button" class="pill-btn emerald-fill" onclick="openBatchModal()">✏️ 統一輸入</button>
-          <button type="button" class="pill-btn" style="color:var(--coral); border-color:rgba(248,113,113,0.45);" onclick="batchClearSelected()">🗑️ 批量清除</button>
+          <button type="button" id="batchSelectAllBtn" class="pill-btn" onclick="toggleSelectAllMonth()">全選</button>
+          <button type="button" id="batchEditBtn" class="pill-btn emerald-fill" onclick="openBatchModal()" disabled>✏️ 統一輸入 (0)</button>
+          <button type="button" id="batchClearBtn" class="pill-btn" style="color:var(--coral); border-color:rgba(248,113,113,0.45);" onclick="batchClearSelected()" disabled>🗑️ 清除</button>
+          <button type="button" class="pill-btn" onclick="toggleSelectMode()">完成</button>
         </div>
       </div>
 
@@ -1592,16 +1598,16 @@
 
         <span class="section-label" style="margin-top:0;">外觀主題模式</span>
         <div class="seg-grid seg-3">
-          <button type="button" id="themeBtnDark" class="seg-btn active" onclick="setThemeMode('dark')">🌙 黑暗</button>
+          <button type="button" id="themeBtnDark" class="seg-btn active" onclick="setThemeMode('dark')">🌙 黑暗 (預設)</button>
           <button type="button" id="themeBtnLight" class="seg-btn" onclick="setThemeMode('light')">☀️ 明亮</button>
           <button type="button" id="themeBtnSystem" class="seg-btn" onclick="setThemeMode('system')">📱 跟隨系統</button>
         </div>
 
         <span class="section-label" style="margin-top:12px;">介面字型大小</span>
         <div class="seg-grid seg-3">
-          <button type="button" id="fontBtnSmall" class="seg-btn" onclick="setFontSize('small')">細</button>
-          <button type="button" id="fontBtnMedium" class="seg-btn active" onclick="setFontSize('medium')">中（預設）</button>
-          <button type="button" id="fontBtnLarge" class="seg-btn" onclick="setFontSize('large')">大</button>
+          <button type="button" id="fontBtnSm" class="seg-btn" onclick="setFontSize('sm')">細</button>
+          <button type="button" id="fontBtnMd" class="seg-btn active" onclick="setFontSize('md')">中 (預設)</button>
+          <button type="button" id="fontBtnLg" class="seg-btn" onclick="setFontSize('lg')">大</button>
         </div>
 
         <div class="font-preview-box tabular">
@@ -1862,7 +1868,7 @@
 
       <span class="section-label" style="margin-top:0;">當日性質</span>
       <div class="seg-grid seg-3">
-        <button type="button" id="dtWork" class="seg-btn" onclick="setDayType('work')">正常上班</button>
+        <button type="button" id="dtWork" class="seg-btn active" onclick="setDayType('work')">正常上班</button>
         <button type="button" id="dtRest" class="seg-btn" onclick="setDayType('rest')">例假 (RD)</button>
         <button type="button" id="dtStat" class="seg-btn" onclick="setDayType('statutory')">法假 (713)</button>
         <button type="button" id="dtAnnual" class="seg-btn" onclick="setDayType('annual')">大假 (713)</button>
@@ -1878,13 +1884,13 @@
           <button type="button" id="spYellow" class="seg-btn" onclick="toggleDayFlag('yellowMaster')">🟡 黃師父</button>
         </div>
 
-        <span class="section-label">工時模式</span>
+        <span class="section-label">工時模式（預設直更，直接輸入時間）</span>
         <div class="seg-grid seg-2">
-          <button type="button" id="stSingle" class="seg-btn" onclick="setShiftType('single')">直更</button>
+          <button type="button" id="stSingle" class="seg-btn active" onclick="setShiftType('single')">直更</button>
           <button type="button" id="stSplit" class="seg-btn" onclick="setShiftType('split')">🐍 蛇車 (兩段工時)</button>
         </div>
 
-        <!-- 直更 -->
+        <!-- 直更（預設直接顯示，即開即入） -->
         <div id="singleTimeBox" class="time-grid" style="margin-top:8px;">
           <div>
             <label class="section-label" style="margin-top:0;">上班時間 (4位數)</label>
@@ -1984,7 +1990,7 @@
 
       <span class="section-label" style="margin-top:0;">當日性質</span>
       <div class="seg-grid seg-3">
-        <button type="button" id="bDtWork" class="seg-btn" onclick="setBatchDayType('work')">正常上班</button>
+        <button type="button" id="bDtWork" class="seg-btn active" onclick="setBatchDayType('work')">正常上班</button>
         <button type="button" id="bDtRest" class="seg-btn" onclick="setBatchDayType('rest')">例假 (RD)</button>
         <button type="button" id="bDtStat" class="seg-btn" onclick="setBatchDayType('statutory')">法假 (713)</button>
         <button type="button" id="bDtAnnual" class="seg-btn" onclick="setBatchDayType('annual')">大假 (713)</button>
@@ -2000,12 +2006,13 @@
           <button type="button" id="bSpYellow" class="seg-btn" onclick="toggleBatchFlag('yellowMaster')">🟡 黃師父</button>
         </div>
 
-        <span class="section-label">工時模式</span>
+        <span class="section-label">工時模式（預設直更，直接輸入時間）</span>
         <div class="seg-grid seg-2">
-          <button type="button" id="bStSingle" class="seg-btn" onclick="setBatchShiftType('single')">直更</button>
+          <button type="button" id="bStSingle" class="seg-btn active" onclick="setBatchShiftType('single')">直更</button>
           <button type="button" id="bStSplit" class="seg-btn" onclick="setBatchShiftType('split')">🐍 蛇車 (兩段工時)</button>
         </div>
 
+        <!-- 直更（預設直接顯示，即開即入） -->
         <div id="batchSingleTimeBox" class="time-grid" style="margin-top:8px;">
           <div>
             <label class="section-label" style="margin-top:0;">上班時間 (4位數)</label>
@@ -2076,7 +2083,7 @@
 
       <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:14px;">
         <button type="button" class="btn-full btn-outline" onclick="closeBatchModal()">取消</button>
-        <button type="button" class="btn-full btn-emerald" onclick="applyBatchModal()">✓ 套用至已選日子</button>
+        <button type="button" id="batchApplyBtn" class="btn-full btn-emerald" onclick="applyBatchModal()">✓ 套用到全部 0 日</button>
       </div>
     </div>
   </div>
@@ -2144,6 +2151,7 @@
   </div>
 
   <script>
+    // 永久鎖定本地儲存槽名稱，確保更新覆蓋後舊紀錄不會流失
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
 
@@ -2293,7 +2301,7 @@
           mpfEstimate: false,
           viewMode: 'detail',
           themeMode: 'dark',
-          fontSize: 'medium'
+          fontSize: 'md'
         },
         records: {},
         monthBonuses: {}
@@ -2330,6 +2338,12 @@
       } catch (e) {}
     }
 
+    function normalizeFontSizeVal(val) {
+      if (val === 'small' || val === 'sm') return 'sm';
+      if (val === 'large' || val === 'lg') return 'lg';
+      return 'md';
+    }
+
     function loadState() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -2345,7 +2359,7 @@
           };
           if (!appState.config.viewMode) appState.config.viewMode = 'detail';
           if (!appState.config.themeMode) appState.config.themeMode = 'dark';
-          if (!appState.config.fontSize) appState.config.fontSize = 'medium';
+          appState.config.fontSize = normalizeFontSizeVal(appState.config.fontSize);
           normalizeSalaryHistory();
         }
       } catch (e) {
@@ -2363,22 +2377,22 @@
       appState.config.salaryHistory.sort((a, b) => String(a.effectiveFrom || '').localeCompare(String(b.effectiveFrom || '')));
     }
 
-    // 外觀與字型套用
+    // 外觀主題與字型大小套用
     const systemLightMedia = (window.matchMedia) ? window.matchMedia('(prefers-color-scheme: light)') : null;
 
     function applyAppearance() {
       try {
         const mode = appState.config.themeMode || 'dark';
-        const fontSize = appState.config.fontSize || 'medium';
+        const fontSize = normalizeFontSizeVal(appState.config.fontSize);
         let effectiveTheme = mode;
         if (mode === 'system') {
           effectiveTheme = (systemLightMedia && systemLightMedia.matches) ? 'light' : 'dark';
         }
         document.documentElement.setAttribute('data-theme', effectiveTheme);
-        document.documentElement.setAttribute('data-font-size', fontSize);
+        document.documentElement.setAttribute('data-font', fontSize);
         const metaColor = document.getElementById('metaThemeColor');
         if (metaColor) {
-          metaColor.setAttribute('content', effectiveTheme === 'light' ? '#eef7f3' : '#041f18');
+          metaColor.setAttribute('content', effectiveTheme === 'light' ? '#eef5f2' : '#041f18');
         }
       } catch (e) {}
     }
@@ -2393,12 +2407,12 @@
     }
 
     function setFontSize(size) {
-      appState.config.fontSize = size;
+      appState.config.fontSize = normalizeFontSizeVal(size);
       saveState();
       applyAppearance();
       renderSettings();
-      const labels = { small: '細字型', medium: '中字型（預設）', large: '大字型' };
-      showToast(`已切換至${labels[size] || '中字型'}`);
+      const labels = { sm: '細字型', md: '中字型（預設）', lg: '大字型' };
+      showToast(`已切換至${labels[appState.config.fontSize]}`);
     }
 
     if (systemLightMedia) {
@@ -2508,7 +2522,6 @@
         const dayType = rec ? (rec.dayType || 'work') : null;
 
         if (rateObj.payMode === 'monthly') {
-          // 只計入正常上班與有薪例假；嚴格剔除 unpaid、sick (4/5)、statutory、annual
           if (dayType === 'work' || dayType === 'rest') {
             validDays += 1;
             const dailyBase = (Number(rateObj.baseSalary) || 0) / daysInM;
@@ -2554,7 +2567,6 @@
         return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: 0, sickAdj: 0, netDelta: -dailyBase };
       }
       if (dayType === 'sick') {
-        // 有薪病假：按 713 ADW 嘅 4/5 (80%) 計算
         const adw = skip713 ? dailyBase : calculate713ADW(dateStr);
         const sickPay = adw * 0.8;
         const adj = rateObj.payMode === 'monthly' ? (sickPay - dailyBase) : sickPay;
@@ -2759,13 +2771,18 @@
 
       // 工具列與多選狀態
       const selBtn = document.getElementById('toggleSelectModeBtn');
-      selBtn.textContent = selectMode ? '✕ 結束多選' : '☑️ 選擇多項';
+      selBtn.textContent = selectMode ? '✕ 取消多選' : '☑️ 選擇多項';
       selBtn.classList.toggle('emerald-fill', selectMode);
 
       const batchBar = document.getElementById('batchActionBar');
       batchBar.classList.toggle('hidden', !selectMode);
-      document.getElementById('batchCountLabel').textContent = `已選 ${selectedDates.size} 日`;
-      document.getElementById('batchSelectAllBtn').textContent = selectedDates.size >= sum.daysInMonth ? '取消全選' : '全選本月';
+      const selCount = selectedDates.size;
+      document.getElementById('batchCountLabel').textContent = `已選 ${selCount} 日`;
+      document.getElementById('batchSelectAllBtn').textContent = selCount >= sum.daysInMonth ? '取消全選' : '全選';
+      const batchEditBtn = document.getElementById('batchEditBtn');
+      batchEditBtn.textContent = `✏️ 統一輸入 (${selCount})`;
+      batchEditBtn.disabled = selCount === 0;
+      document.getElementById('batchClearBtn').disabled = selCount === 0;
 
       const vMode = config.viewMode || 'detail';
       document.getElementById('viewBtnDetail').classList.toggle('active', vMode === 'detail');
@@ -3008,10 +3025,10 @@
       document.getElementById('themeBtnLight').classList.toggle('active', tMode === 'light');
       document.getElementById('themeBtnSystem').classList.toggle('active', tMode === 'system');
 
-      const fSize = cfg.fontSize || 'medium';
-      document.getElementById('fontBtnSmall').classList.toggle('active', fSize === 'small');
-      document.getElementById('fontBtnMedium').classList.toggle('active', fSize === 'medium');
-      document.getElementById('fontBtnLarge').classList.toggle('active', fSize === 'large');
+      const fSize = normalizeFontSizeVal(cfg.fontSize);
+      document.getElementById('fontBtnSm').classList.toggle('active', fSize === 'sm');
+      document.getElementById('fontBtnMd').classList.toggle('active', fSize === 'md');
+      document.getElementById('fontBtnLg').classList.toggle('active', fSize === 'lg');
 
       let hHtml = '';
       cfg.salaryHistory.forEach((item, idx) => {
@@ -3257,7 +3274,7 @@
       showToast('已刪除該調薪記錄');
     }
 
-    // 單日編輯彈窗
+    // 單日編輯彈窗（預設直更，直接顯示上班／下班時間）
     function openDayModal(dateStr) {
       editingDateStr = dateStr;
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -3274,7 +3291,7 @@
         dayType: ex.dayType || 'work',
         shiftPeriod: ex.shiftPeriod || '',
         yellowMaster: Boolean(ex.yellowMaster),
-        shiftType: ex.shiftType || 'single',
+        shiftType: ex.shiftType === 'split' ? 'split' : 'single',
         start: ex.start || '',
         end: ex.end || '',
         start1: ex.start1 || '',
@@ -3323,10 +3340,11 @@
       document.getElementById('spNight').classList.toggle('active-nightshift', dayDraft.shiftPeriod === 'night');
       document.getElementById('spYellow').classList.toggle('active-huang', Boolean(dayDraft.yellowMaster));
 
-      document.getElementById('stSingle').classList.toggle('active', dayDraft.shiftType === 'single');
-      document.getElementById('stSplit').classList.toggle('active', dayDraft.shiftType === 'split');
-      document.getElementById('singleTimeBox').classList.toggle('hidden', dayDraft.shiftType !== 'single');
-      document.getElementById('splitTimeBox').classList.toggle('hidden', dayDraft.shiftType !== 'split');
+      const isSplit = dayDraft.shiftType === 'split';
+      document.getElementById('stSingle').classList.toggle('active', !isSplit);
+      document.getElementById('stSplit').classList.toggle('active', isSplit);
+      document.getElementById('singleTimeBox').classList.toggle('hidden', isSplit);
+      document.getElementById('splitTimeBox').classList.toggle('hidden', !isSplit);
 
       document.getElementById('togNoMeal').classList.toggle('active', dayDraft.noMealDeduct);
       document.getElementById('pillNoMeal').classList.toggle('on', dayDraft.noMealDeduct);
@@ -3349,7 +3367,7 @@
         noteEl.style.color = 'var(--text-accent-green)';
         noteEl.classList.remove('hidden');
       } else if (dayDraft.dayType === 'sick') {
-        noteEl.textContent = '有薪病假按 713 平均日薪 4/5 (80%) 計算，並自動剔除出日後 713';
+        noteEl.textContent = '有薪病假按 713 平均日薪 4/5 (80%) 計算，並自動剔除出日後 713 平均工資';
         noteEl.style.color = 'var(--amber-light)';
         noteEl.classList.remove('hidden');
       } else {
@@ -3364,7 +3382,12 @@
       payEl.style.color = det.netDelta < -0.004 ? 'var(--coral)' : 'var(--text-accent-green)';
     }
 
-    function setDayType(t) { dayDraft.dayType = t; persistDayDraft(); syncDayModalUI(); }
+    function setDayType(t) {
+      dayDraft.dayType = t;
+      if (t === 'work' && dayDraft.shiftType !== 'split') dayDraft.shiftType = 'single';
+      persistDayDraft();
+      syncDayModalUI();
+    }
     function setShiftType(t) { dayDraft.shiftType = t; persistDayDraft(); syncDayModalUI(); }
     function toggleDayFlag(k) { dayDraft[k] = !dayDraft[k]; persistDayDraft(); syncDayModalUI(); }
     function toggleDayShiftPeriod(p) {
@@ -3426,13 +3449,16 @@
       document.getElementById('dayModal').classList.remove('open');
     }
 
-    // 批量統一輸入彈窗
+    // 批量統一輸入彈窗（每次打開嚴格預設直更，直接顯示上班／下班時間）
     function openBatchModal() {
-      if (selectedDates.size === 0) {
+      const count = selectedDates.size;
+      if (count === 0) {
         showToast('請先揀選最少一日');
         return;
       }
-      document.getElementById('batchModalTitle').textContent = `✏️ 統一輸入（已選 ${selectedDates.size} 日）`;
+      document.getElementById('batchModalTitle').textContent = `✏️ 統一輸入（已選 ${count} 日）`;
+      document.getElementById('batchApplyBtn').textContent = `✓ 套用到全部 ${count} 日`;
+
       batchDraft = {
         dayType: 'work',
         shiftPeriod: '',
@@ -3457,7 +3483,11 @@
     }
 
     function closeBatchModal() { document.getElementById('batchModal').classList.remove('open'); }
-    function setBatchDayType(t) { batchDraft.dayType = t; syncBatchModalUI(); }
+    function setBatchDayType(t) {
+      batchDraft.dayType = t;
+      if (t === 'work' && batchDraft.shiftType !== 'split') batchDraft.shiftType = 'single';
+      syncBatchModalUI();
+    }
     function setBatchShiftType(t) { batchDraft.shiftType = t; syncBatchModalUI(); }
     function toggleBatchFlag(k) { batchDraft[k] = !batchDraft[k]; syncBatchModalUI(); }
     function toggleBatchShiftPeriod(p) { batchDraft.shiftPeriod = (batchDraft.shiftPeriod === p) ? '' : p; syncBatchModalUI(); }
@@ -3481,10 +3511,11 @@
       document.getElementById('bSpNight').classList.toggle('active-nightshift', batchDraft.shiftPeriod === 'night');
       document.getElementById('bSpYellow').classList.toggle('active-huang', Boolean(batchDraft.yellowMaster));
 
-      document.getElementById('bStSingle').classList.toggle('active', batchDraft.shiftType === 'single');
-      document.getElementById('bStSplit').classList.toggle('active', batchDraft.shiftType === 'split');
-      document.getElementById('batchSingleTimeBox').classList.toggle('hidden', batchDraft.shiftType !== 'single');
-      document.getElementById('batchSplitTimeBox').classList.toggle('hidden', batchDraft.shiftType !== 'split');
+      const isSplit = batchDraft.shiftType === 'split';
+      document.getElementById('bStSingle').classList.toggle('active', !isSplit);
+      document.getElementById('bStSplit').classList.toggle('active', isSplit);
+      document.getElementById('batchSingleTimeBox').classList.toggle('hidden', isSplit);
+      document.getElementById('batchSplitTimeBox').classList.toggle('hidden', !isSplit);
 
       document.getElementById('bTogNoMeal').classList.toggle('active', batchDraft.noMealDeduct);
       document.getElementById('bPillNoMeal').classList.toggle('on', batchDraft.noMealDeduct);
@@ -3581,6 +3612,7 @@
           if (parsed && parsed.records) {
             const def = createDefaultState();
             appState = { ...def, ...parsed, config: { ...def.config, ...(parsed.config || {}) } };
+            appState.config.fontSize = normalizeFontSizeVal(appState.config.fontSize);
             normalizeSalaryHistory();
             saveState();
             applyAppearance();
