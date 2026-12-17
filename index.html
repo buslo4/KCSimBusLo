@@ -62,12 +62,12 @@
     }
 
     html[data-theme="light"] {
-      --bg-main: #eef5f2;
+      --bg-main: #f0fdf7;
       --bg-card: #ffffff;
-      --bg-card-2: #f4faf7;
-      --bg-input: #f8fbf9;
-      --border: #cde2d9;
-      --border-strong: #9ccbb8;
+      --bg-card-2: #ecfdf5;
+      --bg-input: #f8fafc;
+      --border: #a7f3d0;
+      --border-strong: #6ee7b7;
       --emerald: #059669;
       --emerald-dark: #047857;
       --emerald-soft: rgba(5, 150, 105, 0.12);
@@ -79,7 +79,7 @@
       --purple: #9333ea;
       --purple-soft: rgba(147, 51, 234, 0.12);
       --purple-text: #7e22ce;
-      --huang-bg: rgba(234, 179, 8, 0.18);
+      --huang-bg: rgba(234, 179, 8, 0.2);
       --huang-text: #a16207;
       --huang-border: rgba(202, 138, 4, 0.5);
       --coral: #dc2626;
@@ -87,28 +87,28 @@
       --danger-soft: rgba(220, 38, 38, 0.12);
       --danger-text: #b91c1c;
       --text-main: #0f172a;
-      --text-strong: #06211a;
-      --text-sub: #065f46;
+      --text-strong: #064e3b;
+      --text-sub: #047857;
       --text-muted: #475569;
       --text-accent-green: #059669;
       --text-on-emerald: #ffffff;
       --date-num-color: #0f172a;
-      --summary-grad: linear-gradient(145deg, #ffffff 0%, #f4faf7 100%);
-      --day-has-grad: linear-gradient(135deg, #ffffff 0%, #f4faf7 100%);
-      --icon-showcase-grad: linear-gradient(135deg, #f4faf7 0%, #e4f2ec 100%);
+      --summary-grad: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+      --day-has-grad: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+      --icon-showcase-grad: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
       --nav-bg: rgba(255, 255, 255, 0.96);
       --backdrop-bg: rgba(15, 23, 42, 0.48);
       --switch-off: #cbd5e1;
       --toast-bg: #064e3b;
       --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       --summary-shadow: 0 6px 20px rgba(15, 23, 42, 0.09);
-      --divider-soft: rgba(156, 203, 184, 0.55);
-      --divider-stat: rgba(205, 226, 217, 0.85);
+      --divider-soft: rgba(110, 231, 183, 0.65);
+      --divider-stat: rgba(167, 243, 208, 0.85);
       --tag-slate-bg: rgba(71, 85, 105, 0.12);
       --tag-slate-text: #334155;
     }
 
-    html[data-font="sm"] { --fs: 0.9; }
+    html[data-font="sm"] { --fs: 0.89; }
     html[data-font="md"] { --fs: 1; }
     html[data-font="lg"] { --fs: 1.14; }
 
@@ -1494,9 +1494,8 @@
         <span id="batchCountLabel" class="batch-count-txt tabular">已選 0 日</span>
         <div class="batch-btns">
           <button type="button" id="batchSelectAllBtn" class="pill-btn" onclick="toggleSelectAllMonth()">全選</button>
-          <button type="button" id="batchEditBtn" class="pill-btn emerald-fill" onclick="openBatchModal()" disabled>✏️ 統一輸入 (0)</button>
-          <button type="button" id="batchClearBtn" class="pill-btn" style="color:var(--coral); border-color:rgba(248,113,113,0.45);" onclick="batchClearSelected()" disabled>🗑️ 清除</button>
-          <button type="button" class="pill-btn" onclick="toggleSelectMode()">完成</button>
+          <button type="button" id="batchEditBtn" class="pill-btn emerald-fill" onclick="openBatchModal()" disabled>✏️ 統一輸入 (0日)</button>
+          <button type="button" id="batchClearBtn" class="pill-btn" style="color:var(--coral); border-color:rgba(248,113,113,0.45);" onclick="batchClearSelected()" disabled>🗑️ 批量清除</button>
         </div>
       </div>
 
@@ -1594,11 +1593,11 @@
     <main id="tabSettings" class="hidden">
       <!-- 外觀主題與字型大小設定 -->
       <section class="card">
-        <h2 style="font-size:calc(15px * var(--fs)); font-weight:900; margin:0 0 10px;">🎨 介面外觀與字型設定</h2>
+        <h2 style="font-size:calc(15px * var(--fs)); font-weight:900; margin:0 0 10px;">🎨 介面外觀與互動設定</h2>
 
         <span class="section-label" style="margin-top:0;">外觀主題模式</span>
         <div class="seg-grid seg-3">
-          <button type="button" id="themeBtnDark" class="seg-btn active" onclick="setThemeMode('dark')">🌙 黑暗 (預設)</button>
+          <button type="button" id="themeBtnDark" class="seg-btn active" onclick="setThemeMode('dark')">🌙 黑暗</button>
           <button type="button" id="themeBtnLight" class="seg-btn" onclick="setThemeMode('light')">☀️ 明亮</button>
           <button type="button" id="themeBtnSystem" class="seg-btn" onclick="setThemeMode('system')">📱 跟隨系統</button>
         </div>
@@ -1606,12 +1605,22 @@
         <span class="section-label" style="margin-top:12px;">介面字型大小</span>
         <div class="seg-grid seg-3">
           <button type="button" id="fontBtnSm" class="seg-btn" onclick="setFontSize('sm')">細</button>
-          <button type="button" id="fontBtnMd" class="seg-btn active" onclick="setFontSize('md')">中 (預設)</button>
+          <button type="button" id="fontBtnMd" class="seg-btn active" onclick="setFontSize('md')">中</button>
           <button type="button" id="fontBtnLg" class="seg-btn" onclick="setFontSize('lg')">大</button>
         </div>
 
         <div class="font-preview-box tabular">
           即時字型預覽：2026年12月 · $0.00 · 1.5水
+        </div>
+
+        <div class="toggle-list" style="margin-top:12px;">
+          <button type="button" id="togDoubleBackExit" class="toggle-row active" onclick="toggleDoubleBackExit()">
+            <div>
+              <span class="toggle-title">📱 返回鍵智能導覽（主頁按兩下才退出）</span>
+              <span class="toggle-sub">入更或切換分頁時按返回鍵會先彈返主頁，喺主頁 2 秒內連按兩下先會退出</span>
+            </div>
+            <div id="pillDoubleBackExit" class="switch-pill on"><div class="switch-dot"></div></div>
+          </button>
         </div>
       </section>
 
@@ -2083,7 +2092,7 @@
 
       <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:14px;">
         <button type="button" class="btn-full btn-outline" onclick="closeBatchModal()">取消</button>
-        <button type="button" id="batchApplyBtn" class="btn-full btn-emerald" onclick="applyBatchModal()">✓ 套用到全部 0 日</button>
+        <button type="button" id="batchApplyBtn" class="btn-full btn-emerald" onclick="applyBatchModal()">✓ 套用至已選日期</button>
       </div>
     </div>
   </div>
@@ -2190,9 +2199,9 @@
       unpaid: '無薪/事假'
     };
     const DAY_TYPE_SHORT = {
-      rest: '例假',
-      statutory: '法假',
-      annual: '大假',
+      rest: '例',
+      statutory: '法',
+      annual: '大',
       sick: '4/5病',
       unpaid: '無薪'
     };
@@ -2301,7 +2310,8 @@
           mpfEstimate: false,
           viewMode: 'detail',
           themeMode: 'dark',
-          fontSize: 'md'
+          fontSize: 'md',
+          doubleBackExit: true
         },
         records: {},
         monthBonuses: {}
@@ -2309,6 +2319,7 @@
     }
 
     let appState = createDefaultState();
+    let currentTab = 'schedule';
     let wizState = { payMode: 'monthly', divisorHours: 240 };
     let smState = { payMode: 'monthly', divisorHours: 240, scope: 'effective' };
     let editingDateStr = null;
@@ -2318,6 +2329,28 @@
     let selectMode = false;
     let selectedDates = new Set();
     let batchDraft = {};
+
+    // 手機返回鍵防誤觸與雙擊退出狀態
+    let lastBackPressTime = 0;
+
+    function pushGuardState() {
+      if (!appState.config.doubleBackExit) return;
+      try {
+        window.history.pushState({ klcGuard: true }, '');
+      } catch (e) {}
+    }
+
+    function toggleDoubleBackExit() {
+      appState.config.doubleBackExit = !appState.config.doubleBackExit;
+      saveState();
+      renderSettings();
+      if (appState.config.doubleBackExit) {
+        pushGuardState();
+        showToast('已開啟返回鍵防誤觸');
+      } else {
+        showToast('已關閉返回鍵防誤觸');
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2360,6 +2393,7 @@
           if (!appState.config.viewMode) appState.config.viewMode = 'detail';
           if (!appState.config.themeMode) appState.config.themeMode = 'dark';
           appState.config.fontSize = normalizeFontSizeVal(appState.config.fontSize);
+          if (typeof appState.config.doubleBackExit !== 'boolean') appState.config.doubleBackExit = true;
           normalizeSalaryHistory();
         }
       } catch (e) {
@@ -2378,7 +2412,7 @@
     }
 
     // 外觀主題與字型大小套用
-    const systemLightMedia = (window.matchMedia) ? window.matchMedia('(prefers-color-scheme: light)') : null;
+    const systemLightMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
 
     function applyAppearance() {
       try {
@@ -2392,7 +2426,7 @@
         document.documentElement.setAttribute('data-font', fontSize);
         const metaColor = document.getElementById('metaThemeColor');
         if (metaColor) {
-          metaColor.setAttribute('content', effectiveTheme === 'light' ? '#eef5f2' : '#041f18');
+          metaColor.setAttribute('content', effectiveTheme === 'light' ? '#f0fdf7' : '#041f18');
         }
       } catch (e) {}
     }
@@ -2502,7 +2536,7 @@
       return calcSegMins(rec.start, rec.end);
     }
 
-    // 713 過去 12 個月平均日薪 (ADW)：嚴格剔除無薪假、4/5有薪病假及非全薪假
+    // 713 過去 12 個月平均日薪 (ADW)：嚴格剔除無薪假與 4/5 有薪病假
     function calculate713ADW(targetDateStr) {
       const [ty, tm, td] = targetDateStr.split('-').map(Number);
       const targetDate = new Date(ty, tm - 1, td);
@@ -2780,7 +2814,7 @@
       document.getElementById('batchCountLabel').textContent = `已選 ${selCount} 日`;
       document.getElementById('batchSelectAllBtn').textContent = selCount >= sum.daysInMonth ? '取消全選' : '全選';
       const batchEditBtn = document.getElementById('batchEditBtn');
-      batchEditBtn.textContent = `✏️ 統一輸入 (${selCount})`;
+      batchEditBtn.textContent = `✏️ 統一輸入 (${selCount}日)`;
       batchEditBtn.disabled = selCount === 0;
       document.getElementById('batchClearBtn').disabled = selCount === 0;
 
@@ -3030,6 +3064,12 @@
       document.getElementById('fontBtnMd').classList.toggle('active', fSize === 'md');
       document.getElementById('fontBtnLg').classList.toggle('active', fSize === 'lg');
 
+      const dbe = cfg.doubleBackExit !== false;
+      const dbeBtn = document.getElementById('togDoubleBackExit');
+      const dbePill = document.getElementById('pillDoubleBackExit');
+      if (dbeBtn) dbeBtn.classList.toggle('active', dbe);
+      if (dbePill) dbePill.classList.toggle('on', dbe);
+
       let hHtml = '';
       cfg.salaryHistory.forEach((item, idx) => {
         const label = idx === 0 && item.effectiveFrom <= '2020-01' ? '基礎底薪設定' : `${item.effectiveFrom} 起生效`;
@@ -3066,6 +3106,7 @@
 
     // 導覽與月份
     function switchTab(tab) {
+      currentTab = tab;
       const map = { schedule: ['tabSchedule', 'navSchedule'], stats: ['tabStats', 'navStats'], settings: ['tabSettings', 'navSettings'] };
       Object.entries(map).forEach(([k, [tId, nId]]) => {
         document.getElementById(tId).classList.toggle('hidden', k !== tab);
@@ -3140,6 +3181,10 @@
       document.getElementById('wizardModal').classList.add('open');
     }
 
+    function closeWizardModal() {
+      document.getElementById('wizardModal').classList.remove('open');
+    }
+
     function setWizardMode(m) { wizState.payMode = m; syncWizardUI(); }
     function setWizardDivisor(d) { wizState.divisorHours = d; syncWizardUI(); }
     function setWizardMult(v) { document.getElementById('wizMultInput').value = v; syncWizardMultBtns(); }
@@ -3178,7 +3223,7 @@
 
       try { window.localStorage.setItem(WIZARD_KEY, '1'); } catch (e) {}
       saveState();
-      document.getElementById('wizardModal').classList.remove('open');
+      closeWizardModal();
       renderAll();
       showToast('已完成初次設定');
     }
@@ -3200,7 +3245,10 @@
       document.getElementById('salaryModal').classList.add('open');
     }
 
-    function closeSalaryModal() { document.getElementById('salaryModal').classList.remove('open'); }
+    function closeSalaryModal() {
+      document.getElementById('salaryModal').classList.remove('open');
+    }
+
     function setSalaryModalMode(m) { smState.payMode = m; syncSalaryModalUI(); }
     function setSalaryModalDivisor(d) { smState.divisorHours = d; syncSalaryModalUI(); }
     function setSalaryModalScope(s) { smState.scope = s; syncSalaryModalUI(); }
@@ -3457,7 +3505,7 @@
         return;
       }
       document.getElementById('batchModalTitle').textContent = `✏️ 統一輸入（已選 ${count} 日）`;
-      document.getElementById('batchApplyBtn').textContent = `✓ 套用到全部 ${count} 日`;
+      document.getElementById('batchApplyBtn').textContent = `✓ 套用至已選 ${count} 日`;
 
       batchDraft = {
         dayType: 'work',
@@ -3482,7 +3530,10 @@
       document.getElementById('batchModal').classList.add('open');
     }
 
-    function closeBatchModal() { document.getElementById('batchModal').classList.remove('open'); }
+    function closeBatchModal() {
+      document.getElementById('batchModal').classList.remove('open');
+    }
+
     function setBatchDayType(t) {
       batchDraft.dayType = t;
       if (t === 'work' && batchDraft.shiftType !== 'split') batchDraft.shiftType = 'single';
@@ -3618,6 +3669,8 @@
             applyAppearance();
             renderAll();
             showToast('已成功還原備份資料');
+          } else {
+            showToast('備份檔格式不正確');
           }
         } catch (err) {
           showToast('備份檔格式不正確');
@@ -3627,8 +3680,13 @@
       event.target.value = '';
     }
 
-    function openResetConfirmModal() { document.getElementById('resetConfirmModal').classList.add('open'); }
-    function closeResetConfirmModal() { document.getElementById('resetConfirmModal').classList.remove('open'); }
+    function openResetConfirmModal() {
+      document.getElementById('resetConfirmModal').classList.add('open');
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById('resetConfirmModal').classList.remove('open');
+    }
 
     function executeResetAll() {
       try {
@@ -3646,16 +3704,25 @@
       showToast('已重設所有資料，底薪已歸 $0');
     }
 
-    function openInstallGuideModal() { document.getElementById('installGuideModal').classList.add('open'); }
-    function closeInstallGuideModal() { document.getElementById('installGuideModal').classList.remove('open'); }
+    function openInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.add('open');
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.remove('open');
+    }
 
     function checkAndReloadApp() {
       saveState();
       showToast('正在載入最新版...');
       setTimeout(() => {
-        const url = new URL(window.location.href);
-        url.searchParams.set('v', Date.now());
-        window.location.replace(url.toString());
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('v', Date.now());
+          window.location.replace(url.toString());
+        } catch (e) {
+          window.location.reload();
+        }
       }, 400);
     }
 
@@ -3819,6 +3886,75 @@
       } catch (e) {}
     }
 
+    // 攔截手機實體／手勢返回鍵（安全包裝，絕不影響 iframe 預覽）
+    window.addEventListener('popstate', () => {
+      if (!appState.config.doubleBackExit) return;
+
+      // 優先級 1：有任何開啟中嘅彈窗，先自動儲存並關閉彈窗返主頁
+      if (document.getElementById('resetConfirmModal').classList.contains('open')) {
+        closeResetConfirmModal();
+        pushGuardState();
+        return;
+      }
+      if (document.getElementById('customBonusModal').classList.contains('open')) {
+        closeCustomBonusModal();
+        pushGuardState();
+        return;
+      }
+      if (document.getElementById('installGuideModal').classList.contains('open')) {
+        closeInstallGuideModal();
+        pushGuardState();
+        return;
+      }
+      if (document.getElementById('salaryModal').classList.contains('open')) {
+        closeSalaryModal();
+        pushGuardState();
+        return;
+      }
+      if (document.getElementById('batchModal').classList.contains('open')) {
+        closeBatchModal();
+        pushGuardState();
+        return;
+      }
+      if (document.getElementById('dayModal').classList.contains('open')) {
+        closeDayModal();
+        pushGuardState();
+        return;
+      }
+      if (document.getElementById('wizardModal').classList.contains('open')) {
+        let accepted = false;
+        try { accepted = window.localStorage.getItem(WIZARD_KEY) === '1'; } catch (e) {}
+        if (accepted) closeWizardModal();
+        pushGuardState();
+        return;
+      }
+
+      // 優先級 2：正處於「選擇多項」模式，先退出多選
+      if (selectMode) {
+        selectMode = false;
+        selectedDates.clear();
+        renderAll();
+        pushGuardState();
+        showToast('已退出多選模式');
+        return;
+      }
+
+      // 優先級 3：喺「月結統計」或「設定及備份」分頁，先切返「更表計糧」主頁
+      if (currentTab !== 'schedule') {
+        switchTab('schedule');
+        pushGuardState();
+        return;
+      }
+
+      // 優先級 4：已經喺主頁，2 秒內連按兩下先允許退出
+      const now = Date.now();
+      if (now - lastBackPressTime >= 2000) {
+        lastBackPressTime = now;
+        showToast('再按一次返回鍵即可退出');
+        pushGuardState();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       try { loadState(); } catch (e) {}
       try { applyAppearance(); } catch (e) {}
@@ -3831,6 +3967,7 @@
       }
 
       try { initPwaAssets(); } catch (e) {}
+      pushGuardState();
     });
   </script>
 </body>
