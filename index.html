@@ -1234,6 +1234,10 @@
           <span id="stat713Topup" class="tabular" style="font-weight:800; color:#34d399;">+$0.00</span>
         </div>
         <div class="stat-row">
+          <span style="color:var(--text-muted);">有薪病假 (4/5 疾病津貼調整)</span>
+          <span id="statSickDelta" class="tabular" style="font-weight:800; color:var(--text-muted);">$0.00</span>
+        </div>
+        <div class="stat-row">
           <span style="color:var(--text-muted);">估算過去12個月平均日薪 (ADW)</span>
           <span id="statAdwVal" class="tabular" style="font-weight:800; color:var(--amber-light);">$0.00/日</span>
         </div>
@@ -1539,7 +1543,7 @@
         <button type="button" id="dtRest" class="seg-btn" onclick="setDayType('rest')">例假 (RD)</button>
         <button type="button" id="dtStat" class="seg-btn" onclick="setDayType('statutory')">法假 (713)</button>
         <button type="button" id="dtAnnual" class="seg-btn" onclick="setDayType('annual')">大假 (713)</button>
-        <button type="button" id="dtSick" class="seg-btn" onclick="setDayType('sick')">有薪病假</button>
+        <button type="button" id="dtSick" class="seg-btn" onclick="setDayType('sick')">有薪病假 (4/5)</button>
         <button type="button" id="dtUnpaid" class="seg-btn" onclick="setDayType('unpaid')">無薪/事假</button>
       </div>
 
@@ -1659,7 +1663,7 @@
         <button type="button" id="bDtRest" class="seg-btn" onclick="setBatchDayType('rest')">例假 (RD)</button>
         <button type="button" id="bDtStat" class="seg-btn" onclick="setBatchDayType('statutory')">法假 (713)</button>
         <button type="button" id="bDtAnnual" class="seg-btn" onclick="setBatchDayType('annual')">大假 (713)</button>
-        <button type="button" id="bDtSick" class="seg-btn" onclick="setBatchDayType('sick')">有薪病假</button>
+        <button type="button" id="bDtSick" class="seg-btn" onclick="setBatchDayType('sick')">有薪病假 (4/5)</button>
         <button type="button" id="bDtUnpaid" class="seg-btn" onclick="setBatchDayType('unpaid')">無薪/事假</button>
       </div>
 
@@ -1852,7 +1856,7 @@
       rest: '例假 (RD)',
       statutory: '法假 (713)',
       annual: '大假 (713)',
-      sick: '有薪病假',
+      sick: '有薪病假 (4/5)',
       unpaid: '無薪/事假'
     };
 
@@ -2107,7 +2111,7 @@
         const dayType = rec ? (rec.dayType || 'work') : null;
 
         if (rateObj.payMode === 'monthly') {
-          if (dayType === 'work' || dayType === 'rest' || dayType === 'sick') {
+          if (dayType === 'work' || dayType === 'rest') {
             validDays += 1;
             const dailyBase = (Number(rateObj.baseSalary) || 0) / daysInM;
             const det = computeDay(dStr, rec, daysInM, true);
@@ -2145,8 +2149,22 @@
       const dayType = rec?.dayType || 'work';
       const dailyBase = rateObj.payMode === 'monthly' ? (Number(rateObj.baseSalary) || 0) / daysInMonth : 0;
 
-      if (dayType === 'rest' || dayType === 'sick') {
-        return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: 0, netDelta: 0 };
+      if (dayType === 'rest') {
+        return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: 0, sickDelta: 0, netDelta: 0 };
+      }
+      if (dayType === 'sick') {
+        const adw = skip713 ? dailyBase : calculate713ADW(dateStr);
+        const sickPay = adw * 0.8; // 4/5 疾病津貼
+        const sickDelta = rateObj.payMode === 'monthly' ? (sickPay - dailyBase) : sickPay;
+        return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: 0, sickDelta, netDelta: sickDelta };
+      }
+      if (dayType === 'unpaid') {
+        return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: 0, sickDelta: 0, netDelta: -dailyBase };
+      }
+      if (dayType === 'statutory' || dayType === 'annual') {
+        const adw = skip713 ? dailyBase : calculate713ADW(dateStr);
+        const topup = rateObj.payMode === 'monthly' ? Math.max(0, adw - dailyBase) : Math.max(0, adw);
+        return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: topup, sickDelta: 0, netDelta: topup };
       }
       if (dayType === 'unpaid') {
         return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: 0, netDelta: -dailyBase };
@@ -2200,6 +2218,7 @@
         otPay,
         allowPay,
         holidayTopup: 0,
+        sickDelta: 0,
         netDelta: baseEarned + otPay + allowPay
       };
     }
@@ -2213,7 +2232,7 @@
       const monthBonus = Number(appState.monthBonuses[ym]) || 0;
 
       let totalMins = 0, totalWater = 0, totalBaseEarned = 0, totalOtPay = 0, totalAllowPay = 0;
-      let total713Topup = 0, totalUnpaidDed = 0;
+      let total713Topup = 0, totalUnpaidDed = 0, totalSickDelta = 0, sickDays = 0;
       let workDays = 0, nightCnt = 0, overnightCnt = 0, aCnt = 0, bCnt = 0, wrongCnt = 0, splitCnt = 0;
       let morningCnt = 0, nightShiftCnt = 0, huangCnt = 0;
 
@@ -2242,17 +2261,20 @@
         totalOtPay += det.otPay;
         totalAllowPay += det.allowPay;
         if (det.dayType === 'unpaid') totalUnpaidDed += Math.abs(det.netDelta);
-        else total713Topup += det.holidayTopup;
+        else if (det.dayType === 'sick') {
+          sickDays++;
+          totalSickDelta += det.sickDelta || 0;
+        } else total713Topup += det.holidayTopup;
       }
 
-      const actualBase = isHourly ? totalBaseEarned : Math.max(0, baseSalary - totalUnpaidDed);
-      const allowAll = totalAllowPay + total713Topup + monthBonus;
+      const actualBase = isHourly ? totalBaseEarned : Math.max(0, baseSalary - totalUnpaidDed + Math.min(0, totalSickDelta));
+      const allowAll = totalAllowPay + total713Topup + Math.max(0, totalSickDelta) + monthBonus;
       const grossTotal = actualBase + totalOtPay + allowAll;
       const mpfDed = grossTotal >= 7100 ? Math.min(1500, grossTotal * 0.05) : 0;
 
       return {
         daysInMonth, isHourly, totalMins, totalWater, actualBase, totalOtPay,
-        totalAllowPay, total713Topup, monthBonus, allowAll, grossTotal, mpfDed,
+        totalAllowPay, total713Topup, totalSickDelta, sickDays, monthBonus, allowAll, grossTotal, mpfDed,
         netAfterMpf: Math.max(0, grossTotal - mpfDed),
         workDays, nightCnt, overnightCnt, aCnt, bCnt, wrongCnt, splitCnt,
         morningCnt, nightShiftCnt, huangCnt
@@ -2442,6 +2464,10 @@
       document.getElementById('statAllowDetail').textContent = formatMoney(sum.totalAllowPay, true);
       document.getElementById('statBonusDetail').textContent = formatMoney(sum.monthBonus, true);
       document.getElementById('stat713Topup').textContent = formatMoney(sum.total713Topup, true);
+      const sickEl = document.getElementById('statSickDelta');
+      const sickPrefix = sum.sickDays > 0 ? `${sum.sickDays}日 · ` : '';
+      sickEl.textContent = `${sickPrefix}${formatMoney(sum.totalSickDelta, true)}`;
+      sickEl.style.color = sum.totalSickDelta < -0.004 ? 'var(--coral)' : (sum.totalSickDelta > 0.004 ? '#34d399' : 'var(--text-muted)');
       const adw = calculate713ADW(makeDateStr(year, month, 15));
       document.getElementById('statAdwVal').textContent = `${formatMoney(adw)}/日`;
       document.getElementById('statMpfDed').textContent = `-${formatMoney(sum.mpfDed)}`;
@@ -2952,11 +2978,25 @@
       const rateObj = getEffectiveRate(editingDateStr.slice(0, 7));
       const det = computeDay(editingDateStr, dayDraft, getDaysInMonth(y, m));
       const is713 = dayDraft.dayType === 'statutory' || dayDraft.dayType === 'annual';
-      document.getElementById('day713Note').classList.toggle('hidden', !is713);
+      const isSick = dayDraft.dayType === 'sick';
+      const noteEl = document.getElementById('day713Note');
+      if (is713) {
+        noteEl.textContent = '713 差額設有最低 $0 保障，不倒扣底薪';
+        noteEl.style.color = '#34d399';
+        noteEl.classList.remove('hidden');
+      } else if (isSick) {
+        noteEl.textContent = '有薪病假按 4/5 (80%) 713 平均日薪計算（月薪顯示與基本日薪差額，不計入日後 713）';
+        noteEl.style.color = 'var(--amber-light)';
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
       document.getElementById('dayPreviewHours').textContent = rateObj.payMode === 'hourly'
         ? `${formatHoursHm(det.netMins)} · 超時 ${det.waterUnits.toFixed(2)}h`
         : `${formatHoursHm(det.netMins)} · ${det.waterUnits.toFixed(1)}水`;
-      document.getElementById('dayPreviewPay').textContent = formatMoney(det.netDelta, true);
+      const payEl = document.getElementById('dayPreviewPay');
+      payEl.textContent = formatMoney(det.netDelta, true);
+      payEl.style.color = det.netDelta < -0.004 ? 'var(--coral)' : '#34d399';
     }
 
     function setDayType(t) { dayDraft.dayType = t; persistDayDraft(); syncDayModalUI(); }
