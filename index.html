@@ -515,6 +515,59 @@
       border-color: var(--border-strong);
     }
 
+    .day-card.selected-batch {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    /* 選擇多項 / 統一輸入快捷列 */
+    .batch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .batch-bar-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .batch-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .batch-check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .batch-check-box.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #041f18;
+    }
+
     .day-left {
       display: flex;
       align-items: center;
@@ -536,7 +589,6 @@
       flex-shrink: 0;
     }
 
-    /* 嚴格規定：日期數字永遠保持純白色 (#f8fafc)，只有星期幾同假期標籤變珊瑚紅 (#f87171) */
     .date-num {
       font-size: 15px;
       font-weight: 900;
@@ -593,6 +645,7 @@
 
     .tag-emerald { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
     .tag-amber { background: var(--amber-soft); color: var(--amber-light); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .tag-huang { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); }
     .tag-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.3); }
     .tag-purple { background: var(--purple-soft); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.3); }
     .tag-red { background: var(--danger-soft); color: var(--coral); border: 1px solid rgba(248, 113, 113, 0.4); }
@@ -741,6 +794,27 @@
       background: var(--emerald);
       border-color: var(--emerald);
       color: #041f18;
+      font-weight: 900;
+    }
+
+    .seg-btn.active-morning {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--sky);
+      font-weight: 900;
+    }
+
+    .seg-btn.active-nightshift {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: #d8b4fe;
+      font-weight: 900;
+    }
+
+    .seg-btn.active-huang {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      color: #fde047;
       font-weight: 900;
     }
 
@@ -1048,7 +1122,7 @@
           </div>
         </div>
 
-        <!-- 月薪制：補水對照參考（嚴格只顯示「💧 補水對照參考」） -->
+        <!-- 月薪制：補水對照參考 -->
         <div id="monthlyWaterRefBox" class="water-ref-box">
           <div class="water-ref-title">
             <span>💧 補水對照參考</span>
@@ -1107,6 +1181,22 @@
         </div>
       </section>
 
+      <!-- 選擇多項 / 全選 / 統一輸入操作列 -->
+      <div id="batchActionBar" class="batch-bar">
+        <span id="batchBarNormalTitle" class="batch-bar-title">📅 本月更表</span>
+        <div id="batchBarNormalActions" class="batch-bar-actions">
+          <button type="button" class="pill-btn" onclick="enterMultiSelect()">☑️ 選擇多項</button>
+        </div>
+
+        <span id="batchBarSelectTitle" class="batch-bar-title hidden" style="color:#34d399;">已選 0 日</span>
+        <div id="batchBarSelectActions" class="batch-bar-actions hidden">
+          <button type="button" id="batchSelectAllBtn" class="pill-btn" onclick="toggleSelectAllMonth()">全選</button>
+          <button type="button" class="pill-btn" style="background:var(--emerald); border-color:var(--emerald); color:#041f18; font-weight:900;" onclick="openBatchModal()">✏️ 統一輸入</button>
+          <button type="button" class="pill-btn" style="color:var(--coral); border-color:rgba(248,113,113,0.45);" onclick="batchClearSelected()">🗑️ 批量清除</button>
+          <button type="button" class="pill-btn" onclick="exitMultiSelect(true)">完成</button>
+        </div>
+      </div>
+
       <!-- 每日更表列表 -->
       <div id="dayListContainer" class="day-list"></div>
     </main>
@@ -1158,10 +1248,24 @@
       </section>
 
       <section class="card">
-        <h2 style="font-size:14px; font-weight:900; margin:0 0 8px;">📌 津貼次數統計</h2>
+        <h2 style="font-size:14px; font-weight:900; margin:0 0 8px;">📌 津貼與標記次數統計</h2>
+        <div class="mini-stats-grid">
+          <div class="mini-stat">
+            <span>☀️ 早更</span>
+            <span id="statMorningCount" class="tabular" style="color:var(--sky);">0 日</span>
+          </div>
+          <div class="mini-stat">
+            <span>🌙 夜更</span>
+            <span id="statNightShiftCount" class="tabular" style="color:#d8b4fe;">0 日</span>
+          </div>
+          <div class="mini-stat">
+            <span>🟡 黃師父</span>
+            <span id="statHuangCount" class="tabular" style="color:#fde047;">0 日</span>
+          </div>
+        </div>
         <div class="mini-stats-grid" style="margin-bottom:0;">
           <div class="mini-stat">
-            <span>夜更 / 通宵</span>
+            <span>夜更津貼 / 通宵</span>
             <span id="statNightCount" class="tabular">0 / 0 次</span>
           </div>
           <div class="mini-stat">
@@ -1446,6 +1550,13 @@
           <button type="button" id="stSplit" class="seg-btn" onclick="setShiftType('split')">🐍 蛇車 (兩段工時)</button>
         </div>
 
+        <span class="section-label">早夜制及標記（純記錄・不計金額）</span>
+        <div class="seg-grid seg-3">
+          <button type="button" id="spMorning" class="seg-btn" onclick="toggleShiftPeriod('morning')">☀️ 早更</button>
+          <button type="button" id="spNight" class="seg-btn" onclick="toggleShiftPeriod('nightShift')">🌙 夜更</button>
+          <button type="button" id="flagHuang" class="seg-btn" onclick="toggleDayFlag('huangMaster')">🟡 黃師父</button>
+        </div>
+
         <!-- 直更 -->
         <div id="singleTimeBox" class="time-grid" style="margin-top:8px;">
           <div>
@@ -1534,6 +1645,117 @@
     </div>
   </div>
 
+  <!-- ==================== 統一輸入（批量編輯）彈窗 ==================== -->
+  <div id="batchModal" class="modal-backdrop" onclick="if(event.target===this) closeBatchModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="batchModalTitle" class="modal-title">✏️ 統一輸入（已選 0 日）</h3>
+        <button type="button" class="pill-btn" onclick="closeBatchModal()">關閉</button>
+      </div>
+
+      <span class="section-label" style="margin-top:0;">當日性質</span>
+      <div class="seg-grid seg-3">
+        <button type="button" id="bDtWork" class="seg-btn" onclick="setBatchDayType('work')">正常上班</button>
+        <button type="button" id="bDtRest" class="seg-btn" onclick="setBatchDayType('rest')">例假 (RD)</button>
+        <button type="button" id="bDtStat" class="seg-btn" onclick="setBatchDayType('statutory')">法假 (713)</button>
+        <button type="button" id="bDtAnnual" class="seg-btn" onclick="setBatchDayType('annual')">大假 (713)</button>
+        <button type="button" id="bDtSick" class="seg-btn" onclick="setBatchDayType('sick')">有薪病假</button>
+        <button type="button" id="bDtUnpaid" class="seg-btn" onclick="setBatchDayType('unpaid')">無薪/事假</button>
+      </div>
+
+      <div id="batchWorkSection">
+        <span class="section-label">工時模式</span>
+        <div class="seg-grid seg-2">
+          <button type="button" id="bStSingle" class="seg-btn" onclick="setBatchShiftType('single')">直更</button>
+          <button type="button" id="bStSplit" class="seg-btn" onclick="setBatchShiftType('split')">🐍 蛇車 (兩段工時)</button>
+        </div>
+
+        <span class="section-label">早夜制及標記（純記錄・不計金額）</span>
+        <div class="seg-grid seg-3">
+          <button type="button" id="bSpMorning" class="seg-btn" onclick="toggleBatchShiftPeriod('morning')">☀️ 早更</button>
+          <button type="button" id="bSpNight" class="seg-btn" onclick="toggleBatchShiftPeriod('nightShift')">🌙 夜更</button>
+          <button type="button" id="bFlagHuang" class="seg-btn" onclick="toggleBatchFlag('huangMaster')">🟡 黃師父</button>
+        </div>
+
+        <!-- 直更 -->
+        <div id="bSingleTimeBox" class="time-grid" style="margin-top:8px;">
+          <div>
+            <label class="section-label" style="margin-top:0;">上班時間 (4位數)</label>
+            <input type="text" inputmode="numeric" maxlength="5" id="bInStart" class="time-input tabular" placeholder="06:30" oninput="onBatchTimeTyping('bInStart','bInEnd')" />
+          </div>
+          <div>
+            <label class="section-label" style="margin-top:0;">下班時間 (4位數)</label>
+            <input type="text" inputmode="numeric" maxlength="5" id="bInEnd" class="time-input tabular" placeholder="16:00" oninput="onBatchTimeTyping('bInEnd',null)" />
+          </div>
+        </div>
+
+        <!-- 蛇車兩段 -->
+        <div id="bSplitTimeBox" class="hidden" style="margin-top:8px;">
+          <div class="time-grid">
+            <div>
+              <label class="section-label" style="margin-top:0;">第一段開工</label>
+              <input type="text" inputmode="numeric" maxlength="5" id="bInStart1" class="time-input tabular" placeholder="06:30" oninput="onBatchTimeTyping('bInStart1','bInEnd1')" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">第一段落場</label>
+              <input type="text" inputmode="numeric" maxlength="5" id="bInEnd1" class="time-input tabular" placeholder="10:30" oninput="onBatchTimeTyping('bInEnd1','bInStart2')" />
+            </div>
+          </div>
+          <div class="time-grid" style="margin-top:6px;">
+            <div>
+              <label class="section-label" style="margin-top:0;">第二段開工</label>
+              <input type="text" inputmode="numeric" maxlength="5" id="bInStart2" class="time-input tabular" placeholder="15:00" oninput="onBatchTimeTyping('bInStart2','bInEnd2')" />
+            </div>
+            <div>
+              <label class="section-label" style="margin-top:0;">第二段收工</label>
+              <input type="text" inputmode="numeric" maxlength="5" id="bInEnd2" class="time-input tabular" placeholder="19:30" oninput="onBatchTimeTyping('bInEnd2',null)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 飯鐘與雙補水開關 -->
+        <div class="toggle-list">
+          <button type="button" id="bTogNoMeal" class="toggle-row" onclick="toggleBatchFlag('noMealDeduct')">
+            <div>
+              <span class="toggle-title">食飯轉小休（不扣飯鐘）</span>
+              <span id="bTogNoMealSub" class="toggle-sub">開啟後不扣減預設飯鐘</span>
+            </div>
+            <div id="bPillNoMeal" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+
+          <button type="button" id="bTogDoubleOt" class="toggle-row" onclick="toggleBatchFlag('doubleOt')">
+            <div>
+              <span class="toggle-title">雙補水 (2x)</span>
+              <span class="toggle-sub">例假開工或雙倍超時補水</span>
+            </div>
+            <div id="bPillDoubleOt" class="switch-pill"><div class="switch-dot"></div></div>
+          </button>
+        </div>
+
+        <!-- 快捷津貼 -->
+        <span class="section-label">快捷津貼（點擊即加）</span>
+        <div class="chip-grid">
+          <button type="button" id="bChipNight" class="allow-chip" onclick="toggleBatchFlag('night')">夜更津貼</button>
+          <button type="button" id="bChipOvernight" class="allow-chip" onclick="toggleBatchFlag('overnight')">通宵津貼</button>
+          <button type="button" id="bChipARoute" class="allow-chip" onclick="toggleBatchFlag('aRoute')">A車</button>
+          <button type="button" id="bChipBRoute" class="allow-chip" onclick="toggleBatchFlag('bRoute')">B車</button>
+          <button type="button" id="bChipWrongDepot" class="allow-chip" onclick="toggleBatchFlag('wrongDepot')">錯廠</button>
+          <div style="display:flex; align-items:center;">
+            <input type="number" id="bInOtherAllow" placeholder="其他 $" style="padding:7px 8px; font-size:12px;" oninput="onBatchInputChange()" />
+          </div>
+        </div>
+      </div>
+
+      <label class="section-label">備註（選填）</label>
+      <input type="text" id="bInNote" placeholder="例如：路線號碼、字軌或備忘" oninput="onBatchInputChange()" />
+
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:14px;">
+        <button type="button" class="btn-full btn-outline" onclick="closeBatchModal()">取消</button>
+        <button type="button" id="batchApplyBtn" class="btn-full btn-emerald" onclick="applyBatchToSelected()">✓ 統一套用至已選 0 日</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 自訂獎金彈窗 ==================== -->
   <div id="customBonusModal" class="modal-backdrop center" onclick="if(event.target===this) closeCustomBonusModal()">
     <div class="modal-sheet" style="max-width:350px;">
@@ -1600,27 +1822,22 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
 
-    // 香港公眾假期官方精準表 (2025–2028)
     const HK_HOLIDAYS_EXACT = {
-      // 2025
       '2025-01-01': '元旦', '2025-01-29': '農曆年初一', '2025-01-30': '農曆年初二', '2025-01-31': '農曆年初三',
       '2025-04-04': '清明節', '2025-04-18': '耶穌受難節', '2025-04-19': '耶穌受難節翌日', '2025-04-21': '復活節星期一',
       '2025-05-01': '勞動節', '2025-05-05': '佛誕', '2025-05-31': '端午節', '2025-07-01': '特區成立紀念日',
       '2025-10-01': '國慶日', '2025-10-07': '中秋節翌日', '2025-10-29': '重陽節',
       '2025-12-25': '聖誕節', '2025-12-26': '聖誕節後第一個周日',
-      // 2026
       '2026-01-01': '元旦', '2026-02-17': '農曆年初一', '2026-02-18': '農曆年初二', '2026-02-19': '農曆年初三',
       '2026-04-03': '耶穌受難節', '2026-04-04': '耶穌受難節翌日', '2026-04-06': '復活節星期一', '2026-04-07': '清明節翌日補假',
       '2026-05-01': '勞動節', '2026-05-25': '佛誕翌日補假', '2026-06-19': '端午節', '2026-07-01': '特區成立紀念日',
       '2026-09-26': '中秋節翌日', '2026-10-01': '國慶日', '2026-10-19': '重陽節翌日補假',
       '2026-12-25': '聖誕節', '2026-12-26': '聖誕節後第一個周日',
-      // 2027
       '2027-01-01': '元旦', '2027-02-06': '農曆年初一', '2027-02-08': '農曆年初三', '2027-02-09': '農曆年初四補假',
       '2027-03-26': '耶穌受難節', '2027-03-27': '耶穌受難節翌日', '2027-03-29': '復活節星期一', '2027-04-05': '清明節',
       '2027-05-01': '勞動節', '2027-05-13': '佛誕', '2027-06-09': '端午節', '2027-07-01': '特區成立紀念日',
       '2027-09-16': '中秋節翌日', '2027-10-01': '國慶日', '2027-10-08': '重陽節',
       '2027-12-25': '聖誕節', '2027-12-27': '聖誕節後第一個周日補假',
-      // 2028
       '2028-01-01': '元旦', '2028-01-26': '農曆年初一', '2028-01-27': '農曆年初二', '2028-01-28': '農曆年初三',
       '2028-04-04': '清明節', '2028-04-14': '耶穌受難節', '2028-04-15': '耶穌受難節翌日', '2028-04-17': '復活節星期一',
       '2028-05-01': '勞動節', '2028-05-02': '佛誕', '2028-05-29': '端午節翌日補假', '2028-07-01': '特區成立紀念日',
@@ -1722,7 +1939,6 @@
       return holidayCache[year][dateStr] || null;
     }
 
-    // 預設設定（嚴格 $0 底薪與時薪，絕無硬編碼個人薪金）
     function createDefaultState() {
       const now = new Date();
       return {
@@ -1752,6 +1968,9 @@
     let smState = { payMode: 'monthly', divisorHours: 240, scope: 'effective' };
     let editingDateStr = null;
     let dayDraft = {};
+    let multiSelectMode = false;
+    let selectedDates = new Set();
+    let batchDraft = {};
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1869,7 +2088,6 @@
       return calcSegMins(rec.start, rec.end);
     }
 
-    // 713 過去 12 個月平均日薪 (ADW)
     function calculate713ADW(targetDateStr) {
       const [ty, tm, td] = targetDateStr.split('-').map(Number);
       const targetDate = new Date(ty, tm - 1, td);
@@ -1935,7 +2153,6 @@
       }
       if (dayType === 'statutory' || dayType === 'annual') {
         const adw = skip713 ? dailyBase : calculate713ADW(dateStr);
-        // 嚴格 $0 保障，絕不倒扣底薪
         const topup = rateObj.payMode === 'monthly' ? Math.max(0, adw - dailyBase) : Math.max(0, adw);
         return { dayType, netMins: 0, baseEarned: 0, waterUnits: 0, otPay: 0, allowPay: 0, holidayTopup: topup, netDelta: topup };
       }
@@ -1998,6 +2215,7 @@
       let totalMins = 0, totalWater = 0, totalBaseEarned = 0, totalOtPay = 0, totalAllowPay = 0;
       let total713Topup = 0, totalUnpaidDed = 0;
       let workDays = 0, nightCnt = 0, overnightCnt = 0, aCnt = 0, bCnt = 0, wrongCnt = 0, splitCnt = 0;
+      let morningCnt = 0, nightShiftCnt = 0, huangCnt = 0;
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = makeDateStr(year, month, d);
@@ -2007,6 +2225,9 @@
 
         if (det.dayType === 'work') {
           if (det.netMins > 0 || det.allowPay > 0) workDays++;
+          if (rec.shiftPeriod === 'morning') morningCnt++;
+          if (rec.shiftPeriod === 'nightShift') nightShiftCnt++;
+          if (rec.huangMaster) huangCnt++;
           if (rec.night) nightCnt++;
           if (rec.overnight) overnightCnt++;
           if (rec.aRoute) aCnt++;
@@ -2033,7 +2254,8 @@
         daysInMonth, isHourly, totalMins, totalWater, actualBase, totalOtPay,
         totalAllowPay, total713Topup, monthBonus, allowAll, grossTotal, mpfDed,
         netAfterMpf: Math.max(0, grossTotal - mpfDed),
-        workDays, nightCnt, overnightCnt, aCnt, bCnt, wrongCnt, splitCnt
+        workDays, nightCnt, overnightCnt, aCnt, bCnt, wrongCnt, splitCnt,
+        morningCnt, nightShiftCnt, huangCnt
       };
     }
 
@@ -2046,13 +2268,11 @@
 
       document.getElementById('currentMonthLabel').textContent = `${year}年 ${month}月`;
 
-      // 私隱按鈕
       const pBtn = document.getElementById('privacyToggleBtn');
       pBtn.classList.toggle('masked', Boolean(config.privacyMasked));
       document.getElementById('privacyBtnIcon').textContent = config.privacyMasked ? '👁️' : '🙈';
       document.getElementById('privacyBtnText').textContent = config.privacyMasked ? '顯示金額' : '隱藏金額';
 
-      // 薪金總覽卡頂部
       const hasRate = isHourly ? Number(rateObj.hourlyRate) > 0 : Number(rateObj.baseSalary) > 0;
       document.getElementById('salarySummaryCard').classList.toggle('needs-setup', !hasRate);
       const editBtn = document.getElementById('editSalaryBtn');
@@ -2072,7 +2292,6 @@
         effTag.classList.add('hidden');
       }
 
-      // 總收入與 MPF
       const mpfSub = document.getElementById('monthMpfSub');
       if (config.mpfEstimate) {
         document.getElementById('summaryNetLabel').textContent = '本月預計實收（已扣 MPF）';
@@ -2094,7 +2313,6 @@
       document.getElementById('monthOtPay').textContent = formatMoney(sum.totalOtPay, true);
       document.getElementById('monthAllowTotal').textContent = formatMoney(sum.allowAll, true);
 
-      // 補水對照參考 (月薪制 vs 時薪制)
       document.getElementById('monthlyWaterRefBox').classList.toggle('hidden', isHourly);
       document.getElementById('hourlyRefBox').classList.toggle('hidden', !isHourly);
 
@@ -2102,7 +2320,7 @@
         const oneWater = getOneWaterRate(ym);
         const customOt = Number(config.customOtHourly) || 0;
         document.getElementById('waterRefBasisLabel').textContent = customOt > 0
-          ? `自訂時薪 $${customOt}`
+          ? (config.privacyMasked ? '自訂時薪 $****' : `自訂時薪 $${customOt}`)
           : `${rateObj.divisorHours || 240}小時基準`;
         document.getElementById('refWater05').textContent = formatMoney(oneWater * 0.5);
         document.getElementById('refWater10').textContent = formatMoney(oneWater * 1.0);
@@ -2116,7 +2334,6 @@
         document.getElementById('refHourlyOt').textContent = config.privacyMasked ? '$****/時' : `$${(hr * mult).toFixed(2)}/時`;
       }
 
-      // MPF 快捷開關 & 獎金按鈕
       const mpfBtn = document.getElementById('mpfQuickToggle');
       mpfBtn.classList.toggle('on', Boolean(config.mpfEstimate));
       document.getElementById('mpfQuickCheck').textContent = config.mpfEstimate ? '☑' : '☐';
@@ -2125,7 +2342,16 @@
       [0, 400, 500].forEach(v => document.getElementById(`bonusBtn${v}`).classList.toggle('active', curBonus === v));
       document.getElementById('bonusBtnCustom').classList.toggle('active', curBonus > 0 && curBonus !== 400 && curBonus !== 500);
 
-      // 每日列表渲染
+      // 選擇多項操作列狀態
+      document.getElementById('batchBarNormalTitle').classList.toggle('hidden', multiSelectMode);
+      document.getElementById('batchBarNormalActions').classList.toggle('hidden', multiSelectMode);
+      document.getElementById('batchBarSelectTitle').classList.toggle('hidden', !multiSelectMode);
+      document.getElementById('batchBarSelectActions').classList.toggle('hidden', !multiSelectMode);
+      if (multiSelectMode) {
+        document.getElementById('batchBarSelectTitle').textContent = `已選 ${selectedDates.size} 日`;
+        document.getElementById('batchSelectAllBtn').textContent = selectedDates.size >= sum.daysInMonth ? '取消全選' : '全選';
+      }
+
       const container = document.getElementById('dayListContainer');
       let html = '';
       for (let d = 1; d <= sum.daysInMonth; d++) {
@@ -2135,6 +2361,7 @@
         const isRedDay = wkIdx === 0 || Boolean(holidayName);
         const rec = appState.records[dateStr];
         const det = rec ? computeDay(dateStr, rec, sum.daysInMonth) : null;
+        const isSelected = multiSelectMode && selectedDates.has(dateStr);
 
         let lineHtml = holidayName
           ? `<span style="color:var(--coral);">${escapeHtml(holidayName)}</span> <span class="day-empty-hint">· 點擊登記</span>`
@@ -2149,20 +2376,25 @@
           } else if (rec.shiftType === 'split') {
             const p1 = rec.start1 && rec.end1 ? `${formatTimeColon(rec.start1)}-${formatTimeColon(rec.end1)}` : '';
             const p2 = rec.start2 && rec.end2 ? `${formatTimeColon(rec.start2)}-${formatTimeColon(rec.end2)}` : '';
-            lineHtml = `🐍 ${p1} / ${p2} <span style="color:var(--amber-light);">(${formatHoursHm(det.netMins)})</span>`;
+            lineHtml = (p1 || p2)
+              ? `🐍 ${p1} / ${p2} <span style="color:var(--amber-light);">(${formatHoursHm(det.netMins)})</span>`
+              : '已登記標記 / 備註';
           } else if (rec.start || rec.end) {
             lineHtml = `${formatTimeColon(rec.start)} - ${formatTimeColon(rec.end)} <span style="color:var(--amber-light);">(${formatHoursHm(det.netMins)})</span>`;
           } else {
-            lineHtml = '已登記津貼 / 備註';
+            lineHtml = '已登記標記 / 津貼';
           }
 
           if (det.dayType === 'work') {
+            if (rec.shiftPeriod === 'morning') tags.push(`<span class="tag tag-sky">☀️ 早更</span>`);
+            if (rec.shiftPeriod === 'nightShift') tags.push(`<span class="tag tag-purple">🌙 夜更</span>`);
+            if (rec.huangMaster) tags.push(`<span class="tag tag-huang">🟡 黃師父</span>`);
             if (det.waterUnits > 0) {
               tags.push(`<span class="tag tag-sky">${isHourly ? `超時 ${det.waterUnits.toFixed(2)}h` : `補水 ${det.waterUnits.toFixed(1)}水`}</span>`);
             }
             if (rec.noMealDeduct) tags.push(`<span class="tag tag-amber">不扣飯鐘</span>`);
             if (rec.doubleOt) tags.push(`<span class="tag tag-red">雙補水 2x</span>`);
-            if (rec.night) tags.push(`<span class="tag tag-purple">夜更</span>`);
+            if (rec.night) tags.push(`<span class="tag tag-purple">夜更津貼</span>`);
             if (rec.overnight) tags.push(`<span class="tag tag-purple">通宵</span>`);
             if (rec.aRoute) tags.push(`<span class="tag tag-sky">A車</span>`);
             if (rec.bRoute) tags.push(`<span class="tag tag-amber">B車</span>`);
@@ -2176,8 +2408,9 @@
         const deltaTxt = det ? formatMoney(deltaVal, true) : '—';
 
         html += `
-          <button type="button" class="day-card ${rec ? 'has-data' : ''}" onclick="openDayModal('${dateStr}')">
+          <button type="button" class="day-card ${rec ? 'has-data' : ''} ${isSelected ? 'selected-batch' : ''}" onclick="onDayCardClick('${dateStr}')">
             <div class="day-left">
+              ${multiSelectMode ? `<span class="batch-check-box ${isSelected ? 'checked' : ''}">${isSelected ? '✓' : ''}</span>` : ''}
               <div class="date-box ${isRedDay ? 'red-day' : ''}">
                 <span class="date-num tabular">${d}</span>
                 <span class="date-wk">${WEEKDAYS[wkIdx]}</span>
@@ -2214,6 +2447,9 @@
       document.getElementById('statMpfDed').textContent = `-${formatMoney(sum.mpfDed)}`;
       document.getElementById('statNetAfterMpf').textContent = formatMoney(sum.netAfterMpf);
 
+      document.getElementById('statMorningCount').textContent = `${sum.morningCnt} 日`;
+      document.getElementById('statNightShiftCount').textContent = `${sum.nightShiftCnt} 日`;
+      document.getElementById('statHuangCount').textContent = `${sum.huangCnt} 日`;
       document.getElementById('statNightCount').textContent = `${sum.nightCnt} / ${sum.overnightCnt} 次`;
       document.getElementById('statAbCount').textContent = `${sum.aCnt} / ${sum.bCnt} 次`;
       document.getElementById('statWrongSplitCount').textContent = `${sum.wrongCnt} / ${sum.splitCnt} 次`;
@@ -2257,7 +2493,6 @@
       document.getElementById('cfgWrongDepot').value = cfg.wrongDepot;
     }
 
-    // 導覽與月份
     function switchTab(tab) {
       const map = { schedule: ['tabSchedule', 'navSchedule'], stats: ['tabStats', 'navStats'], settings: ['tabSettings', 'navSettings'] };
       Object.entries(map).forEach(([k, [tId, nId]]) => {
@@ -2272,6 +2507,7 @@
       if (m < 1) { m = 12; y--; }
       appState.year = y;
       appState.month = m;
+      exitMultiSelect(false);
       saveState();
       renderAll();
     }
@@ -2280,8 +2516,176 @@
       const now = new Date();
       appState.year = now.getFullYear();
       appState.month = now.getMonth() + 1;
+      exitMultiSelect(false);
       saveState();
       renderAll();
+    }
+
+    // ==================== 選擇多項 / 全選 / 統一輸入 ====================
+    function enterMultiSelect() {
+      multiSelectMode = true;
+      selectedDates.clear();
+      renderAll();
+    }
+
+    function exitMultiSelect(shouldRender = true) {
+      multiSelectMode = false;
+      selectedDates.clear();
+      if (shouldRender) renderAll();
+    }
+
+    function onDayCardClick(dateStr) {
+      if (multiSelectMode) {
+        if (selectedDates.has(dateStr)) selectedDates.delete(dateStr);
+        else selectedDates.add(dateStr);
+        renderAll();
+      } else {
+        openDayModal(dateStr);
+      }
+    }
+
+    function toggleSelectAllMonth() {
+      const days = getDaysInMonth(appState.year, appState.month);
+      if (selectedDates.size >= days) {
+        selectedDates.clear();
+      } else {
+        for (let d = 1; d <= days; d++) {
+          selectedDates.add(makeDateStr(appState.year, appState.month, d));
+        }
+      }
+      renderAll();
+    }
+
+    function batchClearSelected() {
+      if (selectedDates.size === 0) {
+        showToast('請先揀選最少一日');
+        return;
+      }
+      const count = selectedDates.size;
+      selectedDates.forEach(dateStr => { delete appState.records[dateStr]; });
+      saveState();
+      exitMultiSelect(false);
+      renderAll();
+      showToast(`已批量清除 ${count} 日記錄`);
+    }
+
+    function openBatchModal() {
+      if (selectedDates.size === 0) {
+        showToast('請先揀選最少一日');
+        return;
+      }
+      const count = selectedDates.size;
+      document.getElementById('batchModalTitle').textContent = `✏️ 統一輸入（已選 ${count} 日）`;
+      document.getElementById('batchApplyBtn').textContent = `✓ 統一套用至已選 ${count} 日`;
+
+      batchDraft = {
+        dayType: 'work',
+        shiftType: 'single',
+        shiftPeriod: '',
+        huangMaster: false,
+        start: '',
+        end: '',
+        start1: '',
+        end1: '',
+        start2: '',
+        end2: '',
+        noMealDeduct: false,
+        doubleOt: false,
+        night: false,
+        overnight: false,
+        aRoute: false,
+        bRoute: false,
+        wrongDepot: false,
+        otherAllow: '',
+        note: ''
+      };
+
+      ['bInStart', 'bInEnd', 'bInStart1', 'bInEnd1', 'bInStart2', 'bInEnd2', 'bInOtherAllow', 'bInNote'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+
+      const cfg = appState.config;
+      const mask = Boolean(cfg.privacyMasked);
+      document.getElementById('bTogNoMealSub').textContent = `預設扣減 ${cfg.defaultMealMins || 0} 分鐘，開啟後不扣飯鐘`;
+      document.getElementById('bChipNight').textContent = mask ? '夜更津貼' : `夜更 +$${cfg.nightAllowance}`;
+      document.getElementById('bChipOvernight').textContent = mask ? '通宵津貼' : `通宵 +$${cfg.overnightAllowance}`;
+      document.getElementById('bChipARoute').textContent = mask ? 'A車' : `A車 +$${cfg.aRoute}`;
+      document.getElementById('bChipBRoute').textContent = mask ? 'B車' : `B車 +$${cfg.bRoute}`;
+      document.getElementById('bChipWrongDepot').textContent = mask ? '錯廠' : `錯廠 +$${cfg.wrongDepot}`;
+
+      syncBatchModalUI();
+      document.getElementById('batchModal').classList.add('open');
+    }
+
+    function closeBatchModal() {
+      document.getElementById('batchModal').classList.remove('open');
+    }
+
+    function syncBatchModalUI() {
+      const dtMap = { work: 'bDtWork', rest: 'bDtRest', statutory: 'bDtStat', annual: 'bDtAnnual', sick: 'bDtSick', unpaid: 'bDtUnpaid' };
+      Object.entries(dtMap).forEach(([k, id]) => document.getElementById(id).classList.toggle('active', batchDraft.dayType === k));
+
+      document.getElementById('batchWorkSection').classList.toggle('hidden', batchDraft.dayType !== 'work');
+      document.getElementById('bStSingle').classList.toggle('active', batchDraft.shiftType === 'single');
+      document.getElementById('bStSplit').classList.toggle('active', batchDraft.shiftType === 'split');
+      document.getElementById('bSingleTimeBox').classList.toggle('hidden', batchDraft.shiftType !== 'single');
+      document.getElementById('bSplitTimeBox').classList.toggle('hidden', batchDraft.shiftType !== 'split');
+
+      document.getElementById('bSpMorning').classList.toggle('active-morning', batchDraft.shiftPeriod === 'morning');
+      document.getElementById('bSpNight').classList.toggle('active-nightshift', batchDraft.shiftPeriod === 'nightShift');
+      document.getElementById('bFlagHuang').classList.toggle('active-huang', Boolean(batchDraft.huangMaster));
+
+      document.getElementById('bTogNoMeal').classList.toggle('active', batchDraft.noMealDeduct);
+      document.getElementById('bPillNoMeal').classList.toggle('on', batchDraft.noMealDeduct);
+      document.getElementById('bTogDoubleOt').classList.toggle('active', batchDraft.doubleOt);
+      document.getElementById('bPillDoubleOt').classList.toggle('on', batchDraft.doubleOt);
+
+      document.getElementById('bChipNight').classList.toggle('active', batchDraft.night);
+      document.getElementById('bChipOvernight').classList.toggle('active', batchDraft.overnight);
+      document.getElementById('bChipARoute').classList.toggle('active', batchDraft.aRoute);
+      document.getElementById('bChipBRoute').classList.toggle('active', batchDraft.bRoute);
+      document.getElementById('bChipWrongDepot').classList.toggle('active', batchDraft.wrongDepot);
+    }
+
+    function setBatchDayType(t) { batchDraft.dayType = t; syncBatchModalUI(); }
+    function setBatchShiftType(t) { batchDraft.shiftType = t; syncBatchModalUI(); }
+    function toggleBatchShiftPeriod(p) { batchDraft.shiftPeriod = (batchDraft.shiftPeriod === p) ? '' : p; syncBatchModalUI(); }
+    function toggleBatchFlag(k) { batchDraft[k] = !batchDraft[k]; syncBatchModalUI(); }
+
+    function onBatchTimeTyping(curId, nextId) {
+      const el = document.getElementById(curId);
+      const digits = el.value.replace(/\D/g, '').slice(0, 4);
+      el.value = digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+      if (digits.length === 4 && nextId) {
+        const nextEl = document.getElementById(nextId);
+        if (nextEl) nextEl.focus();
+      }
+      onBatchInputChange();
+    }
+
+    function onBatchInputChange() {
+      batchDraft.start = document.getElementById('bInStart').value.replace(/\D/g, '');
+      batchDraft.end = document.getElementById('bInEnd').value.replace(/\D/g, '');
+      batchDraft.start1 = document.getElementById('bInStart1').value.replace(/\D/g, '');
+      batchDraft.end1 = document.getElementById('bInEnd1').value.replace(/\D/g, '');
+      batchDraft.start2 = document.getElementById('bInStart2').value.replace(/\D/g, '');
+      batchDraft.end2 = document.getElementById('bInEnd2').value.replace(/\D/g, '');
+      batchDraft.otherAllow = document.getElementById('bInOtherAllow').value;
+      batchDraft.note = document.getElementById('bInNote').value;
+    }
+
+    function applyBatchToSelected() {
+      onBatchInputChange();
+      const count = selectedDates.size;
+      if (count === 0) return;
+      selectedDates.forEach(dateStr => {
+        appState.records[dateStr] = { ...batchDraft };
+      });
+      saveState();
+      closeBatchModal();
+      exitMultiSelect(false);
+      renderAll();
+      showToast(`已統一套用至 ${count} 日`);
     }
 
     function togglePrivacyMask() {
@@ -2319,7 +2723,6 @@
       showToast(val > 0 ? `已設定本月獎金 $${val}` : '已清除本月獎金');
     }
 
-    // 首次設定精靈
     function openWizardModal() {
       const cur = getEffectiveRate(makeMonthKey(appState.year, appState.month));
       wizState.payMode = cur.payMode || 'monthly';
@@ -2374,7 +2777,6 @@
       showToast('已完成初次設定');
     }
 
-    // 調薪彈窗
     function openSalaryModal() {
       const ym = makeMonthKey(appState.year, appState.month);
       const cur = getEffectiveRate(ym);
@@ -2465,7 +2867,6 @@
       showToast('已刪除該調薪記錄');
     }
 
-    // 單日編輯彈窗
     function openDayModal(dateStr) {
       editingDateStr = dateStr;
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -2481,6 +2882,8 @@
       dayDraft = {
         dayType: ex.dayType || 'work',
         shiftType: ex.shiftType || 'single',
+        shiftPeriod: ex.shiftPeriod || '',
+        huangMaster: Boolean(ex.huangMaster),
         start: ex.start || '',
         end: ex.end || '',
         start1: ex.start1 || '',
@@ -2508,12 +2911,13 @@
       document.getElementById('inNote').value = dayDraft.note;
 
       const cfg = appState.config;
+      const mask = Boolean(cfg.privacyMasked);
       document.getElementById('togNoMealSub').textContent = `預設扣減 ${cfg.defaultMealMins || 0} 分鐘，開啟後不扣飯鐘`;
-      document.getElementById('chipNight').textContent = `夜更 +$${cfg.nightAllowance}`;
-      document.getElementById('chipOvernight').textContent = `通宵 +$${cfg.overnightAllowance}`;
-      document.getElementById('chipARoute').textContent = `A車 +$${cfg.aRoute}`;
-      document.getElementById('chipBRoute').textContent = `B車 +$${cfg.bRoute}`;
-      document.getElementById('chipWrongDepot').textContent = `錯廠 +$${cfg.wrongDepot}`;
+      document.getElementById('chipNight').textContent = mask ? '夜更津貼' : `夜更 +$${cfg.nightAllowance}`;
+      document.getElementById('chipOvernight').textContent = mask ? '通宵津貼' : `通宵 +$${cfg.overnightAllowance}`;
+      document.getElementById('chipARoute').textContent = mask ? 'A車' : `A車 +$${cfg.aRoute}`;
+      document.getElementById('chipBRoute').textContent = mask ? 'B車' : `B車 +$${cfg.bRoute}`;
+      document.getElementById('chipWrongDepot').textContent = mask ? '錯廠' : `錯廠 +$${cfg.wrongDepot}`;
 
       syncDayModalUI();
       document.getElementById('dayModal').classList.add('open');
@@ -2528,6 +2932,10 @@
       document.getElementById('stSplit').classList.toggle('active', dayDraft.shiftType === 'split');
       document.getElementById('singleTimeBox').classList.toggle('hidden', dayDraft.shiftType !== 'single');
       document.getElementById('splitTimeBox').classList.toggle('hidden', dayDraft.shiftType !== 'split');
+
+      document.getElementById('spMorning').classList.toggle('active-morning', dayDraft.shiftPeriod === 'morning');
+      document.getElementById('spNight').classList.toggle('active-nightshift', dayDraft.shiftPeriod === 'nightShift');
+      document.getElementById('flagHuang').classList.toggle('active-huang', Boolean(dayDraft.huangMaster));
 
       document.getElementById('togNoMeal').classList.toggle('active', dayDraft.noMealDeduct);
       document.getElementById('pillNoMeal').classList.toggle('on', dayDraft.noMealDeduct);
@@ -2553,6 +2961,7 @@
 
     function setDayType(t) { dayDraft.dayType = t; persistDayDraft(); syncDayModalUI(); }
     function setShiftType(t) { dayDraft.shiftType = t; persistDayDraft(); syncDayModalUI(); }
+    function toggleShiftPeriod(p) { dayDraft.shiftPeriod = (dayDraft.shiftPeriod === p) ? '' : p; persistDayDraft(); syncDayModalUI(); }
     function toggleDayFlag(k) { dayDraft[k] = !dayDraft[k]; persistDayDraft(); syncDayModalUI(); }
 
     function onTimeTyping(curId, nextId) {
@@ -2582,7 +2991,8 @@
     function persistDayDraft() {
       if (!editingDateStr) return;
       const d = dayDraft;
-      const isEmpty = d.dayType === 'work' && !d.start && !d.end && !d.start1 && !d.end1 && !d.start2 && !d.end2 &&
+      const isEmpty = d.dayType === 'work' && !d.shiftPeriod && !d.huangMaster &&
+        !d.start && !d.end && !d.start1 && !d.end1 && !d.start2 && !d.end2 &&
         !d.noMealDeduct && !d.doubleOt && !d.night && !d.overnight && !d.aRoute && !d.bRoute && !d.wrongDepot &&
         !Number(d.otherAllow) && !d.note.trim();
       if (isEmpty) delete appState.records[editingDateStr];
@@ -2607,7 +3017,6 @@
       document.getElementById('dayModal').classList.remove('open');
     }
 
-    // 設定頁儲存
     function saveSettingsInputs() {
       const cfg = appState.config;
       cfg.defaultMealMins = parseInt(document.getElementById('cfgDefaultMealMins').value, 10) || 0;
@@ -2621,19 +3030,20 @@
       renderAll();
     }
 
-    // 匯出 CSV / JSON / 重設 / 更新
     function exportMonthCSV() {
       const { year, month } = appState;
       const days = getDaysInMonth(year, month);
-      const rows = [['日期', '星期', '公眾假期', '性質', '更份', '淨工時(小時)', '補水/超時', '津貼($)', '當日增減($)', '備註']];
+      const rows = [['日期', '星期', '公眾假期', '性質', '更份', '早夜制', '黃師父', '淨工時(小時)', '補水/超時', '津貼($)', '當日增減($)', '備註']];
       for (let d = 1; d <= days; d++) {
         const dateStr = makeDateStr(year, month, d);
         const wk = '週' + WEEKDAYS[new Date(year, month - 1, d).getDay()];
         const hol = getHkHolidayName(dateStr) || '';
         const rec = appState.records[dateStr] || {};
         const det = computeDay(dateStr, rec, days);
+        const periodLabel = rec.shiftPeriod === 'morning' ? '早更' : (rec.shiftPeriod === 'nightShift' ? '夜更' : '');
         rows.push([
           dateStr, wk, hol, DAY_TYPE_LABELS[det.dayType], rec.shiftType === 'split' ? '蛇車' : '直更',
+          periodLabel, rec.huangMaster ? '是' : '',
           (det.netMins / 60).toFixed(2), det.waterUnits.toFixed(2), det.allowPay.toFixed(2),
           det.netDelta.toFixed(2), `"${(rec.note || '').replace(/"/g, '""')}"`
         ]);
@@ -2708,7 +3118,6 @@
       }, 400);
     }
 
-    // 動態繪製 512x512 全出血雙層巴士車頭圖示 (KLC LED + SimBusLo)
     function makeBusIconDataUrl(size) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -2734,21 +3143,18 @@
       bodyGrad.addColorStop(0.55, '#f59e0b');
       bodyGrad.addColorStop(1, '#d97706');
 
-      // 倒後鏡
       ctx.fillStyle = '#d97706';
       ctx.beginPath();
       ctx.roundRect(90 * s, 144 * s, 22 * s, 46 * s, 6 * s);
       ctx.roundRect(400 * s, 144 * s, 22 * s, 46 * s, 6 * s);
       ctx.fill();
 
-      // 車輪
       ctx.fillStyle = '#020c09';
       ctx.beginPath();
       ctx.roundRect(142 * s, 372 * s, 48 * s, 36 * s, 10 * s);
       ctx.roundRect(322 * s, 372 * s, 48 * s, 36 * s, 10 * s);
       ctx.fill();
 
-      // 車身
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       ctx.roundRect(busX, busY, busW, busH, 34 * s);
@@ -2760,7 +3166,6 @@
       ctx.roundRect(busX + 4 * s, busY + 4 * s, busW - 8 * s, busH - 8 * s, 30 * s);
       ctx.stroke();
 
-      // 上層大銀幕
       ctx.fillStyle = '#041410';
       ctx.beginPath();
       ctx.roundRect(136 * s, 80 * s, 240 * s, 86 * s, 16 * s);
@@ -2775,7 +3180,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 黑色發光 LED 路線牌
       ctx.fillStyle = '#020806';
       ctx.beginPath();
       ctx.roundRect(146 * s, 178 * s, 220 * s, 44 * s, 10 * s);
@@ -2787,7 +3191,6 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('KLC', 256 * s, 201 * s);
 
-      // 下層大銀幕
       ctx.fillStyle = '#041410';
       ctx.beginPath();
       ctx.roundRect(136 * s, 234 * s, 240 * s, 76 * s, 14 * s);
@@ -2796,20 +3199,17 @@
       ctx.fillStyle = '#f59e0b';
       ctx.fillRect(252 * s, 234 * s, 8 * s, 76 * s);
 
-      // 雙圓車頭燈
       ctx.fillStyle = '#fef3c7';
       ctx.beginPath();
       ctx.arc(162 * s, 344 * s, 16 * s, 0, Math.PI * 2);
       ctx.arc(350 * s, 344 * s, 16 * s, 0, Math.PI * 2);
       ctx.fill();
 
-      // 鬼面罩
       ctx.fillStyle = '#041410';
       ctx.beginPath();
       ctx.roundRect(204 * s, 332 * s, 104 * s, 24 * s, 8 * s);
       ctx.fill();
 
-      // 底部白色 SimBusLo 字樣
       ctx.fillStyle = '#f8fafc';
       ctx.font = `900 ${Math.round(44 * s)}px -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif`;
       ctx.textAlign = 'center';
