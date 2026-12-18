@@ -249,10 +249,20 @@
       background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
       padding: 10px 11px; display: flex; align-items: center; justify-content: space-between;
       gap: 10px; width: 100%; text-align: left;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .day-card.has-data { background: var(--card-has-grad); border-color: var(--border-strong); }
     .day-card.selected { border-color: var(--amber); background: var(--amber-soft); }
     .day-card.is-today { border-color: var(--emerald); box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.45), 0 4px 16px rgba(16, 185, 129, 0.18); }
+
+    @keyframes longPressGlow {
+      0% { transform: scale(0.985); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35); border-color: var(--emerald); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.78), 0 0 18px rgba(16, 185, 129, 0.45); border-color: var(--amber); }
+    }
+    .day-card.long-pressing, .cal-cell.long-pressing {
+      animation: longPressGlow 1.3s ease-out forwards;
+    }
 
     @keyframes todayPulse {
       0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.55); }
@@ -304,6 +314,8 @@
       aspect-ratio: 1 / 1.18; background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 10px; padding: 4px 2px; display: flex; flex-direction: column;
       align-items: center; justify-content: space-between; text-align: center; position: relative; overflow: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
     .cal-cell.has-data { background: var(--card-has-grad); border-color: var(--border-strong); }
@@ -331,6 +343,36 @@
       font-size: 0.78em; font-weight: 700;
     }
     .nav-item.active { color: var(--emerald); background: var(--emerald-soft); }
+
+    /* 多選懸浮操作列 */
+    .floating-bulk-bar {
+      position: fixed; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      width: calc(100% - 20px); max-width: 480px; z-index: 90;
+      background: rgba(7, 43, 34, 0.95); backdrop-filter: blur(14px);
+      border: 1.5px solid var(--emerald); border-radius: 16px;
+      padding: 10px 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+    body.theme-light .floating-bulk-bar { background: rgba(255, 255, 255, 0.96); box-shadow: 0 10px 28px rgba(6, 40, 31, 0.18); }
+    .floating-bulk-bar.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .floating-bulk-bar .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* 右下角返 Top 浮動按鈕 */
+    .back-to-top-btn {
+      position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 85;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 9px 13px; border-radius: var(--radius-pill);
+      background: rgba(7, 43, 34, 0.94); backdrop-filter: blur(10px);
+      border: 1.5px solid var(--emerald); color: var(--text-main);
+      font-size: 0.82em; font-weight: 900; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      opacity: 0; pointer-events: none; transform: translateY(14px);
+      transition: opacity 0.2s ease, transform 0.22s ease, bottom 0.22s ease;
+    }
+    body.theme-light .back-to-top-btn { background: rgba(255, 255, 255, 0.95); box-shadow: 0 6px 18px rgba(6, 40, 31, 0.18); }
+    .back-to-top-btn.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .back-to-top-btn.shift-up { bottom: calc(148px + env(safe-area-inset-bottom)); }
 
     /* 彈窗與抽屜 */
     .modal-backdrop {
@@ -577,7 +619,7 @@
       </div>
 
       <!-- 批量操作列 -->
-      <div id="bulkActionBar" class="bulk-bar hidden">
+      <div id="bulkActionBar" class="bulk-bar hidden" style="display:none !important;">
         <span id="bulkSelectedCount" style="font-size:0.85em; font-weight:900; color:var(--amber-light);">已選 0 日</span>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button type="button" id="bulkSelectAllBtn" class="tool-btn" onclick="toggleSelectAllDays()">全選</button>
@@ -820,6 +862,20 @@
       </section>
     </main>
   </div>
+
+  <!-- 多選懸浮操作列 -->
+  <div id="floatingBulkBar" class="floating-bulk-bar" aria-live="polite">
+    <span id="floatingBulkCount" class="tag tag-amber tabular" style="font-size:0.85em; padding:4px 9px;">已選 0 日</span>
+    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+      <button type="button" id="floatingBulkApplyBtn" class="tool-btn active" onclick="openBulkModal()">✏️ 統一輸入</button>
+      <button type="button" id="floatingBulkClearBtn" class="tool-btn danger" onclick="bulkClearSelectedDays()">🗑️ 清除</button>
+      <button type="button" id="floatingBulkSelectAllBtn" class="tool-btn" onclick="toggleSelectAllDays()">全選</button>
+      <button type="button" class="tool-btn" onclick="exitMultiSelectMode()">✕ 完成</button>
+    </div>
+  </div>
+
+  <!-- 右下角一鍵返 Top 按鈕 -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" onclick="scrollToTop()" aria-label="返回頂部">⬆️ Top</button>
 
   <!-- 底部三欄導覽列 -->
   <nav class="bottom-nav">
@@ -1356,6 +1412,12 @@
     let lastBackTime = 0;
     let resetCountdownTimer = null;
     let resetCountdownLeft = 0;
+    let lpTimer = null;
+    let lpVisualTimer = null;
+    let lpStartX = 0;
+    let lpStartY = 0;
+    let lpActiveEl = null;
+    let suppressNextClick = false;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1737,9 +1799,14 @@
 
       // 多選與雙模式
       document.getElementById('multiSelectToggleBtn').classList.toggle('active', multiSelectMode);
-      document.getElementById('bulkActionBar').classList.toggle('hidden', !multiSelectMode);
-      document.getElementById('bulkSelectedCount').textContent = `已選 ${selectedDates.size} 日`;
-      document.getElementById('bulkSelectAllBtn').textContent = selectedDates.size === sum.daysInMonth ? '取消全選' : '全選';
+      const fbBar = document.getElementById('floatingBulkBar');
+      const showFloatBulk = multiSelectMode && currentTab === 'schedule';
+      fbBar.classList.toggle('show', showFloatBulk);
+      document.getElementById('floatingBulkCount').textContent = `已選 ${selectedDates.size} 日`;
+      document.getElementById('floatingBulkApplyBtn').disabled = selectedDates.size === 0;
+      document.getElementById('floatingBulkClearBtn').disabled = selectedDates.size === 0;
+      document.getElementById('floatingBulkSelectAllBtn').textContent = selectedDates.size === sum.daysInMonth ? '取消全選' : '全選';
+      document.getElementById('backToTopBtn').classList.toggle('shift-up', showFloatBulk);
 
       const isSimple = config.viewMode === 'simple';
       document.getElementById('viewModeHint').textContent = isSimple ? '簡易月曆' : '詳盡模式';
@@ -1796,7 +1863,7 @@
           const deltaTxt = det ? formatMoney(deltaVal, true) : '—';
 
           html += `
-            <button type="button" data-date="${dateStr}" class="day-card ${rec?'has-data':''} ${isToday?'is-today':''} ${isSel?'selected':''}" onclick="onDayClick('${dateStr}')">
+            <button type="button" data-date="${dateStr}" class="day-card ${rec?'has-data':''} ${isToday?'is-today':''} ${isSel?'selected':''}" onclick="onDayClick('${dateStr}')" ontouchstart="startDayLongPress(event,'${dateStr}',this)" ontouchmove="moveDayLongPress(event)" ontouchend="cancelDayLongPress()" ontouchcancel="cancelDayLongPress()" onmousedown="startDayLongPress(event,'${dateStr}',this)" onmousemove="moveDayLongPress(event)" onmouseup="cancelDayLongPress()" onmouseleave="cancelDayLongPress()" oncontextmenu="return false;">
               <div class="day-left">
                 ${multiSelectMode ? `<div class="select-check ${isSel?'checked':''}">${isSel?'✓':''}</div>` : ''}
                 <div class="date-box ${isRedDay?'red-day':''}">
@@ -1842,7 +1909,7 @@
           const mTxt = det ? (config.privacyMasked ? '$**' : (Math.abs(deltaVal) >= 1 ? (deltaVal>0?'+':'-')+'$'+Math.round(Math.abs(deltaVal)) : '$0')) : '';
 
           cHtml += `
-            <button type="button" data-date="${dateStr}" class="cal-cell ${rec?'has-data':''} ${isToday?'is-today':''} ${isSel?'selected':''}" onclick="onDayClick('${dateStr}')">
+            <button type="button" data-date="${dateStr}" class="cal-cell ${rec?'has-data':''} ${isToday?'is-today':''} ${isSel?'selected':''}" onclick="onDayClick('${dateStr}')" ontouchstart="startDayLongPress(event,'${dateStr}',this)" ontouchmove="moveDayLongPress(event)" ontouchend="cancelDayLongPress()" ontouchcancel="cancelDayLongPress()" onmousedown="startDayLongPress(event,'${dateStr}',this)" onmousemove="moveDayLongPress(event)" onmouseup="cancelDayLongPress()" onmouseleave="cancelDayLongPress()" oncontextmenu="return false;">
               <div class="cal-top">
                 <span class="cal-day-num tabular">${d}</span>
                 ${isRedDay ? '<span class="cal-red-dot"></span>' : ''}
@@ -2055,12 +2122,70 @@
     }
 
     // 多選與統一輸入
+    function startDayLongPress(e, dateStr, el) {
+      if (multiSelectMode) return;
+      if (e.type === 'mousedown' && e.button !== 0) return;
+      cancelDayLongPress();
+      const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+      lpStartX = pt.clientX || 0;
+      lpStartY = pt.clientY || 0;
+      lpActiveEl = el;
+      lpVisualTimer = setTimeout(() => {
+        if (lpActiveEl) lpActiveEl.classList.add('long-pressing');
+      }, 200);
+      lpTimer = setTimeout(() => {
+        cancelDayLongPress();
+        if (navigator.vibrate) { try { navigator.vibrate(40); } catch (err) {} }
+        multiSelectMode = true;
+        selectedDates.clear();
+        selectedDates.add(dateStr);
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 450);
+        try { history.pushState({ klcGuard: 1, multiSelect: 1 }, ''); } catch (err) {}
+        renderAll();
+        showToast('已進入多選模式，點選其他日期即可批量操作');
+      }, 1500);
+    }
+
+    function moveDayLongPress(e) {
+      if (!lpTimer) return;
+      const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+      const dx = Math.abs((pt.clientX || 0) - lpStartX);
+      const dy = Math.abs((pt.clientY || 0) - lpStartY);
+      if (dx > 10 || dy > 10) cancelDayLongPress();
+    }
+
+    function cancelDayLongPress() {
+      if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+      if (lpVisualTimer) { clearTimeout(lpVisualTimer); lpVisualTimer = null; }
+      if (lpActiveEl) { lpActiveEl.classList.remove('long-pressing'); lpActiveEl = null; }
+    }
+
+    function scrollToTop() {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    function updateBackToTopVisibility() {
+      const btn = document.getElementById('backToTopBtn');
+      if (!btn) return;
+      btn.classList.toggle('visible', window.scrollY > 240);
+    }
+
     function toggleMultiSelectMode() {
       multiSelectMode = !multiSelectMode;
-      if (!multiSelectMode) selectedDates.clear();
+      if (multiSelectMode) {
+        try { history.pushState({ klcGuard: 1, multiSelect: 1 }, ''); } catch (e) {}
+      } else {
+        selectedDates.clear();
+      }
       renderAll();
     }
-    function exitMultiSelectMode() { multiSelectMode = false; selectedDates.clear(); renderAll(); }
+    function exitMultiSelectMode(showNotice = false) {
+      multiSelectMode = false;
+      selectedDates.clear();
+      renderAll();
+      if (showNotice) showToast('已解除多選');
+    }
     function toggleSelectAllDays() {
       const days = getDaysInMonth(appState.year, appState.month);
       if (selectedDates.size === days) selectedDates.clear();
@@ -2068,6 +2193,7 @@
       renderAll();
     }
     function onDayClick(dateStr) {
+      if (suppressNextClick) { suppressNextClick = false; return; }
       if (multiSelectMode) {
         if (selectedDates.has(dateStr)) selectedDates.delete(dateStr); else selectedDates.add(dateStr);
         renderAll();
@@ -2599,7 +2725,7 @@
             return;
           }
         }
-        if (multiSelectMode) { exitMultiSelectMode(); try { history.pushState({ klcGuard: 1 }, ''); } catch (e) {} return; }
+        if (multiSelectMode) { exitMultiSelectMode(true); try { history.pushState({ klcGuard: 1 }, ''); } catch (e) {} return; }
         if (currentTab !== 'schedule') { switchTab('schedule'); try { history.pushState({ klcGuard: 1 }, ''); } catch (e) {} return; }
         const now = Date.now();
         if (now - lastBackTime < 2000) return;
@@ -2643,6 +2769,8 @@
       loadState();
       renderAll();
       setupBackButtonGuard();
+      window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+      updateBackToTopVisibility();
 
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
