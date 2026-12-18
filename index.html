@@ -6,31 +6,60 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
-  <meta name="theme-color" content="#041f18" id="metaThemeColor" />
-  <meta name="app-version" content="1.21" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.21)</title>
+  <meta name="theme-color" content="#041a14" id="metaThemeColor" />
+  <meta name="app-version" content="1.22" />
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.22)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.22","date":"2026-12","items":["修正「飯鐘轉小休」月薪制自動加 +2.0水（時薪制加 +60 分鐘）計算，並加入單日彈窗即時預覽","全介面將「不扣飯鐘」改名為「飯鐘轉小休」，將「2x」改名為「雙補水」","正式移除設定頁「模擬新版本彈窗」測試按鈕，保留真實更新偵測與先問後更"]}</script>
   <style>
     :root {
-      --bg-main: #041f18; --bg-card: #072b22; --bg-card-2: #0b382c; --bg-input: #031712;
-      --border: #134e3e; --border-strong: #1e6b56;
-      --emerald: #10b981; --emerald-dark: #059669; --emerald-soft: rgba(16, 185, 129, 0.16);
-      --amber: #f59e0b; --amber-soft: rgba(245, 158, 11, 0.18);
-      --sky: #38bdf8; --sky-soft: rgba(56, 189, 248, 0.16);
-      --purple: #c084fc; --purple-soft: rgba(192, 132, 252, 0.16);
-      --coral: #f87171; --danger: #ef4444; --danger-soft: rgba(239, 68, 68, 0.16);
-      --text-main: #f8fafc; --text-sub: #a7f3d0; --text-muted: #94a3b8;
-      --nav-bg: rgba(4, 31, 24, 0.96);
+      --bg-main: #041a14;
+      --bg-grad: #072c21;
+      --bg-card: #0b3529;
+      --bg-card-2: #0e3d30;
+      --bg-input: #03140f;
+      --border: rgba(52, 211, 153, 0.22);
+      --border-strong: rgba(52, 211, 153, 0.45);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.16);
+      --coral: #f87171;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --text-main: #f8fafc;
+      --text-sub: #a7f3d0;
+      --text-muted: #94a3b8;
+      --nav-bg: rgba(4, 26, 20, 0.96);
       --base-fs: 14px;
     }
     body.theme-light {
-      --bg-main: #eef7f4; --bg-card: #ffffff; --bg-card-2: #e6f4ef; --bg-input: #f4faf7;
-      --border: #b7dfd0; --border-strong: #6bc3a4;
-      --emerald: #059669; --emerald-dark: #047857; --emerald-soft: rgba(5, 150, 105, 0.13);
-      --amber: #d97706; --amber-soft: rgba(217, 119, 6, 0.14);
-      --sky: #0284c7; --sky-soft: rgba(2, 132, 199, 0.13);
-      --purple: #7c3aed; --purple-soft: rgba(124, 58, 237, 0.13);
-      --coral: #dc2626; --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.12);
-      --text-main: #06281f; --text-sub: #047857; --text-muted: #475569;
+      --bg-main: #eef7f4;
+      --bg-grad: #e0f2eb;
+      --bg-card: #ffffff;
+      --bg-card-2: #e6f4ef;
+      --bg-input: #f4faf7;
+      --border: rgba(5, 150, 105, 0.25);
+      --border-strong: rgba(5, 150, 105, 0.5);
+      --emerald: #059669;
+      --emerald-bright: #047857;
+      --emerald-soft: rgba(5, 150, 105, 0.13);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.13);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.13);
+      --coral: #dc2626;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --text-main: #06281f;
+      --text-sub: #047857;
+      --text-muted: #475569;
       --nav-bg: rgba(255, 255, 255, 0.96);
     }
     body.font-sm { --base-fs: 12.5px; }
@@ -40,7 +69,10 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; background: var(--bg-main); color: var(--text-main);
+      margin: 0; padding: 0;
+      background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-grad) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
       font-size: var(--base-fs); line-height: 1.45; overflow-x: hidden; min-height: 100dvh;
     }
@@ -57,11 +89,12 @@
     .hidden { display: none !important; }
     .app-shell { max-width: 480px; margin: 0 auto; padding: 12px 14px 20px; }
 
+    /* Header */
     .top-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .bus-badge {
       width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
     }
@@ -76,6 +109,7 @@
     .pill-btn.amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.5); }
     .pill-btn.masked { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
 
+    /* Month bar */
     .month-bar {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--bg-card); border: 1px solid var(--border);
@@ -89,9 +123,10 @@
     .month-label { font-size: 1.05em; font-weight: 900; min-width: 108px; text-align: center; }
     .today-btn {
       padding: 6px 11px; border-radius: 999px; background: var(--emerald-soft);
-      border: 1px solid rgba(16, 185, 129, 0.45); color: var(--emerald); font-size: 0.82em; font-weight: 800;
+      border: 1px solid var(--border-strong); color: var(--emerald-bright); font-size: 0.82em; font-weight: 800;
     }
 
+    /* Cards & Summary */
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 16px; padding: 13px; margin-bottom: 12px;
@@ -106,17 +141,18 @@
       padding-bottom: 9px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
     }
     .badge {
-      display: inline-block; font-size: 0.72em; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      display: inline-block; font-size: 0.72em; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
     }
-    .b-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16,185,129,0.35); }
-    .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
-    .b-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid rgba(56,189,248,0.35); }
-    .b-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192,132,252,0.35); }
-    .b-red { background: var(--danger-soft); color: var(--coral); border: 1px solid rgba(248,113,113,0.4); }
-    .b-slate { background: rgba(148,163,184,0.16); color: var(--text-muted); }
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald-bright); border: 1px solid rgba(52,211,153,0.35); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
+    .b-gold { background: rgba(245,158,11,0.22); color: #fbbf24; border: 1px solid rgba(251,191,36,0.55); }
+    .b-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid rgba(56,189,248,0.38); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192,132,252,0.38); }
+    .b-red { background: var(--danger-soft); color: var(--coral); border: 1px solid rgba(248,113,113,0.45); }
+    .b-slate { background: rgba(148,163,184,0.16); color: var(--text-muted); border: 1px solid rgba(148,163,184,0.25); }
 
     .total-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
-    .total-amount { font-size: 1.85em; font-weight: 900; color: var(--emerald); display: block; line-height: 1.15; }
+    .total-amount { font-size: 1.85em; font-weight: 900; color: var(--emerald-bright); display: block; line-height: 1.15; }
     .ot-box {
       text-align: right; background: var(--bg-input); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 9px; flex-shrink: 0;
@@ -131,7 +167,7 @@
     .stat-cell .lbl { font-size: 0.72em; color: var(--text-muted); display: block; }
     .stat-cell .val { font-size: 0.9em; font-weight: 900; display: block; margin-top: 2px; }
 
-    /* 特大字體防爆格排版 */
+    /* Extra Large font anti-overflow 2-col layout */
     body.font-xl .water-grid,
     body.font-xl .mini-stats-grid,
     body.font-xl .chip-grid { grid-template-columns: repeat(2, 1fr) !important; }
@@ -144,18 +180,20 @@
       padding: 4px 8px; border-radius: 999px; background: var(--bg-input);
       border: 1px solid var(--border); font-size: 0.76em; font-weight: 700; color: var(--text-muted);
     }
-    .bonus-pill.active { background: var(--emerald); border-color: var(--emerald); color: #041f18; font-weight: 900; }
+    .bonus-pill.active { background: var(--emerald); border-color: var(--emerald); color: #041a14; font-weight: 900; }
 
+    /* Toolbar */
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .tool-btn {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px;
       background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-main);
       font-size: 0.8em; font-weight: 800;
     }
-    .tool-btn.active { background: var(--emerald); border-color: var(--emerald); color: #041f18; }
+    .tool-btn.active { background: var(--emerald); border-color: var(--emerald); color: #041a14; }
     .tool-btn.danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.45); color: var(--coral); }
     .tool-btn:disabled { opacity: 0.45; pointer-events: none; }
 
+    /* Day List & Calendar */
     .day-list { display: flex; flex-direction: column; gap: 7px; }
     .day-card, .cal-cell {
       user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -168,14 +206,17 @@
     }
     .day-card.has-data { background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-2) 100%); border-color: var(--border-strong); }
     .day-card.selected, .cal-cell.selected { border-color: var(--amber); background: var(--amber-soft); }
-    .day-card.is-today, .cal-cell.is-today { border-color: var(--emerald); box-shadow: 0 0 0 1.5px rgba(16,185,129,0.5); }
+    .day-card.is-today, .cal-cell.is-today { border-color: var(--emerald-bright); box-shadow: 0 0 0 1.5px rgba(52,211,153,0.55); }
 
     @keyframes lpGlow {
       0% { transform: scale(0.985); box-shadow: 0 0 0 2px rgba(16,185,129,0.35); }
       100% { transform: scale(0.96); box-shadow: 0 0 0 5px rgba(245,158,11,0.75); border-color: var(--amber); }
     }
-    .long-pressing { animation: lpGlow 1.2s ease-out forwards; }
-    @keyframes todayPulse { 0%,100% { box-shadow: 0 0 0 2px rgba(16,185,129,0.6); } 50% { box-shadow: 0 0 0 5px rgba(245,158,11,0.85); } }
+    .long-pressing { animation: lpGlow 1.5s ease-out forwards; }
+    @keyframes todayPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(52,211,153,0.6); }
+      50% { box-shadow: 0 0 0 5px rgba(245,158,11,0.85); }
+    }
     .today-pulse { animation: todayPulse 0.65s ease-in-out 3; }
 
     .date-box {
@@ -183,11 +224,11 @@
       border: 1px solid var(--border); display: flex; flex-direction: column;
       align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .date-box.red .wk { color: var(--coral); }
+    .date-box.red .wk, .date-box.red strong { color: var(--coral); }
     .sel-check {
       width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border-strong);
       display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
-      background: var(--bg-input); color: #041f18; flex-shrink: 0;
+      background: var(--bg-input); color: #041a14; flex-shrink: 0;
     }
     .sel-check.on { background: var(--amber); border-color: var(--amber); }
     .badge-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
@@ -195,13 +236,14 @@
     .cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.74em; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-cell {
-      aspect-ratio: 1 / 1.18; background: var(--bg-card); border: 1px solid var(--border);
+      aspect-ratio: 1 / 1.22; background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 9px; padding: 4px 2px; display: flex; flex-direction: column;
       align-items: center; justify-content: space-between; text-align: center; overflow: hidden;
     }
     .cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
-    .cal-mini { font-size: 9px; font-weight: 900; padding: 1px 3px; border-radius: 3px; }
+    .cal-mini { font-size: 8.5px; font-weight: 900; padding: 1px 2.5px; border-radius: 3px; line-height: 1.1; }
 
+    /* Bottom nav & Floating Controls */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; background: var(--nav-bg);
       backdrop-filter: blur(12px); border-top: 1px solid var(--border);
@@ -212,13 +254,13 @@
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       padding: 6px 4px; border-radius: 10px; color: var(--text-muted); font-size: 0.76em; font-weight: 700;
     }
-    .nav-item.active { color: var(--emerald); background: var(--emerald-soft); }
+    .nav-item.active { color: var(--emerald-bright); background: var(--emerald-soft); }
 
     .float-bulk {
-      position: fixed; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom));
+      position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(20px); width: calc(100% - 20px); max-width: 480px;
       z-index: 90; background: var(--bg-card-2); border: 1.5px solid var(--emerald); border-radius: 14px;
-      padding: 9px 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      padding: 9px 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
       opacity: 0; pointer-events: none; transition: 0.2s ease;
     }
@@ -227,15 +269,16 @@
     .top-fab {
       position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 85;
       padding: 8px 12px; border-radius: 999px; background: var(--bg-card-2);
-      border: 1.5px solid var(--emerald); color: var(--text-main); font-size: 0.8em; font-weight: 900;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4); opacity: 0; pointer-events: none;
+      border: 1.5px solid var(--emerald-bright); color: var(--text-main); font-size: 0.8em; font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
       transform: translateY(12px); transition: 0.2s ease;
     }
     .top-fab.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
-    .top-fab.up { bottom: calc(146px + env(safe-area-inset-bottom)); }
+    .top-fab.up { bottom: calc(148px + env(safe-area-inset-bottom)); }
 
+    /* Modals */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 12, 9, 0.82); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(2, 12, 9, 0.84); backdrop-filter: blur(4px);
       display: none; align-items: flex-end; justify-content: center; z-index: 999; padding: 12px;
     }
     .modal-bg.open { display: flex; }
@@ -256,7 +299,7 @@
       padding: 8px 4px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border);
       color: var(--text-muted); font-size: 0.8em; font-weight: 700; text-align: center;
     }
-    .seg-btn.active { background: var(--emerald); border-color: var(--emerald); color: #041f18; font-weight: 900; }
+    .seg-btn.active { background: var(--emerald); border-color: var(--emerald); color: #041a14; font-weight: 900; }
     .seg-btn.amber { background: var(--amber); border-color: var(--amber); color: #1c1917; font-weight: 900; }
 
     .toggle-row {
@@ -265,7 +308,7 @@
       padding: 9px 11px; width: 100%; text-align: left; margin-top: 7px;
     }
     .toggle-row.active { border-color: var(--emerald); background: var(--emerald-soft); }
-    .sw-pill { width: 40px; height: 22px; border-radius: 999px; background: var(--border); padding: 2px; flex-shrink: 0; }
+    .sw-pill { width: 40px; height: 22px; border-radius: 999px; background: rgba(148,163,184,0.35); padding: 2px; flex-shrink: 0; }
     .sw-pill.on { background: var(--emerald); }
     .sw-dot { width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s ease; }
     .sw-pill.on .sw-dot { transform: translateX(18px); }
@@ -278,10 +321,10 @@
 
     .time-input { font-size: 1.2em !important; font-weight: 900; text-align: center; letter-spacing: 2px; }
     .btn-full {
-      width: 100%; padding: 11px; border-radius: 10px; font-size: 0.96em; font-weight: 800;
+      width: 100%; padding: 11px; border-radius: 10px; font-size: 0.94em; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-em { background: var(--emerald); color: #041f18; }
+    .btn-em { background: var(--emerald); color: #041a14; }
     .btn-out { background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-main); }
     .btn-red-soft { background: var(--danger-soft); border: 1px solid rgba(239,68,68,0.45); color: var(--coral); }
     .btn-red-solid { background: var(--danger); color: #fff; }
@@ -308,6 +351,7 @@
       border: 1px solid var(--amber); color: var(--text-main); padding: 8px 15px;
       border-radius: 999px; font-size: 0.84em; font-weight: 800; z-index: 2000;
       opacity: 0; pointer-events: none; transition: 0.2s ease; max-width: 92vw; text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -319,20 +363,20 @@
     <header class="top-header">
       <div class="brand-left">
         <div class="bus-badge" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#041f18" stroke-width="2.1" stroke-linecap="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#041a14" stroke-width="2.1" stroke-linecap="round">
             <rect x="4" y="2.5" width="16" height="16.5" rx="3" />
             <path d="M4 9h16M4 13.5h16M8 19v2M16 19v2" />
-            <text x="12" y="12.2" text-anchor="middle" fill="#041f18" stroke="none" font-size="4.6" font-weight="900">KLC</text>
+            <text x="12" y="12.2" text-anchor="middle" fill="#041a14" stroke="none" font-size="4.6" font-weight="900">KLC</text>
           </svg>
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.21)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.22)</p>
         </div>
       </div>
       <div class="top-actions">
         <button type="button" id="privacyBtn" class="pill-btn amber" onclick="togglePrivacy()">🙈 隱藏金額</button>
-        <button type="button" class="pill-btn" onclick="openModal('guideModal')">📲 教學</button>
+        <button type="button" class="pill-btn" onclick="openModal('guideModal')">📖 教學</button>
       </div>
     </header>
 
@@ -345,7 +389,7 @@
       <button type="button" class="today-btn" onclick="jumpToToday()">📍 今月</button>
     </div>
 
-    <!-- 分頁 1：更表計糧 -->
+    <!-- Tab 1: 更表計糧 -->
     <main id="tabSchedule">
       <section id="summaryCard" class="summary-card">
         <div class="salary-head">
@@ -354,7 +398,7 @@
             <span id="headerSalaryVal" class="tabular" style="font-size:1.18em; font-weight:900;">$0</span>
             <span id="headerEffTag" class="badge b-sky hidden"></span>
           </div>
-          <button type="button" id="editSalaryBtn" class="pill-btn amber" onclick="openSalaryModal()">✎ 調薪</button>
+          <button type="button" class="pill-btn amber" onclick="openSalaryModal()">✎ 調薪</button>
         </div>
 
         <div class="total-row">
@@ -371,7 +415,7 @@
 
         <div class="grid-3 mini-stats-grid" style="margin-bottom:9px;">
           <div class="stat-cell"><span class="lbl">底薪 / 基本工資</span><span id="mBase" class="val tabular">$0.00</span></div>
-          <div class="stat-cell"><span class="lbl">超時補水</span><span id="mOt" class="val tabular" style="color:var(--emerald);">+$0.00</span></div>
+          <div class="stat-cell"><span class="lbl">超時補水</span><span id="mOt" class="val tabular" style="color:var(--emerald-bright);">+$0.00</span></div>
           <div class="stat-cell"><span class="lbl">津貼 / 713 / 獎金</span><span id="mAllow" class="val tabular" style="color:var(--amber);">+$0.00</span></div>
         </div>
 
@@ -409,10 +453,10 @@
 
       <div class="toolbar">
         <div style="display:flex; gap:6px;">
+          <button type="button" id="viewBtn" class="tool-btn" onclick="toggleView()">詳盡列表</button>
           <button type="button" id="multiBtn" class="tool-btn" onclick="toggleMulti()">☑️ 選擇多項</button>
-          <button type="button" id="viewBtn" class="tool-btn" onclick="toggleView()">詳 / 簡</button>
         </div>
-        <span id="viewHint" style="font-size:0.76em; color:var(--text-muted); font-weight:700;">詳盡模式（長按1.2秒多選）</span>
+        <span id="viewHint" style="font-size:0.76em; color:var(--text-muted); font-weight:700;">長按1.5秒多選</span>
       </div>
 
       <div id="dayList" class="day-list"></div>
@@ -422,7 +466,7 @@
       </div>
     </main>
 
-    <!-- 分頁 2：月結統計 -->
+    <!-- Tab 2: 月結統計 -->
     <main id="tabStats" class="hidden">
       <div class="grid-3" style="margin-bottom:10px;">
         <button type="button" id="scMonth" class="seg-btn active" onclick="setStatsScope('month')">本月</button>
@@ -434,28 +478,31 @@
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <h2 style="font-size:1.02em; font-weight:900; margin:0;">📊 本月薪金明細</h2>
-            <button type="button" class="pill-btn" style="background:var(--emerald); color:#041f18; border-color:var(--emerald);" onclick="exportCSV('month')">📥 匯出 CSV</button>
+            <button type="button" class="pill-btn" style="background:var(--emerald); color:#041a14; border-color:var(--emerald);" onclick="exportCSV('month')">📥 匯出 CSV</button>
           </div>
           <div class="stat-row"><span>出勤日數 / 總工時</span><strong id="stDays" class="tabular"></strong></div>
           <div class="stat-row"><span>底薪 / 基本工資</span><strong id="stBase" class="tabular"></strong></div>
-          <div class="stat-row"><span>超時補水</span><strong id="stOt" class="tabular" style="color:var(--emerald);"></strong></div>
+          <div class="stat-row"><span>超時補水（含飯鐘轉小休/雙補水）</span><strong id="stOt" class="tabular" style="color:var(--emerald-bright);"></strong></div>
           <div class="stat-row"><span>津貼總計</span><strong id="stAllow" class="tabular" style="color:var(--sky);"></strong></div>
           <div class="stat-row"><span>本月獎金</span><strong id="stBonus" class="tabular" style="color:var(--amber);"></strong></div>
-          <div class="stat-row"><span>713 法假/大假補差</span><strong id="st713" class="tabular" style="color:var(--emerald);"></strong></div>
+          <div class="stat-row"><span>713 法假/大假補差</span><strong id="st713" class="tabular" style="color:var(--emerald-bright);"></strong></div>
           <div class="stat-row"><span>有薪病假 (4/5 調整)</span><strong id="stSick" class="tabular" style="color:var(--amber);"></strong></div>
           <div class="stat-row"><span>估算 713 ADW 日薪</span><strong id="stAdw" class="tabular"></strong></div>
           <div class="stat-row"><span>預計 MPF 扣減</span><strong id="stMpf" class="tabular" style="color:var(--coral);"></strong></div>
-          <div class="stat-row" style="font-size:1.04em;"><strong>本月預計實收</strong><strong id="stNet" class="tabular" style="color:var(--emerald);"></strong></div>
+          <div class="stat-row" style="font-size:1.04em;"><strong>本月預計實收</strong><strong id="stNet" class="tabular" style="color:var(--emerald-bright);"></strong></div>
         </section>
         <section class="card">
           <h2 style="font-size:0.98em; font-weight:900; margin:0 0 8px;">📌 津貼與標記次數</h2>
           <div class="grid-3 mini-stats-grid">
-            <div class="stat-cell"><span class="lbl">夜更 / 通宵</span><span id="cNight" class="val tabular"></span></div>
+            <div class="stat-cell"><span class="lbl">夜更津 / 通宵</span><span id="cNight" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">A車 / B車</span><span id="cAB" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">錯廠 / 蛇車</span><span id="cWS" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">早更 / 夜更標</span><span id="cMN" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">🟡 黃師父</span><span id="cYel" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">法/大/病假</span><span id="cLv" class="val tabular"></span></div>
+            <div class="stat-cell"><span class="lbl">飯鐘轉小休</span><span id="cNoMeal" class="val tabular"></span></div>
+            <div class="stat-cell"><span class="lbl">雙補水</span><span id="cDbl" class="val tabular"></span></div>
+            <div class="stat-cell"><span class="lbl">例假 (RD)</span><span id="cRd" class="val tabular"></span></div>
           </div>
         </section>
       </div>
@@ -467,14 +514,14 @@
             <span id="stYrLabel" class="month-label tabular">2026年</span>
             <button type="button" class="month-btn" onclick="changeStatsYear(1)">›</button>
           </div>
-          <button type="button" class="pill-btn" style="background:var(--emerald); color:#041f18; border-color:var(--emerald);" onclick="exportCSV('year')">📥 年度 CSV</button>
+          <button type="button" class="pill-btn" style="background:var(--emerald); color:#041a14; border-color:var(--emerald);" onclick="exportYearCSV()">📥 年度 CSV</button>
         </div>
         <section class="card">
           <div class="grid-2" style="margin-bottom:9px;">
             <button type="button" id="yrRecBtn" class="seg-btn active" onclick="setYrMode('recorded')">只計有紀錄月份</button>
             <button type="button" id="yrAllBtn" class="seg-btn" onclick="setYrMode('all12')">計足12個月底薪</button>
           </div>
-          <div class="stat-row"><span>年度總收入（稅前）</span><strong id="yrGross" class="tabular" style="color:var(--emerald);"></strong></div>
+          <div class="stat-row"><span>年度總收入（稅前）</span><strong id="yrGross" class="tabular" style="color:var(--emerald-bright);"></strong></div>
           <div class="stat-row"><span>年度實收（扣MPF後）</span><strong id="yrNet" class="tabular"></strong></div>
           <div class="stat-row"><span>出勤日數 / 總工時</span><strong id="yrDH" class="tabular"></strong></div>
           <div class="stat-row"><span>超時補水 / 津貼獎金</span><strong id="yrOtA" class="tabular" style="color:var(--amber);"></strong></div>
@@ -486,7 +533,7 @@
       </div>
     </main>
 
-    <!-- 分頁 3：設定及備份 -->
+    <!-- Tab 3: 設定及備份 -->
     <main id="tabSettings" class="hidden">
       <section class="card">
         <h2 style="font-size:1.02em; font-weight:900; margin:0 0 8px;">🎨 外觀、語言與互動</h2>
@@ -525,7 +572,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.21</span>
+          <span class="badge b-emerald tabular">v1.22</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:8px;">上次檢查：尚未檢查</div>
         <div class="grid-2" style="margin-bottom:8px;">
@@ -533,45 +580,45 @@
           <button type="button" id="updManual" class="seg-btn" onclick="setCfg('updateMode','manual')">只手動偵測 (最慳Data)</button>
         </div>
         <div style="display:flex; flex-direction:column; gap:7px;">
-          <button type="button" class="btn-full btn-out" style="color:var(--emerald);" onclick="checkForUpdates(true)">🔍 立即偵測新版本</button>
+          <button type="button" class="btn-full btn-out" style="color:var(--emerald-bright);" onclick="checkForUpdates(true)">🔍 立即偵測新版本</button>
           <button type="button" class="btn-full btn-out" style="color:var(--amber);" onclick="openVersionHistory('all')">📋 查看版本更新歷史</button>
-          <button type="button" class="btn-full btn-out" style="color:var(--sky); border-style:dashed;" onclick="openSimUpdateModal()">🧪 模擬新版本彈窗</button>
         </div>
       </section>
 
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">📈 薪金調整歷史</h2>
-          <button type="button" class="pill-btn" style="background:var(--emerald); color:#041f18;" onclick="openSalaryModal()">+ 調薪</button>
+          <button type="button" class="pill-btn" style="background:var(--emerald); color:#041a14;" onclick="openSalaryModal()">+ 調薪</button>
         </div>
         <div id="salHistList" style="display:flex; flex-direction:column; gap:6px;"></div>
       </section>
 
       <section class="card">
-        <h2 style="font-size:1.02em; font-weight:900; margin:0 0 6px;">⚙️ 飯鐘與津貼單價</h2>
+        <h2 style="font-size:1.02em; font-weight:900; margin:0 0 6px;">⚙️ 津貼單價與 713 設定</h2>
         <div class="grid-2">
-          <div><label class="sec-lbl">預設飯鐘(分)</label><select id="cfgMeal" onchange="saveAllowCfg()"><option value="0">0 分鐘</option><option value="45">45 分鐘</option><option value="60">60 分鐘</option></select></div>
-          <div><label class="sec-lbl">自訂補水時薪</label><input type="number" id="cfgCustOt" placeholder="留空按240/208" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">手動覆蓋 713 日薪 ($)</label><input type="number" id="cfgAdwOverride" placeholder="留空自動按12個月估算" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">自訂補水時薪 ($)</label><input type="number" id="cfgCustOt" placeholder="留空按240/208基準" oninput="saveAllowCfg()" /></div>
         </div>
         <div class="grid-3">
-          <div><label class="sec-lbl">夜更 ($)</label><input type="number" id="cfgNight" oninput="saveAllowCfg()" /></div>
-          <div><label class="sec-lbl">通宵 ($)</label><input type="number" id="cfgOver" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">夜更津貼 ($)</label><input type="number" id="cfgNight" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">通宵津貼 ($)</label><input type="number" id="cfgOver" oninput="saveAllowCfg()" /></div>
           <div><label class="sec-lbl">A車 ($)</label><input type="number" id="cfgA" oninput="saveAllowCfg()" /></div>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div><label class="sec-lbl">B車 ($)</label><input type="number" id="cfgB" oninput="saveAllowCfg()" /></div>
           <div><label class="sec-lbl">錯廠 ($)</label><input type="number" id="cfgW" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">黃師父 ($)</label><input type="number" id="cfgYellow" oninput="saveAllowCfg()" /></div>
         </div>
       </section>
 
       <section class="card">
         <h2 style="font-size:1.02em; font-weight:900; margin:0 0 8px;">💾 備份與重設</h2>
         <div class="grid-2">
-          <button type="button" class="btn-full btn-out" onclick="exportJSON()">📤 匯出 JSON</button>
-          <label class="btn-full btn-out" style="cursor:pointer;">📥 匯入還原<input type="file" accept=".json" class="hidden" onchange="importJSON(event)" /></label>
+          <button type="button" class="btn-full btn-out" onclick="exportJSON()">📤 匯出 JSON 備份</button>
+          <label class="btn-full btn-out" style="cursor:pointer;">📥 匯入 JSON 備份<input type="file" accept=".json" class="hidden" onchange="importJSON(event)" /></label>
         </div>
         <div class="grid-2" style="margin-top:8px;">
-          <button type="button" class="btn-full btn-out" onclick="openModal('guideModal')">📲 安裝教學</button>
+          <button type="button" class="btn-full btn-out" onclick="openModal('guideModal')">📖 安裝教學</button>
           <button type="button" class="btn-full btn-out" onclick="openWizard()">📜 設定精靈</button>
         </div>
         <button type="button" class="btn-full btn-red-soft" style="margin-top:8px;" onclick="openResetModal()">🗑️ 重設所有資料（底薪歸 $0）</button>
@@ -579,7 +626,7 @@
     </main>
   </div>
 
-  <!-- 浮動多選列 & 返頂按鈕 -->
+  <!-- Floating Multi-select toolbar & Back to Top FAB -->
   <div id="floatBulk" class="float-bulk">
     <span id="bulkCount" class="badge b-amber tabular">已選 0 日</span>
     <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -591,7 +638,7 @@
   </div>
   <button type="button" id="topFab" class="top-fab" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆️ Top</button>
 
-  <!-- 底部導覽列 -->
+  <!-- Fixed Bottom 3-tab Nav -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" id="navSchedule" class="nav-item active" onclick="switchTab('schedule')"><span>📅</span><span>更表計糧</span></button>
@@ -600,7 +647,7 @@
     </div>
   </nav>
 
-  <!-- 單日 / 批量 編輯彈窗 -->
+  <!-- Single Day / Bulk Edit Modal -->
   <div id="dayModal" class="modal-bg" onclick="if(event.target===this) closeDayModal()">
     <div class="sheet">
       <div class="sheet-head">
@@ -615,12 +662,12 @@
         <button type="button" id="copyPrevBtn" class="pill-btn amber" style="font-size:0.75em; padding:4px 8px;" onclick="copyPrevDay()">📋 複製前一日</button>
       </div>
       <div class="grid-3">
-        <button type="button" id="dt-normal" class="seg-btn" onclick="setDraftType('normal')">正常上班</button>
+        <button type="button" id="dt-normal" class="seg-btn" onclick="setDraftType('normal')">工作</button>
         <button type="button" id="dt-rd" class="seg-btn" onclick="setDraftType('rd')">例假 (RD)</button>
         <button type="button" id="dt-stat" class="seg-btn" onclick="setDraftType('stat')">法假 (713)</button>
         <button type="button" id="dt-al" class="seg-btn" onclick="setDraftType('al')">大假 (713)</button>
-        <button type="button" id="dt-sl" class="seg-btn" onclick="setDraftType('sl')">有薪病假 (4/5)</button>
-        <button type="button" id="dt-ul" class="seg-btn" onclick="setDraftType('ul')">無薪/事假</button>
+        <button type="button" id="dt-sl" class="seg-btn" onclick="setDraftType('sl')">病假 (4/5)</button>
+        <button type="button" id="dt-ul" class="seg-btn" onclick="setDraftType('ul')">無薪假</button>
       </div>
       <div id="workSec">
         <span class="sec-lbl">工時模式</span>
@@ -642,30 +689,42 @@
             <div><label class="sec-lbl" style="margin-top:0;">第2段收</label><input type="text" inputmode="numeric" maxlength="5" id="inE2" class="time-input tabular" placeholder="19:30" oninput="onTimeIn('inE2',null)" /></div>
           </div>
         </div>
-        <span class="sec-lbl">更份標記（純標記）</span>
+        <span class="sec-lbl">更份標記（獨立鎖定防遺失）</span>
         <div class="grid-3">
           <button type="button" id="mkMorning" class="seg-btn" onclick="togglePeriod('morning')">☀️ 早更</button>
           <button type="button" id="mkNight" class="seg-btn" onclick="togglePeriod('night')">🌙 夜更</button>
           <button type="button" id="mkYellow" class="seg-btn" onclick="toggleFlag('yellowMaster')">🟡 黃師父</button>
         </div>
-        <button type="button" id="tgNoMeal" class="toggle-row" onclick="toggleFlag('noMealDeduct')"><span>食飯轉小休（不扣飯鐘）</span><div id="plNoMeal" class="sw-pill"><div class="sw-dot"></div></div></button>
-        <button type="button" id="tgDbl" class="toggle-row" onclick="toggleFlag('doubleOt')"><span>雙補水 (2x)</span><div id="plDbl" class="sw-pill"><div class="sw-dot"></div></div></button>
+        <button type="button" id="tgNoMeal" class="toggle-row" onclick="toggleFlag('noMeal')">
+          <span><strong style="font-size:0.92em;">飯鐘轉小休</strong> <span style="font-size:0.76em; color:var(--amber);">（月薪自動 +2.0水 / 時薪 +1小時）</span></span>
+          <div id="plNoMeal" class="sw-pill"><div class="sw-dot"></div></div>
+        </button>
+        <button type="button" id="tgDbl" class="toggle-row" onclick="toggleFlag('doubleOT')">
+          <span><strong style="font-size:0.92em;">雙補水</strong> <span style="font-size:0.76em; color:var(--coral);">（補水總數 ×2）</span></span>
+          <div id="plDbl" class="sw-pill"><div class="sw-dot"></div></div>
+        </button>
         <span class="sec-lbl">快捷津貼</span>
         <div class="grid-3 chip-grid">
-          <button type="button" id="chNight" class="allow-chip" onclick="toggleFlag('night')">夜更</button>
+          <button type="button" id="chNight" class="allow-chip" onclick="toggleFlag('night')">夜更津貼</button>
           <button type="button" id="chOver" class="allow-chip" onclick="toggleFlag('overnight')">通宵</button>
-          <button type="button" id="chA" class="allow-chip" onclick="toggleFlag('aRoute')">A車</button>
-          <button type="button" id="chB" class="allow-chip" onclick="toggleFlag('bRoute')">B車</button>
+          <button type="button" id="chA" class="allow-chip" onclick="toggleFlag('carA')">A車</button>
+          <button type="button" id="chB" class="allow-chip" onclick="toggleFlag('carB')">B車</button>
           <button type="button" id="chW" class="allow-chip" onclick="toggleFlag('wrongDepot')">錯廠</button>
           <input type="number" id="inOther" placeholder="其他 $" style="padding:6px; font-size:0.85em;" oninput="syncDraftInputs()" />
         </div>
       </div>
-      <label class="sec-lbl">備註（選填）</label>
-      <input type="text" id="inNote" data-no-t2s="1" placeholder="路線號碼或字軌" oninput="syncDraftInputs()" />
-      <div id="dayPrevBox" style="background:var(--bg-input); border:1px solid var(--border-strong); border-radius:10px; padding:9px 11px; margin:10px 0; display:flex; justify-content:space-between; align-items:center;">
-        <span id="prevHrs" class="tabular" style="font-size:0.88em; color:var(--sky); font-weight:800;">0小時00分</span>
-        <strong id="prevPay" class="tabular" style="font-size:1.1em; color:var(--emerald);">+$0.00</strong>
+      <label class="sec-lbl">備註（路線號碼 / 字軌）</label>
+      <input type="text" id="inNote" data-no-t2s="1" placeholder="例如 E37-09" oninput="syncDraftInputs()" />
+
+      <!-- Live Preview Box -->
+      <div id="dayPrevBox" style="background:var(--bg-input); border:1px solid var(--border-strong); border-radius:10px; padding:10px 11px; margin:10px 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span id="prevHrs" class="tabular" style="font-size:0.88em; color:var(--sky); font-weight:800;">預計補水：0.0水</span>
+          <strong id="prevPay" class="tabular" style="font-size:1.12em; color:var(--emerald-bright);">+$0.00</strong>
+        </div>
+        <div id="prevTags" class="badge-row" style="margin-top:4px;"></div>
       </div>
+
       <div class="grid-2">
         <button type="button" id="dayClearBtn" class="btn-full btn-red-soft" onclick="clearCurDay()">清除本日</button>
         <button type="button" id="daySaveBtn" class="btn-full btn-em" onclick="saveDayModal()">✓ 儲存</button>
@@ -673,7 +732,7 @@
     </div>
   </div>
 
-  <!-- 薪金設定 / 首次精靈 -->
+  <!-- Salary Modal -->
   <div id="salaryModal" class="modal-bg center" onclick="if(event.target===this) closeModal('salaryModal')">
     <div class="sheet" style="max-width:420px;">
       <div class="sheet-head"><h3 class="sheet-title">💰 薪金設定 / 調薪</h3><button type="button" class="pill-btn" onclick="closeModal('salaryModal')">關閉</button></div>
@@ -683,7 +742,7 @@
       </div>
       <div id="smMWrap">
         <label class="sec-lbl" style="margin-top:0;">每月基本底薪 ($)</label>
-        <input type="number" id="smBase" placeholder="例如 20000（留空為 $0）" />
+        <input type="number" id="smBase" placeholder="例如 20956（留空為 $0）" />
         <label class="sec-lbl">補水基準</label>
         <div class="grid-2">
           <button type="button" id="smD240" class="seg-btn active" onclick="setSmDiv(240)">30日 (240小時)</button>
@@ -696,7 +755,7 @@
         <label class="sec-lbl">8小時後超時倍數</label>
         <input type="number" step="0.05" id="smMult" value="1.5" placeholder="1.5" />
       </div>
-      <div id="smEffWrap" style="margin-top:8px;">
+      <div style="margin-top:8px;">
         <label class="sec-lbl" style="margin-top:0;">生效月份（保留舊月薪金紀錄）</label>
         <input type="month" id="smEff" />
       </div>
@@ -704,10 +763,10 @@
     </div>
   </div>
 
-  <!-- 首次精靈 -->
+  <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.21)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.22)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -716,7 +775,7 @@
         <button type="button" id="wzH" class="seg-btn" onclick="setWzMode('hourly')">時薪制</button>
       </div>
       <div id="wzMWrap">
-        <input type="number" id="wzBase" placeholder="例如 20000（留空為 $0）" />
+        <input type="number" id="wzBase" placeholder="例如 20956（留空為 $0）" />
         <div class="grid-2" style="margin-top:6px;">
           <button type="button" id="wzD240" class="seg-btn active" onclick="setWzDiv(240)">240小時基準</button>
           <button type="button" id="wzD208" class="seg-btn" onclick="setWzDiv(208)">208小時基準</button>
@@ -730,7 +789,7 @@
     </div>
   </div>
 
-  <!-- 自訂獎金 -->
+  <!-- Custom Bonus Modal -->
   <div id="bonusModal" class="modal-bg center" onclick="if(event.target===this) closeModal('bonusModal')">
     <div class="sheet" style="max-width:340px;">
       <div class="sheet-head"><h3 class="sheet-title">🏅 自訂本月獎金 ($)</h3><button type="button" class="pill-btn" onclick="closeModal('bonusModal')">關閉</button></div>
@@ -739,12 +798,12 @@
     </div>
   </div>
 
-  <!-- 重設確認（5秒倒數） -->
+  <!-- Reset Confirmation Modal (5s Countdown) -->
   <div id="resetModal" class="modal-bg center" onclick="if(event.target===this) closeResetModal()">
     <div class="sheet" style="max-width:380px; border:2px solid var(--danger);">
       <div class="sheet-head"><h3 class="sheet-title" style="color:var(--coral);">⚠️ 確定重設所有資料？</h3><button type="button" class="pill-btn" onclick="closeResetModal()">關閉</button></div>
       <p style="font-size:0.84em; margin:0 0 10px;">此操作會永久清空所有更表、底薪、調薪史與設定，無法復原。</p>
-      <button type="button" class="btn-full btn-out" style="margin-bottom:8px; color:var(--emerald);" onclick="exportJSON()">💾 先匯出 JSON 備份</button>
+      <button type="button" class="btn-full btn-out" style="margin-bottom:8px; color:var(--emerald-bright);" onclick="exportJSON()">💾 先匯出 JSON 備份</button>
       <div class="grid-2">
         <button type="button" class="btn-full btn-out" onclick="closeResetModal()">取消</button>
         <button type="button" id="resetConfirmBtn" class="btn-full btn-red-solid tabular" disabled onclick="execReset()">確認重設 (5秒)</button>
@@ -752,11 +811,10 @@
     </div>
   </div>
 
-  <!-- 新版本詢問彈窗 -->
+  <!-- Real New Version Confirmation Modal -->
   <div id="updModal" class="modal-bg center" onclick="if(event.target===this) dismissUpd()">
     <div class="sheet" style="max-width:390px; border-color:var(--amber);">
       <div class="sheet-head"><h3 class="sheet-title" style="color:var(--amber);">🆕 發現新版本</h3><span id="updBadge" class="badge b-amber tabular"></span></div>
-      <div id="updSimNote" class="hidden" style="background:var(--sky-soft); color:var(--sky); border-radius:8px; padding:6px 9px; font-size:0.78em; font-weight:800; margin-bottom:8px;">🧪 模擬預覽・唔會改動真實設定或重載</div>
       <ul id="updList" class="ver-list" style="margin-bottom:12px;"></ul>
       <div class="grid-2">
         <button type="button" class="btn-full btn-out" onclick="dismissUpd()">暫不更新</button>
@@ -765,17 +823,17 @@
     </div>
   </div>
 
-  <!-- 更新後首開公告 -->
+  <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.21)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.22)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
     </div>
   </div>
 
-  <!-- 歷代版本更新歷史（留頭3版＋更早版本▾） -->
+  <!-- Version History Modal (Top 3 + Older Dropdown) -->
   <div id="vhModal" class="modal-bg center" onclick="if(event.target===this) closeModal('vhModal')">
     <div class="sheet" style="max-width:430px; border-color:var(--emerald);">
       <div class="sheet-head"><h3 id="vhTitle" class="sheet-title">📋 版本更新歷史</h3><button type="button" class="pill-btn" onclick="closeModal('vhModal')">關閉</button></div>
@@ -785,14 +843,16 @@
     </div>
   </div>
 
-  <!-- 安裝教學 -->
+  <!-- Guide Modal -->
   <div id="guideModal" class="modal-bg center" onclick="if(event.target===this) closeModal('guideModal')">
     <div class="sheet" style="max-width:410px;">
-      <div class="sheet-head"><h3 class="sheet-title">📲 加至主畫面（離線 App）</h3><button type="button" class="pill-btn" onclick="closeModal('guideModal')">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">📖 使用教學與安裝</h3><button type="button" class="pill-btn" onclick="closeModal('guideModal')">關閉</button></div>
       <div style="font-size:0.84em; display:flex; flex-direction:column; gap:8px;">
-        <div style="background:var(--amber-soft); border-radius:9px; padding:9px;">⚠️ 切勿留喺 WhatsApp 內置視窗直接用，請轉用 Safari／Chrome 開再加去主畫面。</div>
+        <div style="background:var(--amber-soft); border-radius:9px; padding:9px;">⚠️ <strong>重要：</strong>切勿留喺 WhatsApp 內置視窗直接用，請轉用 Safari／Chrome 開再加去主畫面，更表先會穩陣保存。</div>
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--sky);">🍎 iPhone (Safari)：</strong><br/>撳底部中間「分享 (↑)」→「加入主畫面」→「新增」。</div>
-        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald);">🤖 Android (Chrome)：</strong><br/>撳右上角「⋮」→「加到主畫面」或「安裝應用程式」。</div>
+        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">🤖 Android (Chrome)：</strong><br/>撳右上角「⋮」→「加到主畫面」或「安裝應用程式」。</div>
+        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--amber);">💡 飯鐘轉小休 & 雙補水：</strong><br/>月薪制每 15 分鐘超時計 0.5水；剔選「<strong>飯鐘轉小休</strong>」會自動加 <strong>+2.0水</strong>（時薪制加 +1 小時），就算未填時間亦會計入。再剔「<strong>雙補水</strong>」會將總補水 ×2。</div>
+        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">👆 長按多選：</strong><br/>長按任何一日約 1.5 秒即入多選模式，底部浮動列可直接「統一輸入」或「清除」。建議每月底喺「設定及備份」匯出 JSON 留底。</div>
       </div>
     </div>
   </div>
@@ -801,13 +861,49 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.21';
+    const APP_VERSION = '1.22';
 
     const APP_CHANGELOG = [
-      { version: '1.21', date: '2026-12', tag: '最新版', items: ['升級「版本更新歷史」為留頭 3 版＋「更早版本 ▾」防爆版設計', '升級 compareVersions() 精準支援 v1.2 < v1.21 < v1.3 < v10.2', '新增「🧪 模擬新版本彈窗」測試掣，可安全預覽更新彈窗'] },
-      { version: '1.2', date: '2026-12', tag: '歷史版本', items: ['新增長按 1.2 秒多選、底部浮動工具列及右下角返 Top 制', '新增獨立「自動定位今日」及「高亮標記今日」開關', '新增複製前一日、特大字體 2 欄防爆格、全年／課稅年度統計', '重設資料升級 5 秒倒數解鎖防誤觸彈窗'] },
-      { version: '1.1', date: '2026-12', tag: '歷史版本', items: ['新增繁體／简体一鍵無損切換', '新增每星期自動／手動偵測新版本（先問後更，拒絕自動轉手動）', '鎖定早夜更 (dutyPeriod) 及黃師父 (yellowMaster) 欄位防遺失'] },
-      { version: '1.0', date: '2026-12', tag: '初始版', items: ['支援月薪 (240/208) 與時薪制、直更／蛇車、津貼及標記', '內建 713 法假大假 12 個月平均日薪估算及 4/5 有薪病假', '詳盡／簡易雙模式、隱藏金額、MPF 扣減及 JSON 備份還原'] }
+      {
+        version: '1.22', date: '2026-12', tag: '最新版',
+        items: [
+          '修正「飯鐘轉小休」月薪制自動加 +2.0水（時薪制加 +60 分鐘）計算，並加入單日彈窗即時預覽',
+          '全介面將「不扣飯鐘」改名為「飯鐘轉小休」，將「2x」改名為「雙補水」',
+          '正式移除設定頁「模擬新版本彈窗」測試按鈕，保留真實更新偵測與先問後更'
+        ]
+      },
+      {
+        version: '1.21', date: '2026-12', tag: '歷史版本',
+        items: [
+          '升級「版本更新歷史」為留頭 3 版＋「更早版本 ▾」防爆版設計',
+          '升級 compareVersions() 精準支援 v1.2 < v1.21 < v1.22 < v1.3 < v10.2'
+        ]
+      },
+      {
+        version: '1.2', date: '2026-12', tag: '歷史版本',
+        items: [
+          '新增長按 1.5 秒多選、底部浮動工具列及右下角返 Top 制',
+          '新增獨立「自動定位今日」及「高亮標記今日」開關',
+          '新增複製前一日、特大字體 2 欄防爆格、全年／課稅年度統計',
+          '重設資料升級 5 秒倒數解鎖防誤觸彈窗'
+        ]
+      },
+      {
+        version: '1.1', date: '2026-12', tag: '歷史版本',
+        items: [
+          '新增繁體／简体一鍵無損切換',
+          '新增每星期自動／手動偵測新版本（先問後更，拒絕自動轉手動）',
+          '鎖定早夜更 (dutyPeriod) 及黃師父 (yellowMaster) 欄位防遺失'
+        ]
+      },
+      {
+        version: '1.0', date: '2026-12', tag: '初始版',
+        items: [
+          '支援月薪 (240/208) 與時薪制、直更／蛇車、津貼及標記',
+          '內建 713 法假大假 12 個月平均日薪估算及 4/5 有薪病假',
+          '詳盡／簡易雙模式、隱藏金額、MPF 扣減及 JSON 備份還原'
+        ]
+      }
     ];
 
     const HK_HOL = {
@@ -816,8 +912,10 @@
       '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節','2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸日','2027-09-16':'中秋翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-27':'聖誕翌日'
     };
     const WK = ['日','一','二','三','四','五','六'];
-    const DT_LBL = { normal:'上班', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
-    const T2S = {'體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条'};
+    const DT_LBL = { normal:'工作', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
+    const T2S = {
+      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净'
+    };
 
     const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -827,7 +925,7 @@
     const mkYm = (y, m) => `${y}-${pad2(m)}`;
     const dim = (y, m) => new Date(y, m, 0).getDate();
     const todayStr = () => { const n = new Date(); return mkDate(n.getFullYear(), n.getMonth()+1, n.getDate()); };
-    const t2s = s => { let o=''; for (const c of String(s||'')) o += T2S[c] || c; return o; };
+    const t2s = s => { let o = ''; for (const c of String(s || '')) o += T2S[c] || c; return o; };
 
     function defState() {
       const n = new Date();
@@ -835,7 +933,7 @@
         year: n.getFullYear(), month: n.getMonth()+1,
         cfg: {
           salaryHistory: [{ effectiveFrom: '2020-01', payMode: 'monthly', base: 0, div: 240, hourly: 0, mult: 1.5 }],
-          customOt: 0, mealMins: 0, night: 40, overnight: 60, aRoute: 35, bRoute: 750, wrongDepot: 160,
+          customOt: 0, adwOverride: 0, night: 40, overnight: 60, carA: 35, carB: 750, wrongDepot: 160, yellowPay: 0,
           masked: false, mpf: false, view: 'detail', theme: 'dark', font: 'md', lang: 'zh-Hant',
           autoScrollToday: true, highlightToday: true, doubleBackExit: true, updateMode: 'weekly', lastCheck: 0
         },
@@ -848,7 +946,7 @@
     let multi = false, sel = new Set(), isBulk = false, editDate = null, draft = {};
     let smMode = 'monthly', smDiv = 240, wzMode = 'monthly', wzDiv = 240;
     let vhFilter = 'all', vhDdOpen = false, vhArch = null, vhArchTried = false, vhArchMsg = '';
-    let simUpd = false, rstTimer = null, rstLeft = 0, lastBack = 0;
+    let rstTimer = null, rstLeft = 0, lastBack = 0;
     let lpT = null, lpVT = null, lpX = 0, lpY = 0, lpEl = null, skipClick = false;
 
     function toast(m) {
@@ -857,10 +955,11 @@
       el.textContent = S.cfg.lang === 'zh-Hans' ? t2s(m) : m;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2300);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
     const save = () => safeSet(STORAGE_KEY, JSON.stringify(S));
 
+    // Migrate legacy field aliases into locked canonical fields
     function migrate(recs) {
       let c = 0;
       Object.keys(recs || {}).forEach(k => {
@@ -872,15 +971,31 @@
         if (r.dayType === 'annual') r.dayType = 'al';
         if (r.dayType === 'sick') r.dayType = 'sl';
         if (r.dayType === 'unpaid') r.dayType = 'ul';
+
+        // Locked: dutyPeriod
         if (!r.dutyPeriod) {
           const p = r.shiftPeriod || r.dayNight || r.shiftMark || r.nightShiftMark || (r.isNightShift ? 'night' : '');
           if (p === 'morning' || p === 'day') { r.dutyPeriod = 'morning'; c++; }
           else if (p === 'night' || p === 'late') { r.dutyPeriod = 'night'; c++; }
         }
+        // Locked: yellowMaster
         if (typeof r.yellowMaster !== 'boolean') {
-          r.yellowMaster = Boolean(r.yellowSifu || r.isYellowMaster || r.yellow);
-          if (r.yellowMaster) c++;
+          if (r.yellowSifu || r.isYellowMaster || r.yellow) { r.yellowMaster = true; c++; }
+          else r.yellowMaster = false;
         }
+        // Locked: noMeal (legacy: noMealDeduct)
+        if (typeof r.noMeal !== 'boolean') {
+          if (r.noMealDeduct) { r.noMeal = true; c++; }
+          else r.noMeal = false;
+        }
+        // Locked: doubleOT (legacy: doubleOt)
+        if (typeof r.doubleOT !== 'boolean') {
+          if (r.doubleOt) { r.doubleOT = true; c++; }
+          else r.doubleOT = false;
+        }
+        // Locked: carA / carB (legacy: aRoute / bRoute)
+        if (typeof r.carA !== 'boolean') r.carA = Boolean(r.aRoute);
+        if (typeof r.carB !== 'boolean') r.carB = Boolean(r.bRoute);
       });
       return c;
     }
@@ -890,10 +1005,21 @@
       if (!raw) return;
       try {
         const p = JSON.parse(raw), d = defState();
-        S = { ...d, ...p, cfg: { ...d.cfg, ...(p.cfg || p.config || {}) }, records: p.records || {}, bonuses: p.bonuses || p.monthBonuses || {} };
+        S = {
+          ...d, ...p,
+          cfg: { ...d.cfg, ...(p.cfg || p.config || {}) },
+          records: p.records || {},
+          bonuses: p.bonuses || p.monthBonuses || {}
+        };
+        if (typeof S.cfg.carA !== 'number') S.cfg.carA = Number(S.cfg.aRoute ?? 35);
+        if (typeof S.cfg.carB !== 'number') S.cfg.carB = Number(S.cfg.bRoute ?? 750);
         if (S.cfg.font === 'xlarge' || S.cfg.font === 'xl') S.cfg.font = 'xl';
         if (!Array.isArray(S.cfg.salaryHistory) || !S.cfg.salaryHistory.length) S.cfg.salaryHistory = d.cfg.salaryHistory;
-        if (migrate(S.records) > 0) save();
+        const recovered = migrate(S.records);
+        if (recovered > 0) {
+          save();
+          setTimeout(() => toast(`已自動搶救 ${recovered} 筆舊標記`), 400);
+        }
       } catch (e) {}
     }
 
@@ -906,7 +1032,8 @@
     }
     const oneWater = ym => {
       const r = effRate(ym), c = Number(S.cfg.customOt) || 0;
-      return c > 0 ? c * 0.75 : ((Number(r.base || r.baseSalary) || 0) / (Number(r.div || r.divisorHours) || 240)) * 0.75;
+      if (c > 0) return c * 0.75;
+      return ((Number(r.base || r.baseSalary) || 0) / (Number(r.div || r.divisorHours) || 240)) * 0.75;
     };
     function fmtMoney(v, sign = false) {
       if (S.cfg.masked) return '$****';
@@ -920,6 +1047,8 @@
     const fmtHm = m => `${Math.floor(Math.max(0,m)/60)}小時${pad2(Math.round(Math.max(0,m)%60))}分`;
 
     function calcADW(dStr) {
+      const ov = Number(S.cfg.adwOverride) || 0;
+      if (ov > 0) return ov;
       const [ty, tm, td] = dStr.split('-').map(Number);
       const end = new Date(ty, tm-1, td), cur = new Date(ty-1, tm-1, td);
       let wages = 0, days = 0;
@@ -942,64 +1071,92 @@
       return cr.payMode === 'monthly' ? (Number(cr.base||cr.baseSalary)||0)/dim(ty,tm) : (Number(cr.hourly||cr.hourlyRate)||0)*8;
     }
 
+    // EXACT v1.22 Calculation for 飯鐘轉小休 (noMeal) & 雙補水 (doubleOT)
     function calcDay(dStr, rec, dm, skipAdw = false) {
       const ym = dStr.slice(0,7), r = effRate(ym), dt = rec?.dayType || 'normal';
       const dBase = r.payMode === 'monthly' ? (Number(r.base||r.baseSalary)||0)/dm : 0;
-      if (dt === 'rd') return { dt, netM:0, baseE:0, w:0, otP:0, alP:0, top:0, sk:0, delta:0 };
-      if (dt === 'ul') return { dt, netM:0, baseE:0, w:0, otP:0, alP:0, top:0, sk:0, delta:-dBase };
+      if (dt === 'rd') return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk:0, delta:0 };
+      if (dt === 'ul') return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk:0, delta:-dBase };
       if (dt === 'stat' || dt === 'al') {
         const adw = skipAdw ? dBase : calcADW(dStr);
         const top = r.payMode === 'monthly' ? Math.max(0, adw - dBase) : Math.max(0, adw);
-        return { dt, netM:0, baseE:0, w:0, otP:0, alP:0, top, sk:0, delta:top };
+        return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top, sk:0, delta:top };
       }
       if (dt === 'sl') {
         const adw = skipAdw ? dBase : calcADW(dStr), sp = adw * 0.8;
         const sk = r.payMode === 'monthly' ? sp - dBase : sp;
-        return { dt, netM:0, baseE:0, w:0, otP:0, alP:0, top:0, sk, delta:sk };
+        return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk, delta:sk };
       }
-      const rawM = rec?.shiftType === 'split' ? segMins(rec.start1,rec.end1)+segMins(rec.start2,rec.end2) : segMins(rec?.start,rec?.end);
-      const netM = Math.max(0, rawM - (!rec?.noMealDeduct && rawM > 0 ? (Number(S.cfg.mealMins)||0) : 0));
+
+      const totalMins = rec?.shiftType === 'split'
+        ? segMins(rec.start1, rec.end1) + segMins(rec.start2, rec.end2)
+        : segMins(rec?.start, rec?.end);
+      const isNoMeal = Boolean(rec?.noMeal ?? rec?.noMealDeduct);
+      const isDbl = Boolean(rec?.doubleOT ?? rec?.doubleOt);
+
       let alP = 0;
-      if (rec?.night) alP += Number(S.cfg.night)||0;
-      if (rec?.overnight) alP += Number(S.cfg.overnight)||0;
-      if (rec?.aRoute) alP += Number(S.cfg.aRoute)||0;
-      if (rec?.bRoute) alP += Number(S.cfg.bRoute)||0;
-      if (rec?.wrongDepot) alP += Number(S.cfg.wrongDepot)||0;
-      alP += Number(rec?.otherAllow)||0;
-      let baseE = 0, w = 0, otP = 0;
+      if (rec?.night) alP += Number(S.cfg.night) || 0;
+      if (rec?.overnight) alP += Number(S.cfg.overnight) || 0;
+      if (rec?.carA || rec?.aRoute) alP += Number(S.cfg.carA) || 0;
+      if (rec?.carB || rec?.bRoute) alP += Number(S.cfg.carB) || 0;
+      if (rec?.wrongDepot) alP += Number(S.cfg.wrongDepot) || 0;
+      if (rec?.yellowMaster) alP += Number(S.cfg.yellowPay) || 0;
+      alP += Number(rec?.otherAllow) || 0;
+
+      let baseE = 0, baseW = 0, mealW = 0, w = 0, otP = 0, netM = totalMins;
       if (r.payMode === 'hourly') {
-        const hr = Number(r.hourly||r.hourlyRate)||0, mu = Number(r.mult||r.hourlyOtMult)||1.5, h = netM/60;
-        baseE = Math.min(h,8)*hr; w = Math.max(0,h-8); otP = w*hr*(rec?.doubleOt?mu*2:mu);
+        // Hourly-paid: add +60 mins (+1.0h) when noMeal is true before splitting 8h / >8h
+        netM = totalMins + (isNoMeal ? 60 : 0);
+        const hr = Number(r.hourly || r.hourlyRate) || 0;
+        const mu = Number(r.mult || r.hourlyOtMult) || 1.5;
+        const h = netM / 60;
+        baseE = Math.min(h, 8) * hr;
+        const rawOtH = Math.max(0, h - 8);
+        w = isDbl ? rawOtH * 2 : rawOtH;
+        otP = rawOtH * hr * (isDbl ? mu * 2 : mu);
       } else {
-        const otM = Math.max(0, netM-480);
-        if (otM > 0) w = Math.ceil(otM/15)*0.5*(rec?.doubleOt?2:1);
+        // Monthly-paid: baseWater = ceil(otMins/15)*0.5; +2.0 water for noMeal; then *2 for doubleOT
+        const otMins = Math.max(0, totalMins - 480);
+        baseW = otMins > 0 ? Math.ceil(otMins / 15) * 0.5 : 0;
+        mealW = isNoMeal ? 2.0 : 0;
+        const rawWater = baseW + mealW;
+        w = isDbl ? rawWater * 2 : rawWater;
         otP = w * oneWater(ym);
       }
-      return { dt:'normal', netM, baseE, w, otP, alP, top:0, sk:0, delta:baseE+otP+alP };
+      return { dt: 'normal', totalMins, netM, baseE, baseW, mealW, w, otP, alP, top: 0, sk: 0, delta: baseE + otP + alP };
     }
 
     function calcMonth(y, m) {
       const dm = dim(y,m), ym = mkYm(y,m), r = effRate(ym), isH = r.payMode === 'hourly';
-      const bonus = Number(S.bonuses[ym])||0;
+      const bonus = Number(S.bonuses[ym]) || 0;
       let netM=0, w=0, baseE=0, otP=0, alP=0, top=0, sk=0, ulD=0, has=bonus>0;
-      let wd=0, nC=0, ovC=0, aC=0, bC=0, wrC=0, spC=0, mnC=0, ntC=0, ylC=0, stC=0, alC=0, slC=0, ulC=0;
+      let wd=0, rdC=0, nC=0, ovC=0, aC=0, bC=0, wrC=0, spC=0, mnC=0, ntC=0, ylC=0, nmC=0, dbC=0, stC=0, alC=0, slC=0, ulC=0;
       for (let d=1; d<=dm; d++) {
         const k = mkDate(y,m,d), rec = S.records[k];
         if (!rec) continue;
         has = true;
         const c = calcDay(k, rec, dm);
         if (c.dt === 'normal') {
-          if (c.netM>0||c.alP>0) wd++;
-          if (rec.night) nC++; if (rec.overnight) ovC++; if (rec.aRoute) aC++; if (rec.bRoute) bC++; if (rec.wrongDepot) wrC++;
-          if (rec.shiftType==='split') spC++; if (rec.dutyPeriod==='morning') mnC++; if (rec.dutyPeriod==='night') ntC++; if (rec.yellowMaster) ylC++;
-        } else if (c.dt==='stat') stC++; else if (c.dt==='al') alC++; else if (c.dt==='sl') slC++; else if (c.dt==='ul') { ulC++; ulD+=Math.abs(c.delta); }
+          if (c.netM>0 || c.w>0 || c.alP>0) wd++;
+          if (rec.night) nC++; if (rec.overnight) ovC++;
+          if (rec.carA || rec.aRoute) aC++; if (rec.carB || rec.bRoute) bC++;
+          if (rec.wrongDepot) wrC++; if (rec.shiftType==='split') spC++;
+          if (rec.dutyPeriod==='morning') mnC++; if (rec.dutyPeriod==='night') ntC++;
+          if (rec.yellowMaster) ylC++;
+          if (rec.noMeal || rec.noMealDeduct) nmC++;
+          if (rec.doubleOT || rec.doubleOt) dbC++;
+        } else if (c.dt==='rd') rdC++;
+        else if (c.dt==='stat') stC++;
+        else if (c.dt==='al') alC++;
+        else if (c.dt==='sl') slC++;
+        else if (c.dt==='ul') { ulC++; ulD += Math.abs(c.delta); }
         netM+=c.netM; w+=c.w; baseE+=c.baseE; otP+=c.otP; alP+=c.alP; top+=c.top; sk+=c.sk;
       }
       const base = isH ? baseE : Math.max(0, (Number(r.base||r.baseSalary)||0)-ulD);
       const allowAll = alP + top + bonus;
       const gross = Math.max(0, base + otP + allowAll + sk);
-      const mpf = gross >= 7100 ? Math.min(1500, gross*0.05) : 0;
-      return { dm, isH, has, netM, w, base, otP, alP, top, sk, bonus, allowAll, gross, mpf, net:Math.max(0,gross-mpf), wd, nC, ovC, aC, bC, wrC, spC, mnC, ntC, ylC, stC, alC, slC, ulC };
+      const mpf = gross >= 7100 ? Math.min(1500, gross * 0.05) : 0;
+      return { dm, isH, has, netM, w, base, otP, alP, top, sk, bonus, allowAll, gross, mpf, net:Math.max(0,gross-mpf), wd, rdC, nC, ovC, aC, bC, wrC, spC, mnC, ntC, ylC, nmC, dbC, stC, alC, slC, ulC };
     }
 
     const origTxt = new WeakMap(), origPh = new WeakMap();
@@ -1024,7 +1181,7 @@
       const pl = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
       const isL = S.cfg.theme === 'light' || (S.cfg.theme === 'system' && pl);
       document.body.classList.toggle('theme-light', isL);
-      document.getElementById('metaThemeColor')?.setAttribute('content', isL ? '#eef7f4' : '#041f18');
+      document.getElementById('metaThemeColor')?.setAttribute('content', isL ? '#eef7f4' : '#041a14');
       document.body.classList.remove('font-sm','font-md','font-lg','font-xl');
       document.body.classList.add('font-' + (S.cfg.font || 'md'));
     }
@@ -1085,7 +1242,8 @@
       document.getElementById('topFab').classList.toggle('up', multi && curTab==='schedule');
 
       const isSimp = cfg.view === 'simple';
-      document.getElementById('viewHint').textContent = isSimp ? '簡易月曆（長按1.2秒多選）' : '詳盡模式（長按1.2秒多選）';
+      document.getElementById('viewBtn').textContent = isSimp ? '簡易月曆' : '詳盡列表';
+      document.getElementById('viewHint').textContent = '長按1.5秒多選';
       document.getElementById('dayList').classList.toggle('hidden', isSimp);
       document.getElementById('calWrap').classList.toggle('hidden', !isSimp);
 
@@ -1094,31 +1252,32 @@
         for (let d=1; d<=sm.dm; d++) {
           const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = HK_HOL[k], red = wi===0||!!hol;
           const isT = cfg.highlightToday && k===tStr, isS = multi && sel.has(k), rec = S.records[k], c = rec ? calcDay(k,rec,sm.dm) : null;
-          let line = hol ? `<span style="color:var(--coral);">${hol}</span>` : `<span style="color:var(--text-muted);font-size:0.85em;">點擊輸入更表</span>`;
+          let line = hol ? `<span style="color:var(--coral);">${hol}</span>` : `<span style="color:var(--text-muted);font-size:0.86em;">點擊輸入更表</span>`;
           const tags = [];
           if (isT) tags.push(`<span class="badge b-emerald">今日</span>`);
           if (hol) tags.push(`<span class="badge b-red">${hol}</span>`);
           if (rec && c) {
             if (c.dt !== 'normal') line = `<strong style="color:var(--sky);">${DT_LBL[c.dt]}</strong>`;
-            else if (rec.shiftType==='split') line = `🐍 ${fmtColon(rec.start1)}-${fmtColon(rec.end1)} / ${fmtColon(rec.start2)}-${fmtColon(rec.end2)} <span style="color:var(--amber);">(${fmtHm(c.netM)})</span>`;
-            else if (rec.start||rec.end) line = `${fmtColon(rec.start)}-${fmtColon(rec.end)} <span style="color:var(--amber);">(${fmtHm(c.netM)})</span>`;
+            else if (rec.shiftType==='split') line = `🐍 ${fmtColon(rec.start1)}-${fmtColon(rec.end1)} / ${fmtColon(rec.start2)}-${fmtColon(rec.end2)} <span style="color:var(--amber);">(${fmtHm(c.totalMins)})</span>`;
+            else if (rec.start||rec.end) line = `${fmtColon(rec.start)}-${fmtColon(rec.end)} <span style="color:var(--amber);">(${fmtHm(c.totalMins)})</span>`;
             else line = '已登記標記/津貼';
+
             if (c.dt==='normal') {
               if (rec.dutyPeriod==='morning') tags.push(`<span class="badge b-amber">☀️ 早更</span>`);
               if (rec.dutyPeriod==='night') tags.push(`<span class="badge b-purple">🌙 夜更</span>`);
-              if (rec.yellowMaster) tags.push(`<span class="badge b-amber">🟡 黃師父</span>`);
+              if (rec.yellowMaster) tags.push(`<span class="badge b-gold">🟡 黃師父</span>`);
               if (c.w>0) tags.push(`<span class="badge b-sky">${sm.isH?`超時${c.w.toFixed(2)}h`:`補水${c.w.toFixed(1)}水`}</span>`);
-              if (rec.noMealDeduct) tags.push(`<span class="badge b-amber">不扣飯鐘</span>`);
-              if (rec.doubleOt) tags.push(`<span class="badge b-red">2x</span>`);
-              if (rec.night) tags.push(`<span class="badge b-purple">夜津</span>`);
+              if (rec.noMeal || rec.noMealDeduct) tags.push(`<span class="badge b-amber">飯鐘轉小休</span>`);
+              if (rec.doubleOT || rec.doubleOt) tags.push(`<span class="badge b-red">雙補水</span>`);
+              if (rec.night) tags.push(`<span class="badge b-purple">夜更津貼</span>`);
               if (rec.overnight) tags.push(`<span class="badge b-purple">通宵</span>`);
-              if (rec.aRoute) tags.push(`<span class="badge b-sky">A車</span>`);
-              if (rec.bRoute) tags.push(`<span class="badge b-amber">B車</span>`);
+              if (rec.carA || rec.aRoute) tags.push(`<span class="badge b-sky">A車</span>`);
+              if (rec.carB || rec.bRoute) tags.push(`<span class="badge b-amber">B車</span>`);
               if (rec.wrongDepot) tags.push(`<span class="badge b-emerald">錯廠</span>`);
             }
             if (rec.note) tags.push(`<span class="badge b-slate" data-no-t2s="1">${esc(rec.note)}</span>`);
           }
-          const dv = c ? c.delta : 0, dc = !c||dv===0?'var(--text-muted)':(dv>0?'var(--emerald)':'var(--coral)');
+          const dv = c ? c.delta : 0, dc = !c||dv===0?'var(--text-muted)':(dv>0?'var(--emerald-bright)':'var(--coral)');
           html += `<button type="button" data-date="${k}" class="day-card ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${multi?`<div class="sel-check ${isS?'on':''}">${isS?'✓':''}</div>`:''}<div class="date-box ${red?'red':''}"><strong class="tabular">${d}</strong><span class="wk" style="font-size:0.72em;">${WK[wi]}</span></div><div style="min-width:0;flex:1;"><div style="font-size:0.92em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${line}</div>${tags.length?`<div class="badge-row">${tags.join('')}</div>`:''}</div></div><strong class="tabular" style="font-size:0.92em;color:${dc};flex-shrink:0;">${c?fmtMoney(dv,true):'—'}</strong></button>`;
         }
         document.getElementById('dayList').innerHTML = html;
@@ -1130,18 +1289,19 @@
           const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = HK_HOL[k], red = wi===0||!!hol;
           const isT = cfg.highlightToday && k===tStr, isS = multi && sel.has(k), rec = S.records[k], c = rec ? calcDay(k,rec,sm.dm) : null;
           const mb = [];
-          if (isT) mb.push(`<span class="cal-mini" style="background:var(--emerald);color:#041f18;">今</span>`);
+          if (isT) mb.push(`<span class="cal-mini" style="background:var(--emerald);color:#041a14;">今</span>`);
           if (rec && c) {
             if (c.dt!=='normal') mb.push(`<span class="cal-mini" style="background:var(--sky-soft);color:var(--sky);">假</span>`);
             else {
               if (rec.dutyPeriod==='morning') mb.push(`<span class="cal-mini" style="background:var(--amber-soft);color:var(--amber);">早</span>`);
               if (rec.dutyPeriod==='night') mb.push(`<span class="cal-mini" style="background:var(--purple-soft);color:var(--purple);">夜</span>`);
               if (rec.yellowMaster) mb.push(`<span class="cal-mini" style="background:var(--amber);color:#1c1917;">黃</span>`);
-              if (rec.shiftType==='split') mb.push(`<span class="cal-mini" style="background:var(--emerald-soft);color:var(--emerald);">蛇</span>`);
+              if (rec.noMeal || rec.noMealDeduct) mb.push(`<span class="cal-mini" style="background:var(--amber-soft);color:var(--amber);">休</span>`);
+              if (rec.doubleOT || rec.doubleOt) mb.push(`<span class="cal-mini" style="background:var(--danger-soft);color:var(--coral);">雙補水</span>`);
             }
           }
           const dv = c ? c.delta : 0, mt = c ? (cfg.masked?'$**':(dv>=1?'+$'+Math.round(dv):(dv<=-1?'-$'+Math.round(Math.abs(dv)):'$0'))) : '';
-          h += `<button type="button" data-date="${k}" class="cal-cell ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><span class="tabular" style="font-size:0.86em;font-weight:900;color:${red?'var(--coral)':'var(--text-main)'};">${d}</span><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px;">${mb.join('')}</div><span class="tabular" style="font-size:9px;font-weight:900;color:${dv>0?'var(--emerald)':(dv<0?'var(--coral)':'var(--text-muted)')};">${mt}</span></button>`;
+          h += `<button type="button" data-date="${k}" class="cal-cell ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><span class="tabular" style="font-size:0.86em;font-weight:900;color:${red?'var(--coral)':'var(--text-main)'};">${d}</span><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px;">${mb.join('')}</div><span class="tabular" style="font-size:9px;font-weight:900;color:${dv>0?'var(--emerald-bright)':(dv<0?'var(--coral)':'var(--text-muted)')};">${mt}</span></button>`;
         }
         document.getElementById('calGrid').innerHTML = h;
       }
@@ -1172,6 +1332,9 @@
       document.getElementById('cMN').textContent = `${sm.mnC}/${sm.ntC}`;
       document.getElementById('cYel').textContent = `${sm.ylC}`;
       document.getElementById('cLv').textContent = `${sm.stC}/${sm.alC}/${sm.slC}`;
+      document.getElementById('cNoMeal').textContent = `${sm.nmC} 次`;
+      document.getElementById('cDbl').textContent = `${sm.dbC} 次`;
+      document.getElementById('cRd').textContent = `${sm.rdC} 日`;
       if (statsScope !== 'month') renderYrStats();
     }
 
@@ -1190,7 +1353,7 @@
       getScopeMonths().forEach(({y,m}) => {
         const s = calcMonth(y,m), inc = yrMode==='all12' || s.has;
         if (inc) { g+=s.gross; n+=s.net; wd+=s.wd; nm+=s.netM; ot+=s.otP; al+=s.allowAll; }
-        h += `<button type="button" class="yr-row" onclick="jumpYm(${y},${m})"><div><strong>${y}年${m}月</strong><div style="font-size:0.74em;color:var(--text-muted);">${s.wd}日 · ${(s.netM/60).toFixed(1)}h</div></div><strong class="tabular" style="color:var(--emerald);">${inc?fmtMoney(s.gross):'$0.00'} ›</strong></button>`;
+        h += `<button type="button" class="yr-row" onclick="jumpYm(${y},${m})"><div><strong>${y}年${m}月</strong><div style="font-size:0.74em;color:var(--text-muted);">${s.wd}日 · ${(s.netM/60).toFixed(1)}h · ${s.isH?`${s.w.toFixed(1)}h OT`:`${s.w.toFixed(1)}水`}</div></div><strong class="tabular" style="color:var(--emerald-bright);">${inc?fmtMoney(s.gross):'$0.00'} ›</strong></button>`;
       });
       document.getElementById('yrGross').textContent = fmtMoney(g);
       document.getElementById('yrNet').textContent = fmtMoney(n);
@@ -1214,13 +1377,14 @@
       document.getElementById('updWeekly').classList.toggle('active', c.updateMode!=='manual');
       document.getElementById('updManual').classList.toggle('active', c.updateMode==='manual');
       document.getElementById('lastChkLbl').textContent = c.lastCheck ? `上次檢查：${new Date(c.lastCheck).toLocaleString('zh-HK')}` : '上次檢查：尚未檢查';
-      document.getElementById('cfgMeal').value = String(c.mealMins||0);
-      if (document.activeElement !== document.getElementById('cfgCustOt')) document.getElementById('cfgCustOt').value = c.customOt>0?c.customOt:'';
+      if (document.activeElement !== document.getElementById('cfgAdwOverride')) document.getElementById('cfgAdwOverride').value = c.adwOverride > 0 ? c.adwOverride : '';
+      if (document.activeElement !== document.getElementById('cfgCustOt')) document.getElementById('cfgCustOt').value = c.customOt > 0 ? c.customOt : '';
       document.getElementById('cfgNight').value = c.night;
       document.getElementById('cfgOver').value = c.overnight;
-      document.getElementById('cfgA').value = c.aRoute;
-      document.getElementById('cfgB').value = c.bRoute;
+      document.getElementById('cfgA').value = c.carA;
+      document.getElementById('cfgB').value = c.carB;
       document.getElementById('cfgW').value = c.wrongDepot;
+      document.getElementById('cfgYellow').value = c.yellowPay || 0;
       document.getElementById('salHistList').innerHTML = c.salaryHistory.map((x, i) => `
         <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-input);border:1px solid var(--border);border-radius:9px;padding:8px 10px;">
           <div><span class="badge b-emerald tabular">${x.effectiveFrom}起</span> <strong class="tabular">${c.masked?'$****':(x.payMode==='hourly'?`$${x.hourly||x.hourlyRate||0}/時`:`$${Number(x.base||x.baseSalary||0).toLocaleString()}`)}</strong></div>
@@ -1228,7 +1392,7 @@
         </div>`).join('');
     }
 
-    // 互動控制
+    // Navigation & Config
     const openModal = id => document.getElementById(id)?.classList.add('open');
     const closeModal = id => document.getElementById(id)?.classList.remove('open');
     function switchTab(t) {
@@ -1261,17 +1425,18 @@
     function changeStatsYear(d) { if(statsScope==='year') stYear+=d; else stTaxY+=d; render(); }
     function setYrMode(m) { yrMode=m; render(); }
     function saveAllowCfg() {
-      S.cfg.mealMins=+document.getElementById('cfgMeal').value||0;
-      S.cfg.customOt=Math.max(0,+document.getElementById('cfgCustOt').value||0);
-      S.cfg.night=+document.getElementById('cfgNight').value||0;
-      S.cfg.overnight=+document.getElementById('cfgOver').value||0;
-      S.cfg.aRoute=+document.getElementById('cfgA').value||0;
-      S.cfg.bRoute=+document.getElementById('cfgB').value||0;
-      S.cfg.wrongDepot=+document.getElementById('cfgW').value||0;
+      S.cfg.adwOverride = Math.max(0, +document.getElementById('cfgAdwOverride').value || 0);
+      S.cfg.customOt = Math.max(0, +document.getElementById('cfgCustOt').value || 0);
+      S.cfg.night = +document.getElementById('cfgNight').value || 0;
+      S.cfg.overnight = +document.getElementById('cfgOver').value || 0;
+      S.cfg.carA = +document.getElementById('cfgA').value || 0;
+      S.cfg.carB = +document.getElementById('cfgB').value || 0;
+      S.cfg.wrongDepot = +document.getElementById('cfgW').value || 0;
+      S.cfg.yellowPay = +document.getElementById('cfgYellow').value || 0;
       save(); render();
     }
 
-    // 長按多選
+    // Long-press (1.5s) multi-select
     function lpStart(e, k, el) {
       if (multi || (e.type==='mousedown' && e.button!==0)) return;
       lpEnd();
@@ -1284,7 +1449,7 @@
         setTimeout(() => skipClick = false, 400);
         try { history.pushState({g:1}, ''); } catch(err){}
         render(); toast('已進入多選模式');
-      }, 1200);
+      }, 1500);
     }
     function lpMove(e) {
       if (!lpT) return;
@@ -1306,7 +1471,7 @@
       else openDayModal(k);
     }
 
-    // 單日 & 批量彈窗
+    // Single-day & Bulk edit modal
     function openDayModal(k) {
       isBulk = false; editDate = k;
       const [y,m,d] = k.split('-').map(Number);
@@ -1317,7 +1482,24 @@
       const hol = HK_HOL[k], ht = document.getElementById('dayHolTag');
       if (hol) { ht.textContent=hol; ht.classList.remove('hidden'); } else ht.classList.add('hidden');
       const ex = S.records[k] || {};
-      draft = { dayType:ex.dayType||'normal', shiftType:ex.shiftType||'single', start:ex.start||'', end:ex.end||'', start1:ex.start1||'', end1:ex.end1||'', start2:ex.start2||'', end2:ex.end2||'', dutyPeriod:ex.dutyPeriod||'', yellowMaster:!!ex.yellowMaster, noMealDeduct:!!ex.noMealDeduct, doubleOt:!!ex.doubleOt, night:!!ex.night, overnight:!!ex.overnight, aRoute:!!ex.aRoute, bRoute:!!ex.bRoute, wrongDepot:!!ex.wrongDepot, otherAllow:ex.otherAllow||'', note:ex.note||'' };
+      draft = {
+        dayType: ex.dayType || 'normal',
+        shiftType: ex.shiftType || 'single',
+        start: ex.start || '', end: ex.end || '',
+        start1: ex.start1 || '', end1: ex.end1 || '',
+        start2: ex.start2 || '', end2: ex.end2 || '',
+        dutyPeriod: ex.dutyPeriod || '',
+        yellowMaster: Boolean(ex.yellowMaster),
+        noMeal: Boolean(ex.noMeal ?? ex.noMealDeduct),
+        doubleOT: Boolean(ex.doubleOT ?? ex.doubleOt),
+        night: Boolean(ex.night),
+        overnight: Boolean(ex.overnight),
+        carA: Boolean(ex.carA ?? ex.aRoute),
+        carB: Boolean(ex.carB ?? ex.bRoute),
+        wrongDepot: Boolean(ex.wrongDepot),
+        otherAllow: ex.otherAllow || '',
+        note: ex.note || ''
+      };
       fillDraftInputs();
       document.getElementById('dayClearBtn').classList.remove('hidden');
       document.getElementById('dayPrevBox').classList.remove('hidden');
@@ -1331,7 +1513,7 @@
       document.getElementById('dayHolTag').classList.add('hidden');
       document.getElementById('dayClearBtn').classList.add('hidden');
       document.getElementById('dayPrevBox').classList.add('hidden');
-      draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMealDeduct:false, doubleOt:false, night:false, overnight:false, aRoute:false, bRoute:false, wrongDepot:false, otherAllow:'', note:'' };
+      draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMeal:false, doubleOT:false, night:false, overnight:false, carA:false, carB:false, wrongDepot:false, otherAllow:'', note:'' };
       fillDraftInputs(); syncDayUI(); openModal('dayModal');
     }
     function fillDraftInputs() {
@@ -1344,7 +1526,14 @@
       const [y,m,d] = editDate.split('-').map(Number), p = new Date(y,m-1,d-1);
       const pr = S.records[mkDate(p.getFullYear(),p.getMonth()+1,p.getDate())];
       if (!pr) { toast('前一日沒有紀錄'); return; }
-      draft = { ...draft, ...pr, shiftType: pr.shiftType||'single' };
+      draft = {
+        ...draft, ...pr,
+        shiftType: pr.shiftType || 'single',
+        noMeal: Boolean(pr.noMeal ?? pr.noMealDeduct),
+        doubleOT: Boolean(pr.doubleOT ?? pr.doubleOt),
+        carA: Boolean(pr.carA ?? pr.aRoute),
+        carB: Boolean(pr.carB ?? pr.bRoute)
+      };
       fillDraftInputs(); syncDayUI(); toast('已複製前一日設定');
     }
     function setDraftType(t) { draft.dayType=t; syncDayUI(); }
@@ -1378,24 +1567,34 @@
       document.getElementById('mkMorning').classList.toggle('amber', draft.dutyPeriod==='morning');
       document.getElementById('mkNight').classList.toggle('active', draft.dutyPeriod==='night');
       document.getElementById('mkYellow').classList.toggle('amber', draft.yellowMaster);
-      document.getElementById('tgNoMeal').classList.toggle('active', draft.noMealDeduct);
-      document.getElementById('plNoMeal').classList.toggle('on', draft.noMealDeduct);
-      document.getElementById('tgDbl').classList.toggle('active', draft.doubleOt);
-      document.getElementById('plDbl').classList.toggle('on', draft.doubleOt);
+      document.getElementById('tgNoMeal').classList.toggle('active', draft.noMeal);
+      document.getElementById('plNoMeal').classList.toggle('on', draft.noMeal);
+      document.getElementById('tgDbl').classList.toggle('active', draft.doubleOT);
+      document.getElementById('plDbl').classList.toggle('on', draft.doubleOT);
       document.getElementById('chNight').classList.toggle('active', draft.night);
       document.getElementById('chOver').classList.toggle('active', draft.overnight);
-      document.getElementById('chA').classList.toggle('active', draft.aRoute);
-      document.getElementById('chB').classList.toggle('active', draft.bRoute);
+      document.getElementById('chA').classList.toggle('active', draft.carA);
+      document.getElementById('chB').classList.toggle('active', draft.carB);
       document.getElementById('chW').classList.toggle('active', draft.wrongDepot);
+
       if (!isBulk && editDate) {
         const [y,m] = editDate.split('-').map(Number), c = calcDay(editDate, draft, dim(y,m));
-        const r = effRate(editDate.slice(0,7));
-        document.getElementById('prevHrs').textContent = `${fmtHm(c.netM)} · ${r.payMode==='hourly'?`超時${c.w.toFixed(2)}h`:`${c.w.toFixed(1)}水`}`;
+        const r = effRate(editDate.slice(0,7)), isH = r.payMode === 'hourly';
+        document.getElementById('prevHrs').textContent = isH
+          ? `預計工時：${(c.netM/60).toFixed(2)} 小時（超時 ${c.w.toFixed(2)}h）`
+          : `預計補水：${c.w.toFixed(1)}水（${fmtMoney(c.otP, true)}）`;
         document.getElementById('prevPay').textContent = fmtMoney(c.delta, true);
+        const pt = [];
+        if (draft.dayType === 'normal') {
+          if (draft.noMeal) pt.push(`<span class="badge b-amber">${isH ? '含飯鐘轉小休 +1.0小時' : '含飯鐘轉小休 +2.0水'}</span>`);
+          if (draft.doubleOT) pt.push(`<span class="badge b-red">雙補水 ×2</span>`);
+        }
+        document.getElementById('prevTags').innerHTML = pt.join('');
       }
+      applyLang();
     }
     function saveDayModal() {
-      const empty = draft.dayType==='normal' && !draft.start && !draft.end && !draft.start1 && !draft.end1 && !draft.start2 && !draft.end2 && !draft.dutyPeriod && !draft.yellowMaster && !draft.noMealDeduct && !draft.doubleOt && !draft.night && !draft.overnight && !draft.aRoute && !draft.bRoute && !draft.wrongDepot && !+draft.otherAllow && !draft.note.trim();
+      const empty = draft.dayType==='normal' && !draft.start && !draft.end && !draft.start1 && !draft.end1 && !draft.start2 && !draft.end2 && !draft.dutyPeriod && !draft.yellowMaster && !draft.noMeal && !draft.doubleOT && !draft.night && !draft.overnight && !draft.carA && !draft.carB && !draft.wrongDepot && !+draft.otherAllow && !draft.note.trim();
       if (isBulk) {
         sel.forEach(k => S.records[k] = { ...(S.records[k]||{}), ...draft });
         toast(`已統一套用至 ${sel.size} 日`); exitMulti();
@@ -1408,7 +1607,7 @@
     function clearCurDay() { if(editDate) delete S.records[editDate]; save(); render(); closeModal('dayModal'); }
     function closeDayModal() { closeModal('dayModal'); }
 
-    // 薪金精靈與調薪
+    // Salary Wizard & History
     function openWizard() { openModal('wizardModal'); }
     function setWzMode(m) { wzMode=m; document.getElementById('wzM').classList.toggle('active',m==='monthly'); document.getElementById('wzH').classList.toggle('active',m==='hourly'); document.getElementById('wzMWrap').classList.toggle('hidden',m!=='monthly'); document.getElementById('wzHWrap').classList.toggle('hidden',m!=='hourly'); }
     function setWzDiv(d) { wzDiv=d; document.getElementById('wzD240').classList.toggle('active',d===240); document.getElementById('wzD208').classList.toggle('active',d===208); }
@@ -1436,7 +1635,7 @@
     }
     function delSal(i) { if(S.cfg.salaryHistory.length>1) { S.cfg.salaryHistory.splice(i,1); save(); render(); } }
 
-    // 5 秒倒數重設
+    // 5-second countdown reset
     function openResetModal() {
       clearInterval(rstTimer); rstLeft = 5;
       const b = document.getElementById('resetConfirmBtn');
@@ -1454,7 +1653,7 @@
       clearInterval(rstTimer); S = defState(); save(); closeResetModal(); render(); toast('已重設所有資料');
     }
 
-    // 版號比對 & 防爆版歷史 & 更新偵測
+    // Semantic / decimal minor version comparison (1.2 < 1.21 < 1.22 < 1.3 < 10.2)
     function compareVersions(a, b) {
       const [ma, na='0'] = String(a||'0').replace(/^v/i,'').trim().split('.');
       const [mb, nb='0'] = String(b||'0').replace(/^v/i,'').trim().split('.');
@@ -1503,45 +1702,50 @@
     function openVersionHistory(f='all') { vhDdOpen=false; renderVH(f); openModal('vhModal'); }
     function closeChgModal() { safeSet(LAST_VER_KEY, APP_VERSION); closeModal('chgModal'); }
 
-    function showUpdPrompt(ver, items, isSim=false) {
-      simUpd = isSim;
-      document.getElementById('updSimNote').classList.toggle('hidden', !isSim);
-      document.getElementById('updBadge').textContent = `v${APP_VERSION} → v${ver}`;
-      document.getElementById('updList').innerHTML = (items?.length?items:['效能優化與修正']).map(i=>`<li>${esc(i)}</li>`).join('');
+    // Real Update Detection (NO auto-reload, NO mock/simulated button)
+    function showUpdPrompt(ver, items) {
+      document.getElementById('updBadge').textContent = `目前 v${APP_VERSION} → 最新 v${ver}`;
+      document.getElementById('updList').innerHTML = (items?.length ? items : ['效能優化與修正']).map(i=>`<li>${esc(i)}</li>`).join('');
       openModal('updModal');
     }
-    function openSimUpdateModal() { showUpdPrompt('1.22', ['【模擬測試】示範更新前預覽改動內容', '【模擬測試】確認師兄睇清楚先決定更唔更', '【模擬測試】按「暫不更新」唔會改動真實設定'], true); }
     function dismissUpd() {
       closeModal('updModal');
-      if (simUpd) { simUpd=false; toast('模擬提示：真實更新下若開咗自動偵測會轉為手動'); return; }
-      if (S.cfg.updateMode === 'weekly') { S.cfg.updateMode='manual'; save(); render(); toast('已切換為手動偵測模式'); }
+      if (S.cfg.updateMode === 'weekly') { S.cfg.updateMode = 'manual'; save(); render(); toast('已暫不更新，並切換為手動偵測模式'); }
     }
     function doAppUpdate() {
-      if (simUpd) { simUpd=false; closeModal('updModal'); toast('模擬預覽完成：唔會重新載入'); return; }
       save();
-      try { const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); } catch(e) { toast('已取消自動重載'); }
+      try { const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); }
+      catch(e) { toast('已取消自動重載'); }
     }
     async function checkForUpdates(manual=false) {
-      if (!/^https?:/.test(location.protocol) || navigator.onLine===false) { if(manual) toast('離線或預覽模式，無法連線檢查更新'); return; }
+      if (!/^https?:/.test(location.protocol) || navigator.onLine===false) {
+        if (manual) toast('離線或預覽模式，無法連線檢查更新');
+        return;
+      }
       if (manual) toast('正在偵測新版本...');
-      let rv=null, ri=[];
+      let rv = null, ri = [];
       try {
-        const r = await fetch('./version.json?t='+Date.now(), { cache:'no-store' });
-        if (r.ok) { const j = await r.json(); rv=j.version; ri=j.items||[]; }
-      } catch(e){}
+        const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) { const j = await r.json(); rv = j.version; ri = j.items || []; }
+      } catch(e) {}
       if (!rv) {
         try {
-          const r2 = await fetch('./index.html?t='+Date.now(), { cache:'no-store' });
-          if (r2.ok) { const t = await r2.text(); rv = t.match(/name=["']app-version["']\s+content=["']([^"']+)["']/i)?.[1]; }
-        } catch(e){}
+          const r2 = await fetch('./index.html?t=' + Date.now(), { cache: 'no-store' });
+          if (r2.ok) {
+            const t = await r2.text();
+            rv = t.match(/name=["']app-version["']\s+content=["']([^"']+)["']/i)?.[1];
+            const cm = t.match(/<script[^>]*id=["']app-changelog-data["'][^>]*>([\s\S]*?)<\/script>/i);
+            if (cm) { try { const cj = JSON.parse(cm[1]); ri = cj.items || []; } catch(e){} }
+          }
+        } catch(e) {}
       }
-      if (!rv) { if(manual) toast('目前無法連線檢查更新'); return; }
+      if (!rv) { if (manual) toast('目前無法連線檢查更新'); return; }
       S.cfg.lastCheck = Date.now(); save(); render();
-      if (compareVersions(rv, APP_VERSION) > 0) showUpdPrompt(rv, ri, false);
+      if (compareVersions(rv, APP_VERSION) > 0) showUpdPrompt(rv, ri);
       else if (manual) toast(`目前已是最新版本 (v${APP_VERSION})`);
     }
 
-    // 匯出匯入
+    // Export / Import
     function downloadBlob(content, name, type) {
       try {
         const a = document.createElement('a');
@@ -1549,7 +1753,10 @@
         a.download = name; a.click();
       } catch(e) { toast('目前環境不支援下載'); }
     }
-    function exportJSON() { downloadBlob(JSON.stringify(S, null, 2), `KLC_SimBusLo_backup_${todayStr()}.json`, 'application/json'); toast('已匯出 JSON 備份'); }
+    function exportJSON() {
+      downloadBlob(JSON.stringify(S, null, 2), `KLC_SimBusLo_backup_${todayStr()}.json`, 'application/json');
+      toast('已匯出 JSON 備份');
+    }
     function importJSON(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
       const rd = new FileReader();
@@ -1557,7 +1764,9 @@
         try {
           const p = JSON.parse(rd.result), d = defState();
           S = { ...d, ...p, cfg: { ...d.cfg, ...(p.cfg||p.config||{}) }, records: p.records||{}, bonuses: p.bonuses||p.monthBonuses||{} };
-          migrate(S.records); save(); render(); toast('已成功還原備份');
+          const recCount = migrate(S.records);
+          save(); render();
+          toast(recCount > 0 ? `已還原備份（並搶救 ${recCount} 筆舊標記）` : '已成功還原備份');
         } catch(e) { toast('備份檔案格式錯誤'); }
       };
       rd.readAsText(f);
@@ -1569,8 +1778,9 @@
       downloadBlob('\uFEFF' + rows.map(r=>r.join(',')).join('\n'), `KLC_SimBusLo_${scope}_${todayStr()}.csv`, 'text/csv;charset=utf-8');
       toast('已匯出 CSV');
     }
+    function exportYearCSV() { exportCSV('year'); }
 
-    // 返回鍵防誤觸
+    // Back button guard
     function setupBackGuard() {
       try { history.pushState({g:1}, ''); } catch(e) {}
       window.addEventListener('popstate', () => {
@@ -1605,7 +1815,9 @@
             openModal('chgModal');
           }
           setTimeout(scrollToToday, 120);
-          if (S.cfg.updateMode !== 'manual' && S.cfg.lastCheck && Date.now()-S.cfg.lastCheck >= 7*86400000) checkForUpdates(false);
+          if (S.cfg.updateMode !== 'manual' && S.cfg.lastCheck && Date.now()-S.cfg.lastCheck >= 7*86400000) {
+            checkForUpdates(false);
+          }
         }
       } catch (e) { console.error(e); }
     });
