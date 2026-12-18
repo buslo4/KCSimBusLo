@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.22" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.22)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.22","date":"2026-12","items":["修正「飯鐘轉小休」月薪制自動加 +2.0水（時薪制加 +60 分鐘）計算，並加入單日彈窗即時預覽","全介面將「不扣飯鐘」改名為「飯鐘轉小休」，將「2x」改名為「雙補水」","正式移除設定頁「模擬新版本彈窗」測試按鈕，保留真實更新偵測與先問後更"]}</script>
+  <meta name="app-version" content="1.23" />
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.23)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.23","date":"2026-12","items":["整合穩陣版 Service Worker (sw.js) 離線鎖版機制：Kill App 重開依然保持舊版，嚴格做到「先問後更」並極慳 Data","設定頁新增「🧹 只清網頁快取並重載（唔郁更表）」防卡死救援按鈕及離線鎖版狀態顯示","升級「⬆️ 立即更新」防斷線保護：先驗證抓到完整新版先覆蓋快取，網絡異常時安全保留舊版"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -371,7 +371,7 @@
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.22)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.23)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -572,9 +572,10 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.22</span>
+          <span class="badge b-emerald tabular">v1.23</span>
         </div>
-        <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:8px;">上次檢查：尚未檢查</div>
+        <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
+        <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
         <div class="grid-2" style="margin-bottom:8px;">
           <button type="button" id="updWeekly" class="seg-btn" onclick="setCfg('updateMode','weekly')">每星期自動偵測 (每7日)</button>
           <button type="button" id="updManual" class="seg-btn" onclick="setCfg('updateMode','manual')">只手動偵測 (最慳Data)</button>
@@ -582,6 +583,7 @@
         <div style="display:flex; flex-direction:column; gap:7px;">
           <button type="button" class="btn-full btn-out" style="color:var(--emerald-bright);" onclick="checkForUpdates(true)">🔍 立即偵測新版本</button>
           <button type="button" class="btn-full btn-out" style="color:var(--amber);" onclick="openVersionHistory('all')">📋 查看版本更新歷史</button>
+          <button type="button" id="repairCacheBtn" class="btn-full btn-out" style="color:var(--sky);" onclick="repairWebCacheOnly()">🧹 只清網頁快取並重載（唔郁更表）</button>
         </div>
       </section>
 
@@ -766,7 +768,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.22)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.23)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -818,7 +820,7 @@
       <ul id="updList" class="ver-list" style="margin-bottom:12px;"></ul>
       <div class="grid-2">
         <button type="button" class="btn-full btn-out" onclick="dismissUpd()">暫不更新</button>
-        <button type="button" class="btn-full btn-em" onclick="doAppUpdate()">⬆️ 立即更新</button>
+        <button type="button" id="updNowBtn" class="btn-full btn-em" onclick="doAppUpdate()">⬆️ 立即更新</button>
       </div>
     </div>
   </div>
@@ -826,7 +828,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.22)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.23)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -861,11 +863,19 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.22';
+    const APP_VERSION = '1.23';
 
     const APP_CHANGELOG = [
       {
-        version: '1.22', date: '2026-12', tag: '最新版',
+        version: '1.23', date: '2026-12', tag: '最新版',
+        items: [
+          '整合穩陣版 Service Worker (sw.js) 離線鎖版機制：Kill App 重開依然保持舊版，嚴格做到「先問後更」並極慳 Data',
+          '設定頁新增「🧹 只清網頁快取並重載（唔郁更表）」防卡死救援按鈕及離線鎖版狀態顯示',
+          '升級「⬆️ 立即更新」防斷線保護：先驗證抓到完整新版先覆蓋快取，網絡異常時安全保留舊版'
+        ]
+      },
+      {
+        version: '1.22', date: '2026-12', tag: '歷史版本',
         items: [
           '修正「飯鐘轉小休」月薪制自動加 +2.0水（時薪制加 +60 分鐘）計算，並加入單日彈窗即時預覽',
           '全介面將「不扣飯鐘」改名為「飯鐘轉小休」，將「2x」改名為「雙補水」',
@@ -914,7 +924,7 @@
     const WK = ['日','一','二','三','四','五','六'];
     const DT_LBL = { normal:'工作', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
     const T2S = {
-      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净'
+      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严'
     };
 
     const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1377,6 +1387,7 @@
       document.getElementById('updWeekly').classList.toggle('active', c.updateMode!=='manual');
       document.getElementById('updManual').classList.toggle('active', c.updateMode==='manual');
       document.getElementById('lastChkLbl').textContent = c.lastCheck ? `上次檢查：${new Date(c.lastCheck).toLocaleString('zh-HK')}` : '上次檢查：尚未檢查';
+      updateSwStatusUI();
       if (document.activeElement !== document.getElementById('cfgAdwOverride')) document.getElementById('cfgAdwOverride').value = c.adwOverride > 0 ? c.adwOverride : '';
       if (document.activeElement !== document.getElementById('cfgCustOt')) document.getElementById('cfgCustOt').value = c.customOt > 0 ? c.customOt : '';
       document.getElementById('cfgNight').value = c.night;
@@ -1712,10 +1723,172 @@
       closeModal('updModal');
       if (S.cfg.updateMode === 'weekly') { S.cfg.updateMode = 'manual'; save(); render(); toast('已暫不更新，並切換為手動偵測模式'); }
     }
-    function doAppUpdate() {
+    // Service Worker (sw.js) integration: Strict Cache-First + Ask-Before-Update + Safe Cache Rescue
+    let swReg = null;
+    let swBusy = false;
+
+    function updateSwStatusUI() {
+      const el = document.getElementById('swStatusLbl');
+      if (!el) return;
+      let msg = '離線鎖版：⚪ 預覽／非 HTTPS 環境';
+      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+        if (navigator.serviceWorker.controller) {
+          msg = '離線鎖版：✅ 已啟用（Kill App 重開唔會自動亂更）';
+        } else if (swReg && (swReg.active || swReg.installing || swReg.waiting)) {
+          msg = '離線鎖版：⏳ 準備中（重開一次 App 即生效）';
+        } else {
+          msg = '離線鎖版：⚠️ 尚未偵測到 sw.js（請確認已上載至根目錄）';
+        }
+      }
+      el.textContent = S.cfg.lang === 'zh-Hans' ? t2s(msg) : msg;
+    }
+
+    function registerAppSW() {
+      if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) {
+        updateSwStatusUI();
+        return;
+      }
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+        swReg = reg;
+        updateSwStatusUI();
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (nw) nw.addEventListener('statechange', updateSwStatusUI);
+        });
+      }).catch(() => {
+        updateSwStatusUI();
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', updateSwStatusUI);
+    }
+
+    async function getActiveSW() {
+      if (!('serviceWorker' in navigator)) return null;
+      if (navigator.serviceWorker.controller) return navigator.serviceWorker.controller;
+      try {
+        const reg = swReg || await navigator.serviceWorker.getRegistration('./');
+        if (reg) {
+          swReg = reg;
+          if (reg.active) return reg.active;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function sendToSW(payload, timeoutMs = 15000) {
+      return new Promise(async (resolve, reject) => {
+        const target = await getActiveSW();
+        if (!target) {
+          reject(new Error('SW_NOT_READY'));
+          return;
+        }
+        const ch = new MessageChannel();
+        const timer = setTimeout(() => reject(new Error('SW_TIMEOUT')), timeoutMs);
+        ch.port1.onmessage = (e) => {
+          clearTimeout(timer);
+          if (e.data && e.data.ok) resolve(e.data);
+          else reject(new Error((e.data && e.data.error) || 'SW_ERROR'));
+        };
+        try {
+          target.postMessage(payload, [ch.port2]);
+        } catch (err) {
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+    }
+
+    async function activateWaitingSWIfAny() {
+      try {
+        const reg = swReg || await navigator.serviceWorker.getRegistration('./');
+        if (reg && reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      } catch (e) {}
+    }
+
+    function reloadCleanApp() {
+      try {
+        const u = new URL(location.href);
+        const hadParams = u.searchParams.has('force-refresh') || u.searchParams.has('clear-cache') || u.searchParams.has('v');
+        u.searchParams.delete('force-refresh');
+        u.searchParams.delete('clear-cache');
+        u.searchParams.delete('v');
+        if (hadParams) location.replace(u.toString());
+        else location.reload();
+      } catch (e) {
+        location.reload();
+      }
+    }
+
+    async function doAppUpdate() {
+      if (swBusy) return;
       save();
-      try { const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); }
-      catch(e) { toast('已取消自動重載'); }
+      if (navigator.onLine === false) {
+        toast('目前離線，請連線後再更新（已保留舊版）');
+        return;
+      }
+      const btn = document.getElementById('updNowBtn');
+      const oldTxt = btn ? btn.textContent : '';
+      swBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = S.cfg.lang === 'zh-Hans' ? t2s('⏳ 正在下載新版...') : '⏳ 正在下載新版...'; }
+      try {
+        await sendToSW({ type: 'UPDATE_APP_NOW' });
+        await activateWaitingSWIfAny();
+        toast('已下載新版，正在重新載入...');
+        setTimeout(reloadCleanApp, 250);
+      } catch (e) {
+        if (e && e.message === 'SW_NOT_READY') {
+          try {
+            const u = new URL(location.href);
+            u.searchParams.set('v', Date.now());
+            location.replace(u.toString());
+          } catch (err) {
+            swBusy = false;
+            if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+            toast('已取消自動重載');
+          }
+        } else {
+          swBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+          toast('暫時下載唔到新版（網絡唔穩或伺服器忙碌），已保留舊版');
+        }
+      }
+    }
+
+    async function repairWebCacheOnly() {
+      if (swBusy) return;
+      save();
+      if (!/^https?:/.test(location.protocol)) {
+        toast('離線或預覽模式，毋須清理快取');
+        return;
+      }
+      if (navigator.onLine === false) {
+        toast('目前離線，為免影響使用已保留本地快取');
+        return;
+      }
+      const btn = document.getElementById('repairCacheBtn');
+      const oldTxt = btn ? btn.textContent : '';
+      swBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = S.cfg.lang === 'zh-Hans' ? t2s('⏳ 正在驗證並重抓快取...') : '⏳ 正在驗證並重抓快取...'; }
+      try {
+        await sendToSW({ type: 'FORCE_CLEAR_CACHE' });
+        await activateWaitingSWIfAny();
+        toast('已更新網頁快取（更表資料完整保留），即將重開...');
+        setTimeout(reloadCleanApp, 450);
+      } catch (e) {
+        if (e && e.message === 'SW_NOT_READY') {
+          try {
+            const u = new URL('./?force-refresh=1', location.href);
+            location.replace(u.toString());
+          } catch (err) {
+            location.reload();
+          }
+        } else {
+          swBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+          toast('重抓失敗（網絡唔穩或伺服器忙碌），已保留舊快取');
+        }
+      }
     }
     async function checkForUpdates(manual=false) {
       if (!/^https?:/.test(location.protocol) || navigator.onLine===false) {
@@ -1806,6 +1979,16 @@
         load();
         render();
         setupBackGuard();
+        registerAppSW();
+        try {
+          const curUrl = new URL(location.href);
+          if (curUrl.searchParams.has('force-refresh') || curUrl.searchParams.has('clear-cache')) {
+            curUrl.searchParams.delete('force-refresh');
+            curUrl.searchParams.delete('clear-cache');
+            history.replaceState(null, '', curUrl.toString());
+            setTimeout(() => toast('已強制重抓網頁快取（更表資料完整保留）'), 350);
+          }
+        } catch (e) {}
         window.addEventListener('scroll', () => document.getElementById('topFab')?.classList.toggle('show', window.scrollY > 240), { passive: true });
         if (safeGet(WIZARD_KEY) !== '1') {
           openWizard();
@@ -1815,8 +1998,13 @@
             openModal('chgModal');
           }
           setTimeout(scrollToToday, 120);
-          if (S.cfg.updateMode !== 'manual' && S.cfg.lastCheck && Date.now()-S.cfg.lastCheck >= 7*86400000) {
-            checkForUpdates(false);
+          if (S.cfg.updateMode !== 'manual') {
+            if (!S.cfg.lastCheck) {
+              S.cfg.lastCheck = Date.now();
+              save();
+            } else if (Date.now() - S.cfg.lastCheck >= 7 * 86400000) {
+              checkForUpdates(false);
+            }
           }
         }
       } catch (e) { console.error(e); }
