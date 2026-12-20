@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.23" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.23)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.23","date":"2026-12","items":["整合穩陣版 Service Worker (sw.js) 離線鎖版機制：Kill App 重開依然保持舊版，嚴格做到「先問後更」並極慳 Data","設定頁新增「🧹 只清網頁快取並重載（唔郁更表）」防卡死救援按鈕及離線鎖版狀態顯示","升級「⬆️ 立即更新」防斷線保護：先驗證抓到完整新版先覆蓋快取，網絡異常時安全保留舊版"]}</script>
+  <meta name="app-version" content="1.25" />
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.25)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.25","date":"2026-12","items":["新增主畫面「👆 左右推拉轉月份」手勢：向右推切換上一個月（例如 12月→11月），向左拉切換下一個月（例如 12月→1月），支援流暢滑動預覽與邊緣防誤觸","設定頁新增「👆 左右掃切換月份」獨立開關（預設開啟），並針對垂直捲動與長按多選做好防衝突處理","更表工具列「詳盡列表／簡易月曆」精簡為單一「詳/簡」高亮切換掣"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -192,6 +192,10 @@
     .tool-btn.active { background: var(--emerald); border-color: var(--emerald); color: #041a14; }
     .tool-btn.danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.45); color: var(--coral); }
     .tool-btn:disabled { opacity: 0.45; pointer-events: none; }
+    .view-toggle-btn { gap: 2px; padding: 6px 10px; }
+    .view-toggle-btn .v-opt { color: var(--text-muted); font-weight: 700; transition: color 0.15s ease; }
+    .view-toggle-btn .v-opt.on { color: var(--emerald-bright); font-weight: 900; }
+    .view-toggle-btn .v-sep { color: var(--text-muted); opacity: 0.55; margin: 0 1px; font-weight: 700; }
 
     /* Day List & Calendar */
     .day-list { display: flex; flex-direction: column; gap: 7px; }
@@ -354,10 +358,35 @@
       box-shadow: 0 8px 20px rgba(0,0,0,0.45);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Swipe Month Gesture */
+    #tabSchedule { touch-action: pan-y; }
+    .swipe-pill {
+      position: fixed; top: calc(56px + env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%) scale(0.92); background: rgba(4, 26, 20, 0.92);
+      border: 1px solid var(--border-strong); color: var(--text-main);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.86em; font-weight: 900;
+      z-index: 1500; opacity: 0; pointer-events: none; transition: opacity 0.14s ease, transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45); backdrop-filter: blur(8px); white-space: nowrap;
+    }
+    body.theme-light .swipe-pill { background: rgba(255, 255, 255, 0.94); }
+    .swipe-pill.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .swipe-pill.ready { border-color: var(--emerald-bright); color: var(--emerald-bright); background: var(--bg-card-2); }
+    @keyframes slideFromLeft {
+      from { opacity: 0.35; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromRight {
+      from { opacity: 0.35; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .slide-from-left { animation: slideFromLeft 0.2s ease-out; }
+    .slide-from-right { animation: slideFromRight 0.2s ease-out; }
   </style>
 </head>
 <body class="font-md">
   <div id="toast" class="toast"></div>
+  <div id="swipeHintPill" class="swipe-pill tabular"></div>
 
   <div class="app-shell">
     <header class="top-header">
@@ -371,7 +400,7 @@
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.23)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.25)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -453,10 +482,10 @@
 
       <div class="toolbar">
         <div style="display:flex; gap:6px;">
-          <button type="button" id="viewBtn" class="tool-btn" onclick="toggleView()">詳盡列表</button>
+          <button type="button" id="viewBtn" class="tool-btn view-toggle-btn" onclick="toggleView()"><span class="v-opt on">詳</span><span class="v-sep">/</span><span class="v-opt">簡</span></button>
           <button type="button" id="multiBtn" class="tool-btn" onclick="toggleMulti()">☑️ 選擇多項</button>
         </div>
-        <span id="viewHint" style="font-size:0.76em; color:var(--text-muted); font-weight:700;">長按1.5秒多選</span>
+        <span id="viewHint" style="font-size:0.76em; color:var(--text-muted); font-weight:700;">左右掃轉月 · 長按1.5秒多選</span>
       </div>
 
       <div id="dayList" class="day-list"></div>
@@ -486,7 +515,7 @@
           <div class="stat-row"><span>津貼總計</span><strong id="stAllow" class="tabular" style="color:var(--sky);"></strong></div>
           <div class="stat-row"><span>本月獎金</span><strong id="stBonus" class="tabular" style="color:var(--amber);"></strong></div>
           <div class="stat-row"><span>713 法假/大假補差</span><strong id="st713" class="tabular" style="color:var(--emerald-bright);"></strong></div>
-          <div class="stat-row"><span>有薪病假 (4/5 調整)</span><strong id="stSick" class="tabular" style="color:var(--amber);"></strong></div>
+          <div class="stat-row"><span>有薪病假 (底薪4/5 調整)</span><strong id="stSick" class="tabular" style="color:var(--amber);"></strong></div>
           <div class="stat-row"><span>估算 713 ADW 日薪</span><strong id="stAdw" class="tabular"></strong></div>
           <div class="stat-row"><span>預計 MPF 扣減</span><strong id="stMpf" class="tabular" style="color:var(--coral);"></strong></div>
           <div class="stat-row" style="font-size:1.04em;"><strong>本月預計實收</strong><strong id="stNet" class="tabular" style="color:var(--emerald-bright);"></strong></div>
@@ -563,6 +592,10 @@
           <div><strong style="display:block;font-size:0.9em;">✨ 高亮標記今日</strong><span style="font-size:0.75em;color:var(--text-muted);">標示今日外框與「今日」徽章</span></div>
           <div id="pillHighlight" class="sw-pill"><div class="sw-dot"></div></div>
         </button>
+        <button type="button" id="togSwipeMonth" class="toggle-row" onclick="toggleCfg('swipeMonth')">
+          <div><strong style="display:block;font-size:0.9em;">👆 左右掃切換月份</strong><span style="font-size:0.75em;color:var(--text-muted);">主畫面右推上月、左拉下月（支援單手操作）</span></div>
+          <div id="pillSwipeMonth" class="sw-pill"><div class="sw-dot"></div></div>
+        </button>
         <button type="button" id="togBackGuard" class="toggle-row" onclick="toggleCfg('doubleBackExit')">
           <div><strong style="display:block;font-size:0.9em;">📱 返回鍵防誤觸</strong><span style="font-size:0.75em;color:var(--text-muted);">先關彈窗／退出多選／返主頁，連按兩下先退出</span></div>
           <div id="pillBackGuard" class="sw-pill"><div class="sw-dot"></div></div>
@@ -572,7 +605,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.23</span>
+          <span class="badge b-emerald tabular">v1.25</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
@@ -768,7 +801,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.23)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.25)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -828,7 +861,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.23)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.25)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -854,7 +887,7 @@
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--sky);">🍎 iPhone (Safari)：</strong><br/>撳底部中間「分享 (↑)」→「加入主畫面」→「新增」。</div>
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">🤖 Android (Chrome)：</strong><br/>撳右上角「⋮」→「加到主畫面」或「安裝應用程式」。</div>
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--amber);">💡 飯鐘轉小休 & 雙補水：</strong><br/>月薪制每 15 分鐘超時計 0.5水；剔選「<strong>飯鐘轉小休</strong>」會自動加 <strong>+2.0水</strong>（時薪制加 +1 小時），就算未填時間亦會計入。再剔「<strong>雙補水</strong>」會將總補水 ×2。</div>
-        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">👆 長按多選：</strong><br/>長按任何一日約 1.5 秒即入多選模式，底部浮動列可直接「統一輸入」或「清除」。建議每月底喺「設定及備份」匯出 JSON 留底。</div>
+        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">👆 長按多選 & 左右掃轉月：</strong><br/>長按任何一日約 1.5 秒即入多選模式，底部浮動列可直接「統一輸入」或「清除」。喺主畫面<strong>向右推切上一個月、向左拉切下一個月</strong>（可於設定頁開關）。建議每月底喺「設定及備份」匯出 JSON 留底。</div>
       </div>
     </div>
   </div>
@@ -863,11 +896,26 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.23';
+    const APP_VERSION = '1.25';
 
     const APP_CHANGELOG = [
       {
-        version: '1.23', date: '2026-12', tag: '最新版',
+        version: '1.25', date: '2026-12', tag: '最新版',
+        items: [
+          '新增主畫面「👆 左右推拉轉月份」手勢：向右推切換上一個月（例如 12月→11月），向左拉切換下一個月（例如 12月→1月），支援流暢滑動預覽與邊緣防誤觸',
+          '設定頁新增「👆 左右掃切換月份」獨立開關（預設開啟），並針對垂直捲動與長按多選做好防衝突處理',
+          '更表工具列「詳盡列表／簡易月曆」精簡為單一「詳/簡」高亮切換掣'
+        ]
+      },
+      {
+        version: '1.24', date: '2026-12', tag: '歷史版本',
+        items: [
+          '修正月薪制「病假 (4/5)」計算公式：改按「月薪 ÷ 該月日數 × 4/5」計算（相對底薪扣減 1/5 日薪），不再受 713 補水平均日薪影響',
+          '優化單日編輯彈窗即時預覽：揀選病假、無薪假、法假或大假時，清楚顯示當日日薪及扣減／補差明細'
+        ]
+      },
+      {
+        version: '1.23', date: '2026-12', tag: '歷史版本',
         items: [
           '整合穩陣版 Service Worker (sw.js) 離線鎖版機制：Kill App 重開依然保持舊版，嚴格做到「先問後更」並極慳 Data',
           '設定頁新增「🧹 只清網頁快取並重載（唔郁更表）」防卡死救援按鈕及離線鎖版狀態顯示',
@@ -945,7 +993,7 @@
           salaryHistory: [{ effectiveFrom: '2020-01', payMode: 'monthly', base: 0, div: 240, hourly: 0, mult: 1.5 }],
           customOt: 0, adwOverride: 0, night: 40, overnight: 60, carA: 35, carB: 750, wrongDepot: 160, yellowPay: 0,
           masked: false, mpf: false, view: 'detail', theme: 'dark', font: 'md', lang: 'zh-Hant',
-          autoScrollToday: true, highlightToday: true, doubleBackExit: true, updateMode: 'weekly', lastCheck: 0
+          autoScrollToday: true, highlightToday: true, swipeMonth: true, doubleBackExit: true, updateMode: 'weekly', lastCheck: 0
         },
         records: {}, bonuses: {}
       };
@@ -1081,7 +1129,7 @@
       return cr.payMode === 'monthly' ? (Number(cr.base||cr.baseSalary)||0)/dim(ty,tm) : (Number(cr.hourly||cr.hourlyRate)||0)*8;
     }
 
-    // EXACT v1.22 Calculation for 飯鐘轉小休 (noMeal) & 雙補水 (doubleOT)
+    // v1.24 Calculation: exact monthly sick leave (base / daysInMonth * 4/5), 飯鐘轉小休 (noMeal) & 雙補水 (doubleOT)
     function calcDay(dStr, rec, dm, skipAdw = false) {
       const ym = dStr.slice(0,7), r = effRate(ym), dt = rec?.dayType || 'normal';
       const dBase = r.payMode === 'monthly' ? (Number(r.base||r.baseSalary)||0)/dm : 0;
@@ -1093,9 +1141,15 @@
         return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top, sk:0, delta:top };
       }
       if (dt === 'sl') {
-        const adw = skipAdw ? dBase : calcADW(dStr), sp = adw * 0.8;
-        const sk = r.payMode === 'monthly' ? sp - dBase : sp;
-        return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk, delta:sk };
+        if (r.payMode === 'monthly') {
+          // 月薪制病假：月薪 ÷ 該月日數 × 4/5（相對原有底薪扣減 1/5 日薪）
+          const slPay = dBase * 0.8;
+          const sk = slPay - dBase;
+          return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk, slPay, dBase, delta:sk };
+        }
+        const adw = skipAdw ? ((Number(r.hourly||r.hourlyRate)||0) * 8) : calcADW(dStr);
+        const slPay = adw * 0.8;
+        return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk:slPay, slPay, dBase:adw, delta:slPay };
       }
 
       const totalMins = rec?.shiftType === 'split'
@@ -1115,7 +1169,6 @@
 
       let baseE = 0, baseW = 0, mealW = 0, w = 0, otP = 0, netM = totalMins;
       if (r.payMode === 'hourly') {
-        // Hourly-paid: add +60 mins (+1.0h) when noMeal is true before splitting 8h / >8h
         netM = totalMins + (isNoMeal ? 60 : 0);
         const hr = Number(r.hourly || r.hourlyRate) || 0;
         const mu = Number(r.mult || r.hourlyOtMult) || 1.5;
@@ -1125,7 +1178,6 @@
         w = isDbl ? rawOtH * 2 : rawOtH;
         otP = rawOtH * hr * (isDbl ? mu * 2 : mu);
       } else {
-        // Monthly-paid: baseWater = ceil(otMins/15)*0.5; +2.0 water for noMeal; then *2 for doubleOT
         const otMins = Math.max(0, totalMins - 480);
         baseW = otMins > 0 ? Math.ceil(otMins / 15) * 0.5 : 0;
         mealW = isNoMeal ? 2.0 : 0;
@@ -1252,8 +1304,8 @@
       document.getElementById('topFab').classList.toggle('up', multi && curTab==='schedule');
 
       const isSimp = cfg.view === 'simple';
-      document.getElementById('viewBtn').textContent = isSimp ? '簡易月曆' : '詳盡列表';
-      document.getElementById('viewHint').textContent = '長按1.5秒多選';
+      document.getElementById('viewBtn').innerHTML = `<span class="v-opt ${!isSimp ? 'on' : ''}">詳</span><span class="v-sep">/</span><span class="v-opt ${isSimp ? 'on' : ''}">簡</span>`;
+      document.getElementById('viewHint').textContent = cfg.swipeMonth !== false ? '左右掃轉月 · 長按1.5秒多選' : '長按1.5秒多選';
       document.getElementById('dayList').classList.toggle('hidden', isSimp);
       document.getElementById('calWrap').classList.toggle('hidden', !isSimp);
 
@@ -1382,6 +1434,8 @@
       document.getElementById('pillAutoScroll').classList.toggle('on', !!c.autoScrollToday);
       document.getElementById('togHighlight').classList.toggle('active', !!c.highlightToday);
       document.getElementById('pillHighlight').classList.toggle('on', !!c.highlightToday);
+      document.getElementById('togSwipeMonth').classList.toggle('active', c.swipeMonth !== false);
+      document.getElementById('pillSwipeMonth').classList.toggle('on', c.swipeMonth !== false);
       document.getElementById('togBackGuard').classList.toggle('active', !!c.doubleBackExit);
       document.getElementById('pillBackGuard').classList.toggle('on', !!c.doubleBackExit);
       document.getElementById('updWeekly').classList.toggle('active', c.updateMode!=='manual');
@@ -1589,17 +1643,32 @@
       document.getElementById('chW').classList.toggle('active', draft.wrongDepot);
 
       if (!isBulk && editDate) {
-        const [y,m] = editDate.split('-').map(Number), c = calcDay(editDate, draft, dim(y,m));
+        const [y,m] = editDate.split('-').map(Number), dmCur = dim(y,m), c = calcDay(editDate, draft, dmCur);
         const r = effRate(editDate.slice(0,7)), isH = r.payMode === 'hourly';
-        document.getElementById('prevHrs').textContent = isH
-          ? `預計工時：${(c.netM/60).toFixed(2)} 小時（超時 ${c.w.toFixed(2)}h）`
-          : `預計補水：${c.w.toFixed(1)}水（${fmtMoney(c.otP, true)}）`;
-        document.getElementById('prevPay').textContent = fmtMoney(c.delta, true);
+        const pHrs = document.getElementById('prevHrs'), pPay = document.getElementById('prevPay');
         const pt = [];
-        if (draft.dayType === 'normal') {
+        if (draft.dayType === 'sl') {
+          if (isH) {
+            pHrs.textContent = `病假當日薪：${fmtMoney(c.slPay)}（8小時/ADW × 4/5）`;
+          } else {
+            pHrs.textContent = `病假當日薪：${fmtMoney(c.slPay)}（月薪÷${dmCur}日 × 4/5）`;
+            pt.push(`<span class="badge b-amber">當日原日薪 ${fmtMoney(c.dBase)} · 底薪扣減 1/5</span>`);
+          }
+        } else if (draft.dayType === 'ul') {
+          pHrs.textContent = isH ? '無薪假（不計工時）' : `無薪假（月薪 ÷ ${dmCur}日全扣）`;
+        } else if (draft.dayType === 'stat' || draft.dayType === 'al') {
+          pHrs.textContent = isH ? '713 有薪假（估算 ADW 日薪）' : '713 有薪假補差（對比基本日薪）';
+        } else if (draft.dayType === 'rd') {
+          pHrs.textContent = '例假 RD（不扣底薪）';
+        } else {
+          pHrs.textContent = isH
+            ? `預計工時：${(c.netM/60).toFixed(2)} 小時（超時 ${c.w.toFixed(2)}h）`
+            : `預計補水：${c.w.toFixed(1)}水（${fmtMoney(c.otP, true)}）`;
           if (draft.noMeal) pt.push(`<span class="badge b-amber">${isH ? '含飯鐘轉小休 +1.0小時' : '含飯鐘轉小休 +2.0水'}</span>`);
           if (draft.doubleOT) pt.push(`<span class="badge b-red">雙補水 ×2</span>`);
         }
+        pPay.textContent = fmtMoney(c.delta, true);
+        pPay.style.color = c.delta < -0.004 ? 'var(--coral)' : 'var(--emerald-bright)';
         document.getElementById('prevTags').innerHTML = pt.join('');
       }
       applyLang();
@@ -1664,7 +1733,7 @@
       clearInterval(rstTimer); S = defState(); save(); closeResetModal(); render(); toast('已重設所有資料');
     }
 
-    // Semantic / decimal minor version comparison (1.2 < 1.21 < 1.22 < 1.3 < 10.2)
+    // Semantic / decimal minor version comparison (1.2 < 1.21 < 1.24 < 1.3 < 10.2)
     function compareVersions(a, b) {
       const [ma, na='0'] = String(a||'0').replace(/^v/i,'').trim().split('.');
       const [mb, nb='0'] = String(b||'0').replace(/^v/i,'').trim().split('.');
@@ -1713,17 +1782,7 @@
     function openVersionHistory(f='all') { vhDdOpen=false; renderVH(f); openModal('vhModal'); }
     function closeChgModal() { safeSet(LAST_VER_KEY, APP_VERSION); closeModal('chgModal'); }
 
-    // Real Update Detection (NO auto-reload, NO mock/simulated button)
-    function showUpdPrompt(ver, items) {
-      document.getElementById('updBadge').textContent = `目前 v${APP_VERSION} → 最新 v${ver}`;
-      document.getElementById('updList').innerHTML = (items?.length ? items : ['效能優化與修正']).map(i=>`<li>${esc(i)}</li>`).join('');
-      openModal('updModal');
-    }
-    function dismissUpd() {
-      closeModal('updModal');
-      if (S.cfg.updateMode === 'weekly') { S.cfg.updateMode = 'manual'; save(); render(); toast('已暫不更新，並切換為手動偵測模式'); }
-    }
-    // Service Worker (sw.js) integration: Strict Cache-First + Ask-Before-Update + Safe Cache Rescue
+    // Real Update Detection & Service Worker (sw.js) Integration
     let swReg = null;
     let swBusy = false;
 
@@ -1731,40 +1790,46 @@
       const el = document.getElementById('swStatusLbl');
       if (!el) return;
       let msg = '離線鎖版：⚪ 預覽／非 HTTPS 環境';
-      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-        if (navigator.serviceWorker.controller) {
-          msg = '離線鎖版：✅ 已啟用（Kill App 重開唔會自動亂更）';
-        } else if (swReg && (swReg.active || swReg.installing || swReg.waiting)) {
-          msg = '離線鎖版：⏳ 準備中（重開一次 App 即生效）';
-        } else {
-          msg = '離線鎖版：⚠️ 尚未偵測到 sw.js（請確認已上載至根目錄）';
+      try {
+        if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+          if (navigator.serviceWorker.controller) {
+            msg = '離線鎖版：✅ 已啟用（Kill App 重開唔會自動亂更）';
+          } else if (swReg && (swReg.active || swReg.installing || swReg.waiting)) {
+            msg = '離線鎖版：⏳ 準備中（重開一次 App 即生效）';
+          } else {
+            msg = '離線鎖版：⚠️ 尚未偵測到 sw.js（請確認已上載至根目錄）';
+          }
         }
-      }
+      } catch (e) {}
       el.textContent = S.cfg.lang === 'zh-Hans' ? t2s(msg) : msg;
     }
 
     function registerAppSW() {
-      if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) {
-        updateSwStatusUI();
-        return;
-      }
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
-        swReg = reg;
-        updateSwStatusUI();
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (nw) nw.addEventListener('statechange', updateSwStatusUI);
+      try {
+        if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) {
+          updateSwStatusUI();
+          return;
+        }
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+          swReg = reg;
+          updateSwStatusUI();
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (nw) nw.addEventListener('statechange', updateSwStatusUI);
+          });
+        }).catch(() => {
+          updateSwStatusUI();
         });
-      }).catch(() => {
+        navigator.serviceWorker.addEventListener('controllerchange', updateSwStatusUI);
+      } catch (e) {
         updateSwStatusUI();
-      });
-      navigator.serviceWorker.addEventListener('controllerchange', updateSwStatusUI);
+      }
     }
 
     async function getActiveSW() {
-      if (!('serviceWorker' in navigator)) return null;
-      if (navigator.serviceWorker.controller) return navigator.serviceWorker.controller;
       try {
+        if (!('serviceWorker' in navigator)) return null;
+        if (navigator.serviceWorker.controller) return navigator.serviceWorker.controller;
         const reg = swReg || await navigator.serviceWorker.getRegistration('./');
         if (reg) {
           swReg = reg;
@@ -1800,9 +1865,7 @@
     async function activateWaitingSWIfAny() {
       try {
         const reg = swReg || await navigator.serviceWorker.getRegistration('./');
-        if (reg && reg.waiting) {
-          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
+        if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       } catch (e) {}
     }
 
@@ -1820,6 +1883,15 @@
       }
     }
 
+    function showUpdPrompt(ver, items) {
+      document.getElementById('updBadge').textContent = `目前 v${APP_VERSION} → 最新 v${ver}`;
+      document.getElementById('updList').innerHTML = (items?.length ? items : ['效能優化與修正']).map(i=>`<li>${esc(i)}</li>`).join('');
+      openModal('updModal');
+    }
+    function dismissUpd() {
+      closeModal('updModal');
+      if (S.cfg.updateMode === 'weekly') { S.cfg.updateMode = 'manual'; save(); render(); toast('已暫不更新，並切換為手動偵測模式'); }
+    }
     async function doAppUpdate() {
       if (swBusy) return;
       save();
@@ -1890,6 +1962,7 @@
         }
       }
     }
+
     async function checkForUpdates(manual=false) {
       if (!/^https?:/.test(location.protocol) || navigator.onLine===false) {
         if (manual) toast('離線或預覽模式，無法連線檢查更新');
@@ -1974,11 +2047,131 @@
       });
     }
 
+    // Horizontal Swipe Month Switching on Main Schedule Screen (#tabSchedule)
+    function setupSwipeMonth() {
+      const host = document.getElementById('tabSchedule');
+      const pill = document.getElementById('swipeHintPill');
+      if (!host || !pill) return;
+
+      let active = false, isMouse = false, locked = '';
+      let sx = 0, sy = 0, st = 0, lastDx = 0, lastDy = 0;
+
+      const getTargetEl = () => S.cfg.view === 'simple'
+        ? document.getElementById('calWrap')
+        : document.getElementById('dayList');
+
+      const getTargetMonthLabel = (delta) => {
+        let ny = S.year, nm = S.month + delta;
+        if (nm > 12) { nm = 1; ny++; }
+        if (nm < 1) { nm = 12; ny--; }
+        const txt = delta < 0 ? `‹ ${ny}年 ${nm}月` : `${ny}年 ${nm}月 ›`;
+        return S.cfg.lang === 'zh-Hans' ? t2s(txt) : txt;
+      };
+
+      const canStart = (e, x) => {
+        if (curTab !== 'schedule' || S.cfg.swipeMonth === false || multi) return false;
+        if (document.querySelector('.modal-bg.open')) return false;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return false;
+        if (!isMouse && (x < 22 || x > window.innerWidth - 22)) return false;
+        return true;
+      };
+
+      const resetVisual = () => {
+        const dl = document.getElementById('dayList');
+        const cw = document.getElementById('calWrap');
+        if (dl) { dl.style.transition = ''; dl.style.transform = ''; }
+        if (cw) { cw.style.transition = ''; cw.style.transform = ''; }
+        pill.classList.remove('show', 'ready');
+      };
+
+      const onStart = (x, y, e, mouseFlag) => {
+        isMouse = mouseFlag;
+        if (mouseFlag && e.button !== 0) return;
+        if (!canStart(e, x)) return;
+        active = true; locked = ''; sx = x; sy = y; st = Date.now(); lastDx = 0; lastDy = 0;
+      };
+
+      const onMove = (x, y) => {
+        if (!active) return;
+        const dx = x - sx, dy = y - sy;
+        lastDx = dx; lastDy = dy;
+        if (!locked) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+            locked = 'v';
+            active = false;
+            return;
+          }
+          const minX = isMouse ? 18 : 14;
+          const ratio = isMouse ? 1.5 : 1.35;
+          if (Math.abs(dx) > minX && Math.abs(dx) > Math.abs(dy) * ratio) {
+            locked = 'h';
+            lpEnd();
+          } else {
+            return;
+          }
+        }
+        if (locked === 'h') {
+          const damped = Math.max(-46, Math.min(46, dx * 0.28));
+          const el = getTargetEl();
+          if (el) {
+            el.style.transition = 'none';
+            el.style.transform = `translateX(${damped}px)`;
+          }
+          pill.textContent = getTargetMonthLabel(dx > 0 ? -1 : 1);
+          pill.classList.add('show');
+          pill.classList.toggle('ready', Math.abs(dx) >= 65);
+        }
+      };
+
+      const onEnd = () => {
+        if (!active) return;
+        const wasH = locked === 'h';
+        const dx = lastDx, dy = lastDy, dt = Date.now() - st;
+        active = false; locked = '';
+        resetVisual();
+        if (!wasH) return;
+        const hit = (Math.abs(dx) >= 65 || (Math.abs(dx) >= 42 && dt <= 260)) && Math.abs(dx) > Math.abs(dy) * 1.5;
+        if (hit) {
+          try { navigator.vibrate?.(15); } catch (err) {}
+          skipClick = true;
+          setTimeout(() => { skipClick = false; }, 280);
+          const dir = dx > 0 ? -1 : 1;
+          changeMonth(dir);
+          const animCls = dir < 0 ? 'slide-from-left' : 'slide-from-right';
+          ['dayList', 'calWrap'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('slide-from-left', 'slide-from-right');
+            void el.offsetWidth;
+            el.classList.add(animCls);
+            setTimeout(() => el.classList.remove(animCls), 220);
+          });
+        }
+      };
+
+      host.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        onStart(e.touches[0].clientX, e.touches[0].clientY, e, false);
+      }, { passive: true });
+      host.addEventListener('touchmove', (e) => {
+        if (!active || isMouse || e.touches.length !== 1) return;
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      host.addEventListener('touchend', () => { if (!isMouse) onEnd(); }, { passive: true });
+      host.addEventListener('touchcancel', () => { active = false; locked = ''; resetVisual(); }, { passive: true });
+
+      host.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY, e, true));
+      window.addEventListener('mousemove', (e) => { if (active && isMouse) onMove(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { if (active && isMouse) onEnd(); });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
         load();
         render();
         setupBackGuard();
+        setupSwipeMonth();
         registerAppSW();
         try {
           const curUrl = new URL(location.href);
