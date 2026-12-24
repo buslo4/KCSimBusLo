@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.26" />
+  <meta name="app-version" content="1.27" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.26)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.26","date":"2026-12","items":["加入完整 PWA manifest.json 及獨立 PNG 圖示（192×192／512×512），Android 安裝至主畫面後可完全去除 Chrome 標誌並以獨立 App 運作","主畫面新增左右推拉切換月份手勢（向右推上一個月、向左拉下一個月），並於設定頁加入獨立開關","詳盡列表／簡易月曆切換掣精簡為「詳/簡」高亮按鈕"]}</script>
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.27)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.27","date":"2026-12","items":["新增 2027 年全數 13 個指定雙補水日子（含年廿九、年初一、年初八、年初九、受難節翌日、清明節、9月1日、中秋節、國慶日、12月19日、冬至、12月24日及聖誕節）：月曆與列表清晰標示，開更／多選套用工作更時自動預開雙補水","補齊並強化 2027 年全部香港公眾假期標示：詳盡列表與簡易月曆均與星期日一致以紅色標示日期框與日期數字"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -228,6 +228,7 @@
       border: 1px solid var(--border); display: flex; flex-direction: column;
       align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .date-box.red { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.48); }
     .date-box.red .wk, .date-box.red strong { color: var(--coral); }
     .sel-check {
       width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border-strong);
@@ -245,6 +246,7 @@
       align-items: center; justify-content: space-between; text-align: center; overflow: hidden;
     }
     .cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .cal-cell.is-red:not(.selected):not(.is-today) { border-color: rgba(248, 113, 113, 0.42); }
     .cal-mini { font-size: 8.5px; font-weight: 900; padding: 1px 2.5px; border-radius: 3px; line-height: 1.1; }
 
     /* Bottom nav & Floating Controls */
@@ -398,7 +400,7 @@
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.26)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.27)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -603,7 +605,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.26</span>
+          <span class="badge b-emerald tabular">v1.27</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
@@ -687,6 +689,7 @@
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <h3 id="dayTitle" class="sheet-title">編輯更表</h3>
           <span id="dayHolTag" class="badge b-red hidden"></span>
+          <span id="dayDblTag" class="badge b-amber hidden"></span>
         </div>
         <button type="button" class="pill-btn" onclick="closeDayModal()">關閉</button>
       </div>
@@ -799,7 +802,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.26)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.27)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -859,7 +862,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.26)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.27)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -894,11 +897,18 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.26';
+    const APP_VERSION = '1.27';
 
     const APP_CHANGELOG = [
       {
-        version: '1.26', date: '2026-12', tag: '最新版',
+        version: '1.27', date: '2026-12', tag: '最新版',
+        items: [
+          '新增 2027 年全數 13 個指定雙補水日子（含年廿九、年初一、年初八、年初九、受難節翌日、清明節、9月1日、中秋節、國慶日、12月19日、冬至、12月24日及聖誕節）：月曆與列表清晰標示，開更／多選套用工作更時自動預開雙補水',
+          '補齊並強化 2027 年全部香港公眾假期標示：詳盡列表與簡易月曆均與星期日一致以紅色標示日期框與日期數字'
+        ]
+      },
+      {
+        version: '1.26', date: '2026-12', tag: '歷史版本',
         items: [
           '加入完整 PWA manifest.json 及獨立 PNG 圖示（192×192／512×512），Android 安裝至主畫面後可完全去除 Chrome 標誌並以獨立 App 運作',
           '主畫面新增左右推拉切換月份手勢（向右推上一個月、向左拉下一個月），並於設定頁加入獨立開關',
@@ -973,12 +983,29 @@
     const HK_HOL = {
       '2025-01-01':'元旦','2025-01-29':'年初一','2025-01-30':'年初二','2025-01-31':'年初三','2025-04-04':'清明節','2025-04-18':'受難節','2025-04-19':'受難節翌日','2025-04-21':'復活節','2025-05-01':'勞動節','2025-05-05':'佛誕','2025-05-31':'端午節','2025-07-01':'回歸日','2025-10-01':'國慶日','2025-10-07':'中秋翌日','2025-10-29':'重陽節','2025-12-25':'聖誕節','2025-12-26':'聖誕翌日',
       '2026-01-01':'元旦','2026-02-17':'年初一','2026-02-18':'年初二','2026-02-19':'年初三','2026-04-03':'受難節','2026-04-04':'受難節翌日','2026-04-06':'清明翌日','2026-04-07':'復活節翌日','2026-05-01':'勞動節','2026-05-25':'佛誕翌日','2026-06-19':'端午節','2026-07-01':'回歸日','2026-09-26':'中秋翌日','2026-10-01':'國慶日','2026-10-19':'重陽翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕翌日',
-      '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節','2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸日','2027-09-16':'中秋翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-27':'聖誕翌日'
+      '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-07':'年初二','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節星期一','2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸日','2027-09-16':'中秋翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-26':'聖誕翌日','2027-12-27':'聖誕節後首周日'
     };
+    // 2027 年公司指定雙補水日子（月薪及時薪員工，共 13 日）
+    const DOUBLE_OT_DAYS = {
+      '2027-02-05':'農曆年廿九',
+      '2027-02-06':'農曆年初一',
+      '2027-02-13':'農曆年初八',
+      '2027-02-14':'農曆年初九',
+      '2027-03-27':'耶穌受難節翌日',
+      '2027-04-05':'清明節',
+      '2027-09-01':'',
+      '2027-09-15':'中秋節',
+      '2027-10-01':'國慶日',
+      '2027-12-19':'',
+      '2027-12-22':'冬至',
+      '2027-12-24':'',
+      '2027-12-25':'聖誕節'
+    };
+    const isDoubleOtDay = k => Object.prototype.hasOwnProperty.call(DOUBLE_OT_DAYS, k);
     const WK = ['日','一','二','三','四','五','六'];
     const DT_LBL = { normal:'工作', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
     const T2S = {
-      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画'
+      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐'
     };
 
     const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1323,11 +1350,18 @@
         let html = '';
         for (let d=1; d<=sm.dm; d++) {
           const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = HK_HOL[k], red = wi===0||!!hol;
+          const dblDay = isDoubleOtDay(k), dblLbl = dblDay ? DOUBLE_OT_DAYS[k] : '';
           const isT = cfg.highlightToday && k===tStr, isS = multi && sel.has(k), rec = S.records[k], c = rec ? calcDay(k,rec,sm.dm) : null;
-          let line = hol ? `<span style="color:var(--coral);">${hol}</span>` : `<span style="color:var(--text-muted);font-size:0.86em;">點擊輸入更表</span>`;
+          let line = hol
+            ? `<span style="color:var(--coral);">${hol}</span>`
+            : (dblDay && dblLbl ? `<span style="color:var(--amber);">${dblLbl}</span>` : `<span style="color:var(--text-muted);font-size:0.86em;">點擊輸入更表</span>`);
           const tags = [];
           if (isT) tags.push(`<span class="badge b-emerald">今日</span>`);
           if (hol) tags.push(`<span class="badge b-red">${hol}</span>`);
+          if (dblDay && !hol && dblLbl && rec) tags.push(`<span class="badge b-amber">${dblLbl}</span>`);
+          if (dblDay && !(rec && c && c.dt==='normal' && (rec.doubleOT || rec.doubleOt))) {
+            tags.push(`<span class="badge b-red">🔥 雙補水日</span>`);
+          }
           if (rec && c) {
             if (c.dt !== 'normal') line = `<strong style="color:var(--sky);">${DT_LBL[c.dt]}</strong>`;
             else if (rec.shiftType==='split') line = `🐍 ${fmtColon(rec.start1)}-${fmtColon(rec.end1)} / ${fmtColon(rec.start2)}-${fmtColon(rec.end2)} <span style="color:var(--amber);">(${fmtHm(c.totalMins)})</span>`;
@@ -1359,6 +1393,7 @@
         for (let i=0; i<fw; i++) h += `<div class="cal-cell empty"></div>`;
         for (let d=1; d<=sm.dm; d++) {
           const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = HK_HOL[k], red = wi===0||!!hol;
+          const dblDay = isDoubleOtDay(k);
           const isT = cfg.highlightToday && k===tStr, isS = multi && sel.has(k), rec = S.records[k], c = rec ? calcDay(k,rec,sm.dm) : null;
           const mb = [];
           if (isT) mb.push(`<span class="cal-mini" style="background:var(--emerald);color:#041a14;">今</span>`);
@@ -1371,9 +1406,11 @@
               if (rec.noMeal || rec.noMealDeduct) mb.push(`<span class="cal-mini" style="background:var(--amber-soft);color:var(--amber);">休</span>`);
               if (rec.doubleOT || rec.doubleOt) mb.push(`<span class="cal-mini" style="background:var(--danger-soft);color:var(--coral);">雙補水</span>`);
             }
+          } else if (dblDay) {
+            mb.push(`<span class="cal-mini" style="border:1px solid rgba(248,113,113,0.65);color:var(--coral);">雙補水</span>`);
           }
           const dv = c ? c.delta : 0, mt = c ? (cfg.masked?'$**':(dv>=1?'+$'+Math.round(dv):(dv<=-1?'-$'+Math.round(Math.abs(dv)):'$0'))) : '';
-          h += `<button type="button" data-date="${k}" class="cal-cell ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><span class="tabular" style="font-size:0.86em;font-weight:900;color:${red?'var(--coral)':'var(--text-main)'};">${d}</span><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px;">${mb.join('')}</div><span class="tabular" style="font-size:9px;font-weight:900;color:${dv>0?'var(--emerald-bright)':(dv<0?'var(--coral)':'var(--text-muted)')};">${mt}</span></button>`;
+          h += `<button type="button" data-date="${k}" class="cal-cell ${red?'is-red':''} ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><span class="tabular" style="font-size:0.86em;font-weight:900;color:${red?'var(--coral)':'var(--text-main)'};">${d}</span><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px;">${mb.join('')}</div><span class="tabular" style="font-size:9px;font-weight:900;color:${dv>0?'var(--emerald-bright)':(dv<0?'var(--coral)':'var(--text-muted)')};">${mt}</span></button>`;
         }
         document.getElementById('calGrid').innerHTML = h;
       }
@@ -1556,6 +1593,13 @@
       document.getElementById('copyPrevBtn').textContent = `📋 複製前一日 (${pDt.getMonth()+1}/${pDt.getDate()})`;
       const hol = HK_HOL[k], ht = document.getElementById('dayHolTag');
       if (hol) { ht.textContent=hol; ht.classList.remove('hidden'); } else ht.classList.add('hidden');
+      const dblDay = isDoubleOtDay(k), dtg = document.getElementById('dayDblTag');
+      if (dblDay) {
+        const dl = DOUBLE_OT_DAYS[k];
+        dtg.textContent = (!hol && dl) ? `🔥 指定雙補水日 · ${dl}` : '🔥 指定雙補水日';
+        dtg.classList.remove('hidden');
+      } else dtg.classList.add('hidden');
+      const hasRec = Boolean(S.records[k]);
       const ex = S.records[k] || {};
       draft = {
         dayType: ex.dayType || 'normal',
@@ -1566,7 +1610,7 @@
         dutyPeriod: ex.dutyPeriod || '',
         yellowMaster: Boolean(ex.yellowMaster),
         noMeal: Boolean(ex.noMeal ?? ex.noMealDeduct),
-        doubleOT: Boolean(ex.doubleOT ?? ex.doubleOt),
+        doubleOT: hasRec ? Boolean(ex.doubleOT ?? ex.doubleOt) : dblDay,
         night: Boolean(ex.night),
         overnight: Boolean(ex.overnight),
         carA: Boolean(ex.carA ?? ex.aRoute),
@@ -1586,6 +1630,13 @@
       document.getElementById('dayTitle').textContent = `✏️ 統一輸入（已選 ${sel.size} 日）`;
       document.getElementById('copyPrevBtn').classList.add('hidden');
       document.getElementById('dayHolTag').classList.add('hidden');
+      let dblCnt = 0;
+      sel.forEach(k => { if (isDoubleOtDay(k)) dblCnt++; });
+      const dtg = document.getElementById('dayDblTag');
+      if (dblCnt > 0) {
+        dtg.textContent = `🔥 含 ${dblCnt} 日指定雙補水日（工作更自動開雙補水）`;
+        dtg.classList.remove('hidden');
+      } else dtg.classList.add('hidden');
       document.getElementById('dayClearBtn').classList.add('hidden');
       document.getElementById('dayPrevBox').classList.add('hidden');
       draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMeal:false, doubleOT:false, night:false, overnight:false, carA:false, carB:false, wrongDepot:false, otherAllow:'', note:'' };
@@ -1599,17 +1650,20 @@
     function copyPrevDay() {
       if (!editDate) return;
       const [y,m,d] = editDate.split('-').map(Number), p = new Date(y,m-1,d-1);
-      const pr = S.records[mkDate(p.getFullYear(),p.getMonth()+1,p.getDate())];
+      const prevKey = mkDate(p.getFullYear(),p.getMonth()+1,p.getDate());
+      const pr = S.records[prevKey];
       if (!pr) { toast('前一日沒有紀錄'); return; }
+      const curDbl = isDoubleOtDay(editDate);
+      const prevDbl = isDoubleOtDay(prevKey);
       draft = {
         ...draft, ...pr,
         shiftType: pr.shiftType || 'single',
         noMeal: Boolean(pr.noMeal ?? pr.noMealDeduct),
-        doubleOT: Boolean(pr.doubleOT ?? pr.doubleOt),
+        doubleOT: curDbl ? true : (prevDbl ? false : Boolean(pr.doubleOT ?? pr.doubleOt)),
         carA: Boolean(pr.carA ?? pr.aRoute),
         carB: Boolean(pr.carB ?? pr.bRoute)
       };
-      fillDraftInputs(); syncDayUI(); toast('已複製前一日設定');
+      fillDraftInputs(); syncDayUI(); toast(curDbl ? '已複製前一日設定（本日自動開啟雙補水）' : '已複製前一日設定');
     }
     function setDraftType(t) { draft.dayType=t; syncDayUI(); }
     function setDraftShift(t) { draft.shiftType=t; syncDayUI(); }
@@ -1684,11 +1738,18 @@
       applyLang();
     }
     function saveDayModal() {
-      const empty = draft.dayType==='normal' && !draft.start && !draft.end && !draft.start1 && !draft.end1 && !draft.start2 && !draft.end2 && !draft.dutyPeriod && !draft.yellowMaster && !draft.noMeal && !draft.doubleOT && !draft.night && !draft.overnight && !draft.carA && !draft.carB && !draft.wrongDepot && !+draft.otherAllow && !draft.note.trim();
+      const baseEmpty = draft.dayType==='normal' && !draft.start && !draft.end && !draft.start1 && !draft.end1 && !draft.start2 && !draft.end2 && !draft.dutyPeriod && !draft.yellowMaster && !draft.noMeal && !draft.night && !draft.overnight && !draft.carA && !draft.carB && !draft.wrongDepot && !+draft.otherAllow && !draft.note.trim();
       if (isBulk) {
-        sel.forEach(k => S.records[k] = { ...(S.records[k]||{}), ...draft });
-        toast(`已統一套用至 ${sel.size} 日`); exitMulti();
+        let autoDbl = 0;
+        sel.forEach(k => {
+          const recDbl = draft.dayType === 'normal' ? (draft.doubleOT || isDoubleOtDay(k)) : false;
+          if (draft.dayType === 'normal' && !draft.doubleOT && isDoubleOtDay(k)) autoDbl++;
+          S.records[k] = { ...(S.records[k]||{}), ...draft, doubleOT: recDbl };
+        });
+        toast(autoDbl > 0 ? `已統一套用至 ${sel.size} 日（其中 ${autoDbl} 日自動開雙補水）` : `已統一套用至 ${sel.size} 日`);
+        exitMulti();
       } else if (editDate) {
+        const empty = baseEmpty && (isDoubleOtDay(editDate) ? true : !draft.doubleOT);
         if (empty) delete S.records[editDate];
         else S.records[editDate] = { ...(S.records[editDate]||{}), ...draft };
       }
