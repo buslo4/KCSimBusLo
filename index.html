@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.28" />
+  <meta name="app-version" content="1.31" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.28)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.28","date":"2026-12","items":["新增頂部年份月份快速選擇器：點擊「2026年 12月 ▾」即時彈出年份及 1–12 月格，一撳直達任何過去或未來月份（例如 2025 年 11 月），免逐月左右掃","年份月份選擇器自動以小圓點標示已有更表／獎金紀錄嘅月份，並標示今月位置，方便快速回查舊糧"]}</script>
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.31)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.31","date":"2026-12","items":["新增「日薪制」計糧模式（設定精靈及調薪介面均可揀選）：由用家自訂基本日薪 ($/日) 及 8 小時後超時 OT 時薪 ($/時)，並支援飯鐘轉小休 (+1.0 小時)、雙補水 (OT ×2) 及 713 / 病假 (4/5)","區分 2027 年兩套官方指定雙補水日子：日薪版套用左欄 13 日（含 2/7 年初二、3/29 復活節星期一、5/13 佛誕）；月薪及時薪版套用右欄 13 日（含 3/27 受難節翌日、12/24、12/25 聖誕節）","詳盡模式加入與簡約模式一致嘅休假分色（例假／法假／大假／無薪假／病假專屬底色、框線、OFF 標籤），並於主畫面下方加入共用色彩圖例","更新偵測改為「每日自動偵測 (每1日)」，舊版「每7日」設定自動升級至每日偵測（只抓取細檔 version.json，全年流量仍不足 1 MB；手動模式維持不變）"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -252,6 +252,51 @@
     .day-card.selected, .cal-cell.selected { border-color: var(--amber); background: var(--amber-soft); }
     .day-card.is-today, .cal-cell.is-today { border-color: var(--emerald-bright); box-shadow: 0 0 0 1.5px rgba(52,211,153,0.55); }
 
+    /* Detailed List off-work day highlighting matching Simple Calendar (rd / stat / al / ul / sl) */
+    .day-card.day-off-rd {
+      background: repeating-linear-gradient(-45deg, rgba(148,163,184,0.14) 0 5px, rgba(15,23,42,0.16) 5px 10px);
+      border: 1.5px dashed rgba(148,163,184,0.58);
+    }
+    .day-card.day-off-stat {
+      background: linear-gradient(135deg, rgba(56,189,248,0.20) 0%, rgba(14,116,144,0.14) 100%);
+      border: 1.5px solid rgba(56,189,248,0.68);
+    }
+    .day-card.day-off-al {
+      background: linear-gradient(135deg, rgba(192,132,252,0.20) 0%, rgba(109,40,217,0.14) 100%);
+      border: 1.5px solid rgba(192,132,252,0.68);
+    }
+    .day-card.day-off-ul {
+      background: repeating-linear-gradient(-45deg, rgba(248,113,113,0.15) 0 5px, rgba(127,29,29,0.12) 5px 10px);
+      border: 1.5px dashed rgba(248,113,113,0.62);
+    }
+    .day-card.day-off-sl {
+      background: linear-gradient(135deg, rgba(245,158,11,0.18) 0%, rgba(180,83,9,0.12) 100%);
+      border: 1.5px solid rgba(245,158,11,0.58);
+    }
+    body.theme-light .day-card.day-off-rd {
+      background: repeating-linear-gradient(-45deg, rgba(100,116,139,0.12) 0 5px, rgba(241,245,249,0.92) 5px 10px);
+      border-color: rgba(100,116,139,0.55);
+    }
+    body.theme-light .day-card.day-off-stat { background: #e0f2fe; border-color: #0284c7; }
+    body.theme-light .day-card.day-off-al { background: #f3e8ff; border-color: #7c3aed; }
+    body.theme-light .day-card.day-off-ul {
+      background: repeating-linear-gradient(-45deg, rgba(220,38,38,0.10) 0 5px, rgba(254,242,242,0.95) 5px 10px);
+      border-color: rgba(220,38,38,0.55);
+    }
+    body.theme-light .day-card.day-off-sl { background: #fef3c7; border-color: #d97706; }
+    .day-card.selected { border: 2px solid var(--amber) !important; box-shadow: 0 0 0 1px var(--amber) inset; }
+    .day-card.is-today:not(.selected) { box-shadow: 0 0 0 2px rgba(52,211,153,0.7); }
+    .day-off-pill-lg {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font-size: 0.78em; font-weight: 900; letter-spacing: 0.3px; white-space: nowrap;
+    }
+    .dop-rd { background: rgba(148,163,184,0.28); color: #e2e8f0; }
+    .dop-stat { background: #0284c7; color: #f0f9ff; }
+    .dop-al { background: #7c3aed; color: #f5f3ff; }
+    .dop-ul { background: rgba(239,68,68,0.85); color: #fff; }
+    .dop-sl { background: #d97706; color: #fffbeb; }
+    body.theme-light .dop-rd { background: #64748b; color: #fff; }
+
     @keyframes lpGlow {
       0% { transform: scale(0.985); box-shadow: 0 0 0 2px rgba(16,185,129,0.35); }
       100% { transform: scale(0.96); box-shadow: 0 0 0 5px rgba(245,158,11,0.75); border-color: var(--amber); }
@@ -281,13 +326,94 @@
     .cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.74em; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-cell {
-      aspect-ratio: 1 / 1.22; background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 9px; padding: 4px 2px; display: flex; flex-direction: column;
+      aspect-ratio: 1 / 1.32; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 9px; padding: 3px 2px; display: flex; flex-direction: column;
       align-items: center; justify-content: space-between; text-align: center; overflow: hidden;
+    }
+    .cal-hol-txt {
+      font-size: 7.5px; font-weight: 900; color: var(--coral); line-height: 1.05;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 0 1px;
     }
     .cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
     .cal-cell.is-red:not(.selected):not(.is-today) { border-color: rgba(248, 113, 113, 0.42); }
-    .cal-mini { font-size: 8.5px; font-weight: 900; padding: 1px 2.5px; border-radius: 3px; line-height: 1.1; }
+    .cal-mini { font-size: 8.5px; font-weight: 900; padding: 1px 2.5px; border-radius: 3px; line-height: 1.1; white-space: nowrap; }
+    .cal-off-pill { font-size: 9px; font-weight: 900; padding: 2px 4px; border-radius: 4px; line-height: 1.1; white-space: nowrap; letter-spacing: 0.2px; }
+    .cal-off-txt { font-size: 8.5px; font-weight: 900; letter-spacing: 0.4px; }
+
+    /* Simple Calendar off-work day highlighting (rd / stat / al / ul / sl) */
+    .cal-cell.cal-off-rd {
+      background: repeating-linear-gradient(-45deg, rgba(148,163,184,0.16) 0 4px, rgba(15,23,42,0.18) 4px 8px);
+      border: 1.5px dashed rgba(148,163,184,0.58);
+    }
+    .cal-cell.cal-off-rd .cal-off-pill { background: rgba(148,163,184,0.28); color: #e2e8f0; }
+    .cal-cell.cal-off-rd .cal-off-txt { color: #cbd5e1; }
+
+    .cal-cell.cal-off-stat {
+      background: rgba(56,189,248,0.20);
+      border: 1.5px solid rgba(56,189,248,0.68);
+    }
+    .cal-cell.cal-off-stat .cal-off-pill { background: #0284c7; color: #f0f9ff; }
+    .cal-cell.cal-off-stat .cal-off-txt { color: #7dd3fc; }
+
+    .cal-cell.cal-off-al {
+      background: rgba(192,132,252,0.20);
+      border: 1.5px solid rgba(192,132,252,0.68);
+    }
+    .cal-cell.cal-off-al .cal-off-pill { background: #7c3aed; color: #f5f3ff; }
+    .cal-cell.cal-off-al .cal-off-txt { color: #d8b4fe; }
+
+    .cal-cell.cal-off-ul {
+      background: repeating-linear-gradient(-45deg, rgba(248,113,113,0.17) 0 4px, rgba(127,29,29,0.12) 4px 8px);
+      border: 1.5px dashed rgba(248,113,113,0.62);
+    }
+    .cal-cell.cal-off-ul .cal-off-pill { background: rgba(239,68,68,0.82); color: #fff; }
+    .cal-cell.cal-off-ul .cal-off-txt { color: #fca5a5; }
+
+    .cal-cell.cal-off-sl {
+      background: rgba(245,158,11,0.16);
+      border: 1.5px solid rgba(245,158,11,0.58);
+    }
+    .cal-cell.cal-off-sl .cal-off-pill { background: #d97706; color: #fffbeb; }
+    .cal-cell.cal-off-sl .cal-off-txt { color: #fcd34d; }
+
+    /* Light theme overrides for clear contrast */
+    body.theme-light .cal-cell.cal-off-rd {
+      background: repeating-linear-gradient(-45deg, rgba(100,116,139,0.14) 0 4px, rgba(241,245,249,0.92) 4px 8px);
+      border-color: rgba(100,116,139,0.55);
+    }
+    body.theme-light .cal-cell.cal-off-rd .cal-off-pill { background: #64748b; color: #fff; }
+    body.theme-light .cal-cell.cal-off-rd .cal-off-txt { color: #475569; }
+    body.theme-light .cal-cell.cal-off-stat { background: #e0f2fe; border-color: #0284c7; }
+    body.theme-light .cal-cell.cal-off-stat .cal-off-txt { color: #0369a1; }
+    body.theme-light .cal-cell.cal-off-al { background: #f3e8ff; border-color: #7c3aed; }
+    body.theme-light .cal-cell.cal-off-al .cal-off-txt { color: #6d28d9; }
+    body.theme-light .cal-cell.cal-off-ul {
+      background: repeating-linear-gradient(-45deg, rgba(220,38,38,0.12) 0 4px, rgba(254,242,242,0.95) 4px 8px);
+      border-color: rgba(220,38,38,0.55);
+    }
+    body.theme-light .cal-cell.cal-off-ul .cal-off-txt { color: #b91c1c; }
+    body.theme-light .cal-cell.cal-off-sl { background: #fef3c7; border-color: #d97706; }
+    body.theme-light .cal-cell.cal-off-sl .cal-off-txt { color: #b45309; }
+
+    /* Keep selected & today borders clearly visible on top of leave styles */
+    .cal-cell.selected { border: 2px solid var(--amber) !important; box-shadow: 0 0 0 1px var(--amber) inset; }
+    .cal-cell.is-today:not(.selected) { box-shadow: 0 0 0 2px rgba(52,211,153,0.75); }
+
+    .cal-legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+      margin-top: 9px; padding: 7px 8px; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.72em; font-weight: 700; color: var(--text-muted);
+    }
+    .cal-lg-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .cal-lg-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+
+    /* Wrong depot count selector */
+    .wd-cnt-wrap {
+      margin-top: 7px; background: var(--bg-input);
+      border: 1px solid rgba(16,185,129,0.45); border-radius: 10px; padding: 8px 10px;
+    }
 
     /* Bottom nav & Floating Controls */
     .bottom-nav {
@@ -440,7 +566,7 @@
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.28)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.31)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -508,6 +634,13 @@
           </div>
         </div>
 
+        <div id="dailyRefWrap" class="hidden" style="padding-top:9px; border-top:1px solid var(--border);">
+          <div class="grid-2">
+            <div class="stat-cell"><span class="lbl">每日基本人工</span><span id="dBaseRef" class="val tabular">$0.00/日</span></div>
+            <div class="stat-cell"><span class="lbl">8小時後超時 OT</span><span id="dOtRef" class="val tabular" style="color:var(--amber);">$0.00/時</span></div>
+          </div>
+        </div>
+
         <div class="summary-foot">
           <button type="button" id="mpfToggleBtn" style="font-size:0.8em; font-weight:700; color:var(--text-muted);" onclick="toggleMpf()">☐ 扣減 MPF (5%, 上限$1,500)</button>
           <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
@@ -532,6 +665,14 @@
       <div id="calWrap" class="hidden">
         <div class="cal-wk"><span style="color:var(--coral);">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
         <div id="calGrid" class="cal-grid"></div>
+      </div>
+      <div id="calLegend" class="cal-legend">
+        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:rgba(148,163,184,0.4);border:1px dashed #94a3b8;"></span>例假</span>
+        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:#0284c7;"></span>法假</span>
+        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:#7c3aed;"></span>大假</span>
+        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:rgba(239,68,68,0.82);border:1px dashed #f87171;"></span>無薪</span>
+        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:#d97706;"></span>病假</span>
+        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:transparent;border:1.5px solid #f87171;"></span>紅日</span>
       </div>
     </main>
 
@@ -563,9 +704,9 @@
         <section class="card">
           <h2 style="font-size:0.98em; font-weight:900; margin:0 0 8px;">📌 津貼與標記次數</h2>
           <div class="grid-3 mini-stats-grid">
-            <div class="stat-cell"><span class="lbl">夜更津 / 通宵</span><span id="cNight" class="val tabular"></span></div>
+            <div class="stat-cell"><span class="lbl">特別津 / 通宵</span><span id="cNight" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">A車 / B車</span><span id="cAB" class="val tabular"></span></div>
-            <div class="stat-cell"><span class="lbl">錯廠 / 蛇車</span><span id="cWS" class="val tabular"></span></div>
+            <div class="stat-cell"><span class="lbl">錯廠(次) / 蛇車</span><span id="cWS" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">早更 / 夜更標</span><span id="cMN" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">🟡 黃師父</span><span id="cYel" class="val tabular"></span></div>
             <div class="stat-cell"><span class="lbl">法/大/病假</span><span id="cLv" class="val tabular"></span></div>
@@ -645,12 +786,12 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.28</span>
+          <span class="badge b-emerald tabular">v1.31</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
         <div class="grid-2" style="margin-bottom:8px;">
-          <button type="button" id="updWeekly" class="seg-btn" onclick="setCfg('updateMode','weekly')">每星期自動偵測 (每7日)</button>
+          <button type="button" id="updDaily" class="seg-btn" onclick="setCfg('updateMode','daily')">每日自動偵測 (每1日)</button>
           <button type="button" id="updManual" class="seg-btn" onclick="setCfg('updateMode','manual')">只手動偵測 (最慳Data)</button>
         </div>
         <div style="display:flex; flex-direction:column; gap:7px;">
@@ -669,20 +810,21 @@
       </section>
 
       <section class="card">
-        <h2 style="font-size:1.02em; font-weight:900; margin:0 0 6px;">⚙️ 津貼單價與 713 設定</h2>
+        <h2 style="font-size:1.02em; font-weight:900; margin:0 0 4px;">⚙️ 津貼單價與 713 設定</h2>
+        <p style="font-size:0.74em; color:var(--text-muted); margin:0 0 6px;">預設除 B車 $750 外其餘 5 項為 $0，請按需要自行輸入</p>
         <div class="grid-2">
           <div><label class="sec-lbl">手動覆蓋 713 日薪 ($)</label><input type="number" id="cfgAdwOverride" placeholder="留空自動按12個月估算" oninput="saveAllowCfg()" /></div>
           <div><label class="sec-lbl">自訂補水時薪 ($)</label><input type="number" id="cfgCustOt" placeholder="留空按240/208基準" oninput="saveAllowCfg()" /></div>
         </div>
         <div class="grid-3">
-          <div><label class="sec-lbl">夜更津貼 ($)</label><input type="number" id="cfgNight" oninput="saveAllowCfg()" /></div>
-          <div><label class="sec-lbl">通宵津貼 ($)</label><input type="number" id="cfgOver" oninput="saveAllowCfg()" /></div>
-          <div><label class="sec-lbl">A車 ($)</label><input type="number" id="cfgA" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">特別津貼 ($)</label><input type="number" id="cfgNight" placeholder="0" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">通宵津貼 ($)</label><input type="number" id="cfgOver" placeholder="0" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">A車 ($)</label><input type="number" id="cfgA" placeholder="0" oninput="saveAllowCfg()" /></div>
         </div>
         <div class="grid-3">
-          <div><label class="sec-lbl">B車 ($)</label><input type="number" id="cfgB" oninput="saveAllowCfg()" /></div>
-          <div><label class="sec-lbl">錯廠 ($)</label><input type="number" id="cfgW" oninput="saveAllowCfg()" /></div>
-          <div><label class="sec-lbl">黃師父 ($)</label><input type="number" id="cfgYellow" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">B車 ($)</label><input type="number" id="cfgB" placeholder="750" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">錯廠 ($)</label><input type="number" id="cfgW" placeholder="0" oninput="saveAllowCfg()" /></div>
+          <div><label class="sec-lbl">黃師父 ($)</label><input type="number" id="cfgYellow" placeholder="0" oninput="saveAllowCfg()" /></div>
         </div>
       </section>
 
@@ -781,12 +923,24 @@
         </button>
         <span class="sec-lbl">快捷津貼</span>
         <div class="grid-3 chip-grid">
-          <button type="button" id="chNight" class="allow-chip" onclick="toggleFlag('night')">夜更津貼</button>
+          <button type="button" id="chNight" class="allow-chip" onclick="toggleFlag('night')">特別津貼</button>
           <button type="button" id="chOver" class="allow-chip" onclick="toggleFlag('overnight')">通宵</button>
           <button type="button" id="chA" class="allow-chip" onclick="toggleFlag('carA')">A車</button>
           <button type="button" id="chB" class="allow-chip" onclick="toggleFlag('carB')">B車</button>
           <button type="button" id="chW" class="allow-chip" onclick="toggleFlag('wrongDepot')">錯廠</button>
           <input type="number" id="inOther" placeholder="其他 $" style="padding:6px; font-size:0.85em;" oninput="syncDraftInputs()" />
+        </div>
+        <div id="wrongDepotCntWrap" class="hidden wd-cnt-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
+            <span style="font-size:0.78em; font-weight:800; color:var(--emerald-bright);">錯廠次數（預設 1 次）</span>
+            <span id="wdCntHint" class="tabular" style="font-size:0.75em; font-weight:700; color:var(--amber);">+$0.00</span>
+          </div>
+          <div class="grid-4">
+            <button type="button" id="wdc1" class="seg-btn" onclick="setWrongDepotCnt(1)">1次</button>
+            <button type="button" id="wdc2" class="seg-btn" onclick="setWrongDepotCnt(2)">2次</button>
+            <button type="button" id="wdc3" class="seg-btn" onclick="setWrongDepotCnt(3)">3次</button>
+            <button type="button" id="wdc4" class="seg-btn" onclick="setWrongDepotCnt(4)">4次</button>
+          </div>
         </div>
       </div>
       <label class="sec-lbl">備註（路線號碼 / 字軌）</label>
@@ -812,9 +966,10 @@
   <div id="salaryModal" class="modal-bg center" onclick="if(event.target===this) closeModal('salaryModal')">
     <div class="sheet" style="max-width:420px;">
       <div class="sheet-head"><h3 class="sheet-title">💰 薪金設定 / 調薪</h3><button type="button" class="pill-btn" onclick="closeModal('salaryModal')">關閉</button></div>
-      <div class="grid-2" style="margin-bottom:8px;">
+      <div class="grid-3" style="margin-bottom:8px;">
         <button type="button" id="smMonthly" class="seg-btn active" onclick="setSmMode('monthly')">🏢 月薪制</button>
         <button type="button" id="smHourly" class="seg-btn" onclick="setSmMode('hourly')">⏱️ 時薪制</button>
+        <button type="button" id="smDailyBtn" class="seg-btn" onclick="setSmMode('daily')">📆 日薪制</button>
       </div>
       <div id="smMWrap">
         <label class="sec-lbl" style="margin-top:0;">每月基本底薪 ($)</label>
@@ -831,6 +986,13 @@
         <label class="sec-lbl">8小時後超時倍數</label>
         <input type="number" step="0.05" id="smMult" value="1.5" placeholder="1.5" />
       </div>
+      <div id="smDWrap" class="hidden">
+        <label class="sec-lbl" style="margin-top:0;">每日基本人工 ($/日)</label>
+        <input type="number" id="smDaily" placeholder="例如 800（留空為 $0）" />
+        <label class="sec-lbl">8小時後超時 OT 時薪 ($/時)</label>
+        <input type="number" id="smDailyOt" placeholder="例如 150（留空為 $0）" />
+        <p style="font-size:0.74em; color:var(--text-muted); margin:6px 0 0;">日薪版自動套用 2027 年日薪員工 13 個雙補水日（含初二、復活節星期一、佛誕）；飯鐘轉小休 +1.0 小時，雙補水 OT ×2。</p>
+      </div>
       <div style="margin-top:8px;">
         <label class="sec-lbl" style="margin-top:0;">生效月份（保留舊月薪金紀錄）</label>
         <input type="month" id="smEff" />
@@ -842,13 +1004,14 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.28)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.31)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
-      <div class="grid-2" style="margin-bottom:8px;">
+      <div class="grid-3" style="margin-bottom:8px;">
         <button type="button" id="wzM" class="seg-btn active" onclick="setWzMode('monthly')">月薪制</button>
         <button type="button" id="wzH" class="seg-btn" onclick="setWzMode('hourly')">時薪制</button>
+        <button type="button" id="wzD" class="seg-btn" onclick="setWzMode('daily')">日薪制</button>
       </div>
       <div id="wzMWrap">
         <input type="number" id="wzBase" placeholder="例如 20956（留空為 $0）" />
@@ -860,6 +1023,13 @@
       <div id="wzHWrap" class="hidden">
         <input type="number" id="wzHour" placeholder="例如 100（留空為 $0）" />
         <label class="sec-lbl">超時倍數</label><input type="number" step="0.05" id="wzMult" value="1.5" />
+      </div>
+      <div id="wzDWrap" class="hidden">
+        <label class="sec-lbl" style="margin-top:0;">每日基本人工 ($/日)</label>
+        <input type="number" id="wzDaily" placeholder="例如 800（留空為 $0）" />
+        <label class="sec-lbl">8小時後超時 OT 時薪 ($/時)</label>
+        <input type="number" id="wzDailyOt" placeholder="例如 150（留空為 $0）" />
+        <p style="font-size:0.74em; color:var(--text-muted); margin:6px 0 0;">自動套用 2027 年日薪員工 13 個雙補水日（與月薪／時薪版分開）。</p>
       </div>
       <button type="button" class="btn-full btn-em" style="margin-top:12px;" onclick="confirmWizard()">✓ 同意免責聲明並開始</button>
     </div>
@@ -902,7 +1072,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.28)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.31)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -949,7 +1119,7 @@
         <div style="background:var(--amber-soft); border-radius:9px; padding:9px;">⚠️ <strong>重要：</strong>切勿留喺 WhatsApp 內置視窗直接用，請轉用 Safari／Chrome 開再加去主畫面，更表先會穩陣保存。</div>
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--sky);">🍎 iPhone (Safari)：</strong><br/>撳底部中間「分享 (↑)」→「加入主畫面」→「新增」。</div>
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">🤖 Android (Chrome 獨立 App 無標誌)：</strong><br/>撳右上角「⋮」→「加到主畫面」→ 揀「<strong>安裝</strong>」（勿揀「建立捷徑」），即可打包成無 Chrome 標誌嘅獨立 App。</div>
-        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--amber);">💡 飯鐘轉小休 & 雙補水：</strong><br/>月薪制每 15 分鐘超時計 0.5水；剔選「<strong>飯鐘轉小休</strong>」會自動加 <strong>+2.0水</strong>（時薪制加 +1 小時），就算未填時間亦會計入。再剔「<strong>雙補水</strong>」會將總補水 ×2。</div>
+        <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--amber);">💡 飯鐘轉小休 & 雙補水：</strong><br/>月薪制每 15 分鐘超時計 0.5水；剔選「<strong>飯鐘轉小休</strong>」會自動加 <strong>+2.0水</strong>（時薪／日薪制加 +1 小時），就算未填時間亦會計入。再剔「<strong>雙補水</strong>」會將總補水／OT ×2。2027 年雙補水日會自動按你嘅薪制（日薪版 vs 月薪／時薪版）切換。</div>
         <div style="background:var(--bg-input); border-radius:9px; padding:9px;"><strong style="color:var(--emerald-bright);">👆 左右掃轉月 & 長按多選：</strong><br/>主畫面<strong>向右推</strong>上一個月、<strong>向左拉</strong>下一個月；長按任何一日約 1.5 秒即入多選模式，底部浮動列可直接「統一輸入」或「清除」。建議每月底喺「設定及備份」匯出 JSON 留底。</div>
       </div>
     </div>
@@ -959,11 +1129,37 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.28';
+    const APP_VERSION = '1.31';
 
     const APP_CHANGELOG = [
       {
-        version: '1.28', date: '2026-12', tag: '最新版',
+        version: '1.31', date: '2026-12', tag: '最新版',
+        items: [
+          '新增「日薪制」計糧模式（設定精靈及調薪介面均可揀選）：由用家自訂基本日薪 ($/日) 及 8 小時後超時 OT 時薪 ($/時)，並支援飯鐘轉小休 (+1.0 小時)、雙補水 (OT ×2) 及 713 / 病假 (4/5)',
+          '區分 2027 年兩套官方指定雙補水日子：日薪版套用左欄 13 日（含 2/7 年初二、3/29 復活節星期一、5/13 佛誕）；月薪及時薪版套用右欄 13 日（含 3/27 受難節翌日、12/24、12/25 聖誕節）',
+          '詳盡模式加入與簡約模式一致嘅休假分色（例假／法假／大假／無薪假／病假專屬底色、框線、OFF 標籤），並於主畫面下方加入共用色彩圖例',
+          '更新偵測改為「每日自動偵測 (每1日)」，舊版「每7日」設定自動升級至每日偵測（只抓取細檔 version.json，全年流量仍不足 1 MB；手動模式維持不變）'
+        ]
+      },
+      {
+        version: '1.30', date: '2026-12', tag: '歷史版本',
+        items: [
+          '修正及強化 2028 年及之後香港公眾假期名稱顯示：簡易月曆格內直接顯示精簡假期名稱（如元旦、年初一、清明、佛誕、端午、回歸、中秋翌、國慶、重陽、聖誕），不再只得紅色框',
+          '詳盡列表及編輯彈窗同步核對並完整顯示 2028–2099 年香港公眾假期名稱，修正中秋翌日撞星期日時之翌日命名為「中秋後第二日」（如 2029 年 9 月 24 日）',
+          '補齊 2028–2031 年對照核實假期表，確保離線計算及預覽均精準顯示'
+        ]
+      },
+      {
+        version: '1.29', date: '2026-12', tag: '歷史版本',
+        items: [
+          '「夜更津貼」全介面改名為「特別津貼」；6 項津貼預設值除「B車」保留 $750 外，其餘 5 項改為 $0 供各用家自行輸入（已儲存之舊設定保留不覆蓋）',
+          '每日／批量輸入新增「錯廠次數」選擇（1–4 次），剔選錯廠預設為 1 次，並同步計入金額與月結次數統計',
+          '簡約模式（簡易月曆）強化休假標示：例假、法假、大假、無薪假（及病假）分別配以專屬底色、框線、標籤與 OFF 提示，一眼識別無須返工日',
+          '新增天文演算法自動計算香港公眾假期：2028、2029、2030、2031 及之後任何年份（支援至 2099 年）均自動以紅色標示公眾假期與星期日（保留 2025–2027 年原有資料）'
+        ]
+      },
+      {
+        version: '1.28', date: '2026-12', tag: '歷史版本',
         items: [
           '新增頂部年份月份快速選擇器：點擊「2026年 12月 ▾」即時彈出年份及 1–12 月格，一撳直達任何過去或未來月份（例如 2025 年 11 月），免逐月左右掃',
           '年份月份選擇器自動以小圓點標示已有更表／獎金紀錄嘅月份，並標示今月位置，方便快速回查舊糧'
@@ -1049,13 +1245,273 @@
       }
     ];
 
-    const HK_HOL = {
-      '2025-01-01':'元旦','2025-01-29':'年初一','2025-01-30':'年初二','2025-01-31':'年初三','2025-04-04':'清明節','2025-04-18':'受難節','2025-04-19':'受難節翌日','2025-04-21':'復活節','2025-05-01':'勞動節','2025-05-05':'佛誕','2025-05-31':'端午節','2025-07-01':'回歸日','2025-10-01':'國慶日','2025-10-07':'中秋翌日','2025-10-29':'重陽節','2025-12-25':'聖誕節','2025-12-26':'聖誕翌日',
-      '2026-01-01':'元旦','2026-02-17':'年初一','2026-02-18':'年初二','2026-02-19':'年初三','2026-04-03':'受難節','2026-04-04':'受難節翌日','2026-04-06':'清明翌日','2026-04-07':'復活節翌日','2026-05-01':'勞動節','2026-05-25':'佛誕翌日','2026-06-19':'端午節','2026-07-01':'回歸日','2026-09-26':'中秋翌日','2026-10-01':'國慶日','2026-10-19':'重陽翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕翌日',
-      '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-07':'年初二','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節星期一','2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸日','2027-09-16':'中秋翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-26':'聖誕翌日','2027-12-27':'聖誕節後首周日'
+    // Verified static Hong Kong public holidays for 2025-2031 (preserves labels verbatim; 2032+ & earlier auto-computed)
+    const HK_HOL_STATIC = {
+      2025: { '2025-01-01':'元旦','2025-01-29':'年初一','2025-01-30':'年初二','2025-01-31':'年初三','2025-04-04':'清明節','2025-04-18':'受難節','2025-04-19':'受難節翌日','2025-04-21':'復活節','2025-05-01':'勞動節','2025-05-05':'佛誕','2025-05-31':'端午節','2025-07-01':'回歸日','2025-10-01':'國慶日','2025-10-07':'中秋翌日','2025-10-29':'重陽節','2025-12-25':'聖誕節','2025-12-26':'聖誕翌日' },
+      2026: { '2026-01-01':'元旦','2026-02-17':'年初一','2026-02-18':'年初二','2026-02-19':'年初三','2026-04-03':'受難節','2026-04-04':'受難節翌日','2026-04-06':'清明翌日','2026-04-07':'復活節翌日','2026-05-01':'勞動節','2026-05-25':'佛誕翌日','2026-06-19':'端午節','2026-07-01':'回歸日','2026-09-26':'中秋翌日','2026-10-01':'國慶日','2026-10-19':'重陽翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕翌日' },
+      2027: { '2027-01-01':'元旦','2027-02-06':'年初一','2027-02-07':'年初二','2027-02-08':'年初三','2027-02-09':'年初四','2027-03-26':'受難節','2027-03-27':'受難節翌日','2027-03-29':'復活節星期一','2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'回歸日','2027-09-16':'中秋翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-26':'聖誕翌日','2027-12-27':'聖誕節後首周日' },
+      2028: { '2028-01-01':'元旦','2028-01-26':'年初一','2028-01-27':'年初二','2028-01-28':'年初三','2028-04-04':'清明節','2028-04-14':'受難節','2028-04-15':'受難節翌日','2028-04-17':'復活節星期一','2028-05-01':'勞動節','2028-05-02':'佛誕','2028-05-28':'端午節','2028-05-29':'端午翌日','2028-07-01':'回歸日','2028-10-01':'國慶日','2028-10-02':'國慶日翌日','2028-10-04':'中秋翌日','2028-10-26':'重陽節','2028-12-25':'聖誕節','2028-12-26':'聖誕翌日' },
+      2029: { '2029-01-01':'元旦','2029-02-13':'年初一','2029-02-14':'年初二','2029-02-15':'年初三','2029-03-30':'受難節','2029-03-31':'受難節翌日','2029-04-02':'復活節星期一','2029-04-04':'清明節','2029-05-01':'勞動節','2029-05-20':'佛誕','2029-05-21':'佛誕翌日','2029-06-16':'端午節','2029-07-01':'回歸日','2029-07-02':'回歸日翌日','2029-09-23':'中秋翌日','2029-09-24':'中秋後第二日','2029-10-01':'國慶日','2029-10-16':'重陽節','2029-12-25':'聖誕節','2029-12-26':'聖誕翌日' },
+      2030: { '2030-01-01':'元旦','2030-02-03':'年初一','2030-02-04':'年初二','2030-02-05':'年初三','2030-02-06':'年初四','2030-04-05':'清明節','2030-04-19':'受難節','2030-04-20':'受難節翌日','2030-04-22':'復活節星期一','2030-05-01':'勞動節','2030-05-09':'佛誕','2030-06-05':'端午節','2030-07-01':'回歸日','2030-09-13':'中秋翌日','2030-10-01':'國慶日','2030-10-05':'重陽節','2030-12-25':'聖誕節','2030-12-26':'聖誕翌日' },
+      2031: { '2031-01-01':'元旦','2031-01-23':'年初一','2031-01-24':'年初二','2031-01-25':'年初三','2031-04-05':'清明節','2031-04-11':'受難節','2031-04-12':'受難節翌日','2031-04-14':'復活節星期一','2031-05-01':'勞動節','2031-05-28':'佛誕','2031-06-24':'端午節','2031-07-01':'回歸日','2031-10-01':'國慶日','2031-10-02':'中秋翌日','2031-10-24':'重陽節','2031-12-25':'聖誕節','2031-12-26':'聖誕翌日' }
     };
-    // 2027 年公司指定雙補水日子（月薪及時薪員工，共 13 日）
-    const DOUBLE_OT_DAYS = {
+    // Pure-JS Meeus astronomical engine for Hong Kong General Holidays (any year: 2020-2099+)
+    const _hkHolCache = {};
+    function _jdUtc(y, m, d, hour = 0) {
+      let yy = y, mm = m;
+      if (mm <= 2) { yy -= 1; mm += 12; }
+      const A = Math.floor(yy / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + hour / 24 + B - 1524.5;
+    }
+    function _jdToHktDayNum(jdUt) {
+      const jd = jdUt + 8 / 24 + 0.5;
+      const Z = Math.floor(jd);
+      let A = Z;
+      if (Z >= 2299161) {
+        const alpha = Math.floor((Z - 1867216.25) / 36524.25);
+        A = Z + 1 + alpha - Math.floor(alpha / 4);
+      }
+      const B = A + 1524;
+      const C = Math.floor((B - 122.1) / 365.25);
+      const D = Math.floor(365.25 * C);
+      const E = Math.floor((B - D) / 30.6001);
+      const day = B - D - Math.floor(30.6001 * E);
+      const month = E < 14 ? E - 1 : E - 13;
+      const year = month > 2 ? C - 4716 : C - 4715;
+      return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    }
+    function _dayNumToStr(dn) {
+      const dt = new Date(dn * 86400000);
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function _dayNumDow(dn) { return new Date(dn * 86400000).getUTCDay(); }
+    function _dayNumYear(dn) { return new Date(dn * 86400000).getUTCFullYear(); }
+    function _newMoonJdUt(k) {
+      const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+      const JDE = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
+      const E = 1 - 0.002516 * T - 0.0000074 * T2;
+      const rad = Math.PI / 180;
+      const M = (((2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3) % 360) + 360) % 360 * rad;
+      const Mp = (((201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4) % 360) + 360) % 360 * rad;
+      const F = (((160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4) % 360) + 360) % 360 * rad;
+      const Om = (((125.04452 - 1934.136261 * T + 0.0020708 * T2 + T3 / 450000) % 360) + 360) % 360 * rad;
+      const dJ = -0.40720 * Math.sin(Mp) + 0.17241 * E * Math.sin(M) + 0.01608 * Math.sin(2 * Mp) + 0.01039 * Math.sin(2 * F)
+        + 0.00739 * E * Math.sin(Mp - M) - 0.00514 * E * Math.sin(Mp + M) + 0.00208 * E * E * Math.sin(2 * M)
+        - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M)
+        - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F) + 0.00038 * E * Math.sin(M - 2 * F)
+        - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om) - 0.00007 * Math.sin(Mp + 2 * M)
+        + 0.00004 * Math.sin(2 * Mp - 2 * F) + 0.00004 * Math.sin(3 * M) + 0.00003 * Math.sin(Mp + M - 2 * F)
+        + 0.00003 * Math.sin(2 * Mp + 2 * F) - 0.00003 * Math.sin(Mp + M + 2 * F) + 0.00003 * Math.sin(Mp - M + 2 * F)
+        - 0.00002 * Math.sin(Mp - M - 2 * F) - 0.00002 * Math.sin(3 * Mp + M) + 0.00002 * Math.sin(4 * Mp);
+      const yr = 2000 + k / 12.3685;
+      const dtSec = 69 + Math.max(0, yr - 2025) * 0.4;
+      return JDE + dJ - dtSec / 86400;
+    }
+    function _sunLonDeg(jdUt) {
+      const T = (jdUt - 2451545) / 36525;
+      const L0 = (((280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360) + 360) % 360;
+      const rad = Math.PI / 180;
+      const M = (((357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360) + 360) % 360 * rad;
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+        + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+      const Om = (125.04 - 1934.136 * T) * rad;
+      return (((L0 + C - 0.00569 - 0.00478 * Math.sin(Om)) % 360) + 360) % 360;
+    }
+    function _solarTermDayNum(year, deg, approxM, approxD) {
+      let jd = _jdUtc(year, approxM, approxD, 12);
+      for (let i = 0; i < 8; i++) {
+        const diff = (((deg - _sunLonDeg(jd) + 540) % 360) + 360) % 360 - 180;
+        jd += diff * 365.2422 / 360;
+        if (Math.abs(diff) < 1e-6) break;
+      }
+      return _jdToHktDayNum(jd);
+    }
+    function _easterDayNum(year) {
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    }
+    function _buildHkHolidaysForYear(year) {
+      const wsPrev = _solarTermDayNum(year - 1, 270, 12, 21);
+      const wsCurr = _solarTermDayNum(year, 270, 12, 21);
+      const wsNext = _solarTermDayNum(year + 1, 270, 12, 21);
+      const k0 = Math.floor((year - 1 - 2000 + 10 / 12) * 12.3685) - 2;
+      const nms = [];
+      for (let k = k0; k < k0 + 36; k++) nms.push(_jdToHktDayNum(_newMoonJdUt(k)));
+      const findM11 = ws => {
+        for (let idx = 0; idx < nms.length - 1; idx++) {
+          if (nms[idx] <= ws && ws < nms[idx + 1]) return idx;
+        }
+        return -1;
+      };
+      const pts = new Set();
+      for (let yy = year - 1; yy <= year + 1; yy++) {
+        for (let deg = 0; deg < 360; deg += 30) {
+          let jd = _jdUtc(yy, 3, 20, 12) + deg * 365.2422 / 360;
+          for (let j = 0; j < 8; j++) {
+            const diff = (((deg - _sunLonDeg(jd) + 540) % 360) + 360) % 360 - 180;
+            jd += diff * 365.2422 / 360;
+            if (Math.abs(diff) < 1e-6) break;
+          }
+          pts.add(_jdToHktDayNum(jd));
+        }
+      }
+      const labelSpan = (i0, i1) => {
+        const isLeapSpan = (i1 - i0 === 13);
+        let leapDone = false, curM = 11;
+        const res = [];
+        for (let idx = i0; idx < i1; idx++) {
+          const ms = nms[idx], me = nms[idx + 1];
+          let hasPt = false;
+          for (let d = ms; d < me; d++) { if (pts.has(d)) { hasPt = true; break; } }
+          if (isLeapSpan && !leapDone && !hasPt && idx > i0) {
+            leapDone = true;
+            res.push({ m: res[res.length - 1].m, leap: true, ms, me });
+          } else {
+            res.push({ m: curM, leap: false, ms, me });
+            curM = curM === 12 ? 1 : curM + 1;
+          }
+        }
+        return res;
+      };
+      const i0 = findM11(wsPrev), i1 = findM11(wsCurr), i2 = findM11(wsNext);
+      const months = (i0 >= 0 && i1 > i0 && i2 > i1) ? labelSpan(i0, i1).concat(labelSpan(i1, i2)) : [];
+      const l2s = (lm, ld) => {
+        for (const x of months) {
+          if (x.m === lm && !x.leap) {
+            const cand = x.ms + ld - 1;
+            if (_dayNumYear(cand) === year) return cand;
+          }
+        }
+        return null;
+      };
+      const map = {};
+      const setDay = (dn, name) => { map[_dayNumToStr(dn)] = name; };
+      const hasDay = dn => Object.prototype.hasOwnProperty.call(map, _dayNumToStr(dn));
+      const addHol = (dn, name, subName) => {
+        if (dn === null) return;
+        const dow = _dayNumDow(dn);
+        if (dow === 0 || hasDay(dn)) {
+          if (dow === 0 && !hasDay(dn)) setDay(dn, name);
+          let c = dn + 1;
+          while (_dayNumDow(c) === 0 || hasDay(c)) c++;
+          setDay(c, subName || (name + '翌日'));
+        } else {
+          setDay(dn, name);
+        }
+      };
+      const gd = (mo, da) => Math.floor(Date.UTC(year, mo - 1, da) / 86400000);
+      addHol(gd(1, 1), '元旦', '元旦翌日');
+      const cny1 = l2s(1, 1);
+      if (cny1 !== null) {
+        const cnyList = [[cny1, '年初一'], [cny1 + 1, '年初二'], [cny1 + 2, '年初三']];
+        let hasSun = false;
+        for (const [dn, nm] of cnyList) {
+          setDay(dn, nm);
+          if (_dayNumDow(dn) === 0) hasSun = true;
+        }
+        if (hasSun) setDay(cny1 + 3, '年初四');
+      }
+      const es = _easterDayNum(year);
+      const gf = es - 2, gfn = es - 1, em = es + 1;
+      const cm = _solarTermDayNum(year, 15, 4, 5);
+      setDay(gf, '受難節'); setDay(gfn, '受難節翌日'); setDay(em, '復活節星期一');
+      if (cm === gf || cm === gfn || cm === em) {
+        let c = em + 1;
+        while (_dayNumDow(c) === 0 || hasDay(c)) c++;
+        setDay(c, '清明補假');
+      } else if (_dayNumDow(cm) === 0) {
+        setDay(cm, '清明節');
+        let c = cm + 1;
+        while (_dayNumDow(c) === 0 || hasDay(c)) c++;
+        if (c === em + 1) { setDay(em, '清明翌日'); setDay(c, '復活節翌日'); }
+        else setDay(c, '清明翌日');
+      } else {
+        addHol(cm, '清明節', '清明翌日');
+      }
+      addHol(gd(5, 1), '勞動節', '勞動節翌日');
+      addHol(l2s(4, 8), '佛誕', '佛誕翌日');
+      addHol(l2s(5, 5), '端午節', '端午翌日');
+      addHol(gd(7, 1), '回歸日', '回歸日翌日');
+      addHol(l2s(8, 16), '中秋翌日', '中秋後第二日');
+      addHol(gd(10, 1), '國慶日', '國慶日翌日');
+      addHol(l2s(9, 9), '重陽節', '重陽翌日');
+      const xm = gd(12, 25), bx = gd(12, 26);
+      if (_dayNumDow(xm) === 0) {
+        setDay(xm, '聖誕節'); setDay(bx, '聖誕節後首周日'); setDay(gd(12, 27), '聖誕節後周二');
+      } else if (_dayNumDow(bx) === 0) {
+        setDay(xm, '聖誕節'); setDay(bx, '聖誕翌日'); setDay(gd(12, 27), '聖誕節後首周日');
+      } else {
+        setDay(xm, '聖誕節'); setDay(bx, '聖誕翌日');
+      }
+      return map;
+    }
+    function getHkHoliday(dStr) {
+      if (!dStr) return '';
+      const yr = +String(dStr).slice(0, 4);
+      if (HK_HOL_STATIC[yr]) return HK_HOL_STATIC[yr][dStr] || '';
+      if (!yr || yr < 1900 || yr > 2200) return '';
+      if (!_hkHolCache[yr]) _hkHolCache[yr] = _buildHkHolidaysForYear(yr);
+      return _hkHolCache[yr][dStr] || '';
+    }
+    function shortHolName(name) {
+      if (!name) return '';
+      const map = {
+        '元旦翌日':'元旦翌',
+        '復活節星期一':'復活一',
+        '復活節翌日':'復活翌',
+        '復活節':'復活節',
+        '受難節翌日':'受難翌',
+        '清明翌日':'清明翌',
+        '清明補假':'清明補',
+        '勞動節翌日':'勞動翌',
+        '勞動節':'勞動節',
+        '佛誕翌日':'佛誕翌',
+        '端午翌日':'端午翌',
+        '端午節':'端午',
+        '回歸日翌日':'回歸翌',
+        '回歸日':'回歸',
+        '中秋後第二日':'中秋補',
+        '中秋翌日':'中秋翌',
+        '國慶日翌日':'國慶翌',
+        '國慶日':'國慶',
+        '重陽翌日':'重陽翌',
+        '重陽節':'重陽',
+        '聖誕節後首周日':'聖誕補',
+        '聖誕節後周二':'聖誕補',
+        '聖誕後首周日':'聖誕補',
+        '聖誕翌日':'聖誕翌',
+        '聖誕節':'聖誕',
+        '清明節':'清明'
+      };
+      if (map[name]) return map[name];
+      return name.length > 3 ? name.slice(0, 3) : name;
+    }
+    // 2027 年車務組外勤員工指定雙補水日子（兩套表均為 13 日，按當月薪制自動切換）
+    // 左欄：日薪員工
+    const DOUBLE_OT_DAYS_DAILY = {
+      '2027-02-05':'農曆年廿九',
+      '2027-02-06':'農曆年初一',
+      '2027-02-07':'農曆年初二',
+      '2027-02-13':'農曆年初八',
+      '2027-02-14':'農曆年初九',
+      '2027-03-29':'復活節星期一',
+      '2027-04-05':'清明節',
+      '2027-05-13':'佛誕',
+      '2027-09-01':'',
+      '2027-09-15':'中秋節',
+      '2027-10-01':'國慶日',
+      '2027-12-19':'',
+      '2027-12-22':'冬至'
+    };
+    // 右欄：月薪及時薪員工
+    const DOUBLE_OT_DAYS_MH = {
       '2027-02-05':'農曆年廿九',
       '2027-02-06':'農曆年初一',
       '2027-02-13':'農曆年初八',
@@ -1070,11 +1526,16 @@
       '2027-12-24':'',
       '2027-12-25':'聖誕節'
     };
-    const isDoubleOtDay = k => Object.prototype.hasOwnProperty.call(DOUBLE_OT_DAYS, k);
+    const getDoubleOtMap = k => {
+      const r = effRate(String(k || '').slice(0, 7));
+      return r.payMode === 'daily' ? DOUBLE_OT_DAYS_DAILY : DOUBLE_OT_DAYS_MH;
+    };
+    const isDoubleOtDay = k => Object.prototype.hasOwnProperty.call(getDoubleOtMap(k), k);
+    const getDoubleOtLabel = k => getDoubleOtMap(k)[k] || '';
     const WK = ['日','一','二','三','四','五','六'];
     const DT_LBL = { normal:'工作', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
     const T2S = {
-      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐','達':'达','圓':'圆','擇':'择','擊':'击'
+      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐','達':'达','圓':'圆','擇':'择','擊':'击','別':'别','聖':'圣','勞':'劳','陽':'阳','慶':'庆','專':'专','屬':'属','籤':'签','衛':'卫','翌':'翌','樣':'样','訂':'订'
     };
 
     const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1086,16 +1547,17 @@
     const dim = (y, m) => new Date(y, m, 0).getDate();
     const todayStr = () => { const n = new Date(); return mkDate(n.getFullYear(), n.getMonth()+1, n.getDate()); };
     const t2s = s => { let o = ''; for (const c of String(s || '')) o += T2S[c] || c; return o; };
+    const clampWdCnt = v => Math.max(1, Math.min(4, Math.floor(Number(v) || 1)));
 
     function defState() {
       const n = new Date();
       return {
         year: n.getFullYear(), month: n.getMonth()+1,
         cfg: {
-          salaryHistory: [{ effectiveFrom: '2020-01', payMode: 'monthly', base: 0, div: 240, hourly: 0, mult: 1.5 }],
-          customOt: 0, adwOverride: 0, night: 40, overnight: 60, carA: 35, carB: 750, wrongDepot: 160, yellowPay: 0,
+          salaryHistory: [{ effectiveFrom: '2020-01', payMode: 'monthly', base: 0, div: 240, hourly: 0, mult: 1.5, daily: 0, dailyOt: 0 }],
+          customOt: 0, adwOverride: 0, night: 0, overnight: 0, carA: 0, carB: 750, wrongDepot: 0, yellowPay: 0,
           masked: false, mpf: false, view: 'detail', theme: 'dark', font: 'md', lang: 'zh-Hant',
-          autoScrollToday: true, highlightToday: true, doubleBackExit: true, swipeMonth: true, updateMode: 'weekly', lastCheck: 0
+          autoScrollToday: true, highlightToday: true, doubleBackExit: true, swipeMonth: true, updateMode: 'daily', lastCheck: 0
         },
         records: {}, bonuses: {}
       };
@@ -1156,6 +1618,8 @@
         // Locked: carA / carB (legacy: aRoute / bRoute)
         if (typeof r.carA !== 'boolean') r.carA = Boolean(r.aRoute);
         if (typeof r.carB !== 'boolean') r.carB = Boolean(r.bRoute);
+        // Locked: wrongDepotCount (default 1, range 1-4)
+        if (r.wrongDepot) r.wrongDepotCount = clampWdCnt(r.wrongDepotCount);
       });
       return c;
     }
@@ -1171,10 +1635,11 @@
           records: p.records || {},
           bonuses: p.bonuses || p.monthBonuses || {}
         };
-        if (typeof S.cfg.carA !== 'number') S.cfg.carA = Number(S.cfg.aRoute ?? 35);
+        if (typeof S.cfg.carA !== 'number') S.cfg.carA = Number(S.cfg.aRoute ?? 0);
         if (typeof S.cfg.carB !== 'number') S.cfg.carB = Number(S.cfg.bRoute ?? 750);
         if (S.cfg.font === 'xlarge' || S.cfg.font === 'xl') S.cfg.font = 'xl';
         if (typeof S.cfg.swipeMonth !== 'boolean') S.cfg.swipeMonth = true;
+        if (S.cfg.updateMode === 'weekly' || !S.cfg.updateMode) S.cfg.updateMode = 'daily';
         if (!Array.isArray(S.cfg.salaryHistory) || !S.cfg.salaryHistory.length) S.cfg.salaryHistory = d.cfg.salaryHistory;
         const recovered = migrate(S.records);
         if (recovered > 0) {
@@ -1220,7 +1685,7 @@
           const dt = rec.dayType || 'normal';
           if (r.payMode === 'monthly' && (dt === 'normal' || dt === 'rd')) {
             days++; wages += ((Number(r.base||r.baseSalary)||0)/dm) + calcDay(k, rec, dm, true).delta;
-          } else if (r.payMode === 'hourly' && dt === 'normal') {
+          } else if ((r.payMode === 'hourly' || r.payMode === 'daily') && dt === 'normal') {
             days++; wages += calcDay(k, rec, dm, true).delta;
           }
         }
@@ -1229,7 +1694,7 @@
       }
       if (days > 0 && wages > 0) return wages / days;
       const cr = effRate(mkYm(ty, tm));
-      return cr.payMode === 'monthly' ? (Number(cr.base||cr.baseSalary)||0)/dim(ty,tm) : (Number(cr.hourly||cr.hourlyRate)||0)*8;
+      return cr.payMode === 'monthly' ? (Number(cr.base||cr.baseSalary)||0)/dim(ty,tm) : (cr.payMode === 'daily' ? (Number(cr.daily||cr.dailyRate)||0) : (Number(cr.hourly||cr.hourlyRate)||0)*8);
     }
 
     // EXACT v1.22 Calculation for 飯鐘轉小休 (noMeal) & 雙補水 (doubleOT)
@@ -1250,7 +1715,8 @@
           const sk = slPay - dBase;
           return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk, slPay, dBase, delta:sk };
         }
-        const adw = skipAdw ? ((Number(r.hourly||r.hourlyRate)||0) * 8) : calcADW(dStr);
+        const baseFallback = r.payMode === 'daily' ? (Number(r.daily||r.dailyRate)||0) : ((Number(r.hourly||r.hourlyRate)||0) * 8);
+        const adw = skipAdw ? baseFallback : calcADW(dStr);
         const slPay = adw * 0.8;
         return { dt, totalMins:0, netM:0, baseE:0, baseW:0, mealW:0, w:0, otP:0, alP:0, top:0, sk:slPay, slPay, dBase:adw, delta:slPay };
       }
@@ -1266,7 +1732,7 @@
       if (rec?.overnight) alP += Number(S.cfg.overnight) || 0;
       if (rec?.carA || rec?.aRoute) alP += Number(S.cfg.carA) || 0;
       if (rec?.carB || rec?.bRoute) alP += Number(S.cfg.carB) || 0;
-      if (rec?.wrongDepot) alP += Number(S.cfg.wrongDepot) || 0;
+      if (rec?.wrongDepot) alP += clampWdCnt(rec.wrongDepotCount) * (Number(S.cfg.wrongDepot) || 0);
       if (rec?.yellowMaster) alP += Number(S.cfg.yellowPay) || 0;
       alP += Number(rec?.otherAllow) || 0;
 
@@ -1281,6 +1747,16 @@
         const rawOtH = Math.max(0, h - 8);
         w = isDbl ? rawOtH * 2 : rawOtH;
         otP = rawOtH * hr * (isDbl ? mu * 2 : mu);
+      } else if (r.payMode === 'daily') {
+        // Daily-paid: 1 day wage for worked day; >8h OT uses user-defined OT hourly rate ($/hr); noMeal +60 mins; doubleOT x2 OT
+        netM = totalMins + (isNoMeal ? 60 : 0);
+        const dr = Number(r.daily || r.dailyRate) || 0;
+        const dot = Number(r.dailyOt || r.dailyOtRate) || 0;
+        const worked = Boolean(netM > 0 || alP > 0 || rec?.dutyPeriod || rec?.yellowMaster || (rec?.note && String(rec.note).trim()));
+        baseE = worked ? dr : 0;
+        const rawOtH = Math.max(0, netM / 60 - 8);
+        w = isDbl ? rawOtH * 2 : rawOtH;
+        otP = rawOtH * dot * (isDbl ? 2 : 1);
       } else {
         // Monthly-paid: baseWater = ceil(otMins/15)*0.5; +2.0 water for noMeal; then *2 for doubleOT
         const otMins = Math.max(0, totalMins - 480);
@@ -1294,7 +1770,7 @@
     }
 
     function calcMonth(y, m) {
-      const dm = dim(y,m), ym = mkYm(y,m), r = effRate(ym), isH = r.payMode === 'hourly';
+      const dm = dim(y,m), ym = mkYm(y,m), r = effRate(ym), isH = r.payMode === 'hourly', isD = r.payMode === 'daily';
       const bonus = Number(S.bonuses[ym]) || 0;
       let netM=0, w=0, baseE=0, otP=0, alP=0, top=0, sk=0, ulD=0, has=bonus>0;
       let wd=0, rdC=0, nC=0, ovC=0, aC=0, bC=0, wrC=0, spC=0, mnC=0, ntC=0, ylC=0, nmC=0, dbC=0, stC=0, alC=0, slC=0, ulC=0;
@@ -1304,10 +1780,10 @@
         has = true;
         const c = calcDay(k, rec, dm);
         if (c.dt === 'normal') {
-          if (c.netM>0 || c.w>0 || c.alP>0) wd++;
+          if (c.netM>0 || c.w>0 || c.alP>0 || (isD && c.baseE>0)) wd++;
           if (rec.night) nC++; if (rec.overnight) ovC++;
           if (rec.carA || rec.aRoute) aC++; if (rec.carB || rec.bRoute) bC++;
-          if (rec.wrongDepot) wrC++; if (rec.shiftType==='split') spC++;
+          if (rec.wrongDepot) wrC += clampWdCnt(rec.wrongDepotCount); if (rec.shiftType==='split') spC++;
           if (rec.dutyPeriod==='morning') mnC++; if (rec.dutyPeriod==='night') ntC++;
           if (rec.yellowMaster) ylC++;
           if (rec.noMeal || rec.noMealDeduct) nmC++;
@@ -1319,11 +1795,11 @@
         else if (c.dt==='ul') { ulC++; ulD += Math.abs(c.delta); }
         netM+=c.netM; w+=c.w; baseE+=c.baseE; otP+=c.otP; alP+=c.alP; top+=c.top; sk+=c.sk;
       }
-      const base = isH ? baseE : Math.max(0, (Number(r.base||r.baseSalary)||0)-ulD);
+      const base = (isH || isD) ? baseE : Math.max(0, (Number(r.base||r.baseSalary)||0)-ulD);
       const allowAll = alP + top + bonus;
       const gross = Math.max(0, base + otP + allowAll + sk);
       const mpf = gross >= 7100 ? Math.min(1500, gross * 0.05) : 0;
-      return { dm, isH, has, netM, w, base, otP, alP, top, sk, bonus, allowAll, gross, mpf, net:Math.max(0,gross-mpf), wd, rdC, nC, ovC, aC, bC, wrC, spC, mnC, ntC, ylC, nmC, dbC, stC, alC, slC, ulC };
+      return { dm, isH, isD, has, netM, w, base, otP, alP, top, sk, bonus, allowAll, gross, mpf, net:Math.max(0,gross-mpf), wd, rdC, nC, ovC, aC, bC, wrC, spC, mnC, ntC, ylC, nmC, dbC, stC, alC, slC, ulC };
     }
 
     const origTxt = new WeakMap(), origPh = new WeakMap();
@@ -1362,10 +1838,10 @@
       pb.classList.toggle('masked', !!cfg.masked);
       pb.textContent = cfg.masked ? '👁️ 顯示金額' : '🙈 隱藏金額';
 
-      document.getElementById('payModeBadge').textContent = sm.isH ? '時薪制' : '月薪制';
-      const val = sm.isH ? (Number(r.hourly||r.hourlyRate)||0) : (Number(r.base||r.baseSalary)||0);
+      document.getElementById('payModeBadge').textContent = sm.isD ? '日薪制' : (sm.isH ? '時薪制' : '月薪制');
+      const val = sm.isD ? (Number(r.daily||r.dailyRate)||0) : (sm.isH ? (Number(r.hourly||r.hourlyRate)||0) : (Number(r.base||r.baseSalary)||0));
       document.getElementById('summaryCard').classList.toggle('needs-setup', val === 0);
-      document.getElementById('headerSalaryVal').textContent = cfg.masked ? '$****' : (sm.isH ? `$${val}/時` : `$${val.toLocaleString()}`);
+      document.getElementById('headerSalaryVal').textContent = cfg.masked ? '$****' : (sm.isD ? `$${val}/日` : (sm.isH ? `$${val}/時` : `$${val.toLocaleString()}`));
       const et = document.getElementById('headerEffTag');
       if (cfg.salaryHistory.length > 1) { et.textContent = `${r.effectiveFrom}起`; et.classList.remove('hidden'); } else et.classList.add('hidden');
 
@@ -1374,25 +1850,30 @@
       const ms = document.getElementById('mpfSub');
       if (cfg.mpf) { ms.textContent = cfg.masked ? 'MPF $****' : `稅前 ${fmtMoney(sm.gross)} · MPF -${fmtMoney(sm.mpf)}`; ms.classList.remove('hidden'); } else ms.classList.add('hidden');
       document.getElementById('totHours').textContent = `${(sm.netM/60).toFixed(2)} 小時`;
-      document.getElementById('totOt').textContent = sm.isH ? `超時 ${sm.w.toFixed(2)}h` : `補水 ${sm.w.toFixed(1)}水`;
+      document.getElementById('totOt').textContent = (sm.isH || sm.isD) ? `超時 ${sm.w.toFixed(2)}h` : `補水 ${sm.w.toFixed(1)}水`;
       document.getElementById('mBase').textContent = fmtMoney(sm.base);
       document.getElementById('mOt').textContent = fmtMoney(sm.otP, true);
       document.getElementById('mAllow').textContent = fmtMoney(sm.allowAll, true);
 
-      document.getElementById('waterRefWrap').classList.toggle('hidden', sm.isH);
+      document.getElementById('waterRefWrap').classList.toggle('hidden', sm.isH || sm.isD);
       document.getElementById('hourlyRefWrap').classList.toggle('hidden', !sm.isH);
-      if (!sm.isH) {
+      document.getElementById('dailyRefWrap').classList.toggle('hidden', !sm.isD);
+      if (!sm.isH && !sm.isD) {
         const ow = oneWater(ym);
         document.getElementById('waterBasisLbl').textContent = cfg.customOt > 0 ? `自訂時薪 $${cfg.customOt}` : `${r.div||240}小時基準`;
         document.getElementById('w05').textContent = fmtMoney(ow*0.5);
         document.getElementById('w10').textContent = fmtMoney(ow);
         document.getElementById('w15').textContent = fmtMoney(ow*1.5);
         document.getElementById('w20').textContent = fmtMoney(ow*2);
-      } else {
+      } else if (sm.isH) {
         const hr = Number(r.hourly||r.hourlyRate)||0, mu = Number(r.mult||r.hourlyOtMult)||1.5;
         document.getElementById('hBase').textContent = cfg.masked ? '$****/時' : `$${hr.toFixed(2)}/時`;
         document.getElementById('hOtLbl').textContent = `8小時後超時 (${mu}倍)`;
         document.getElementById('hOt').textContent = cfg.masked ? '$****/時' : `$${(hr*mu).toFixed(2)}/時`;
+      } else {
+        const dr = Number(r.daily||r.dailyRate)||0, dot = Number(r.dailyOt||r.dailyOtRate)||0;
+        document.getElementById('dBaseRef').textContent = cfg.masked ? '$****/日' : `$${dr.toFixed(2)}/日`;
+        document.getElementById('dOtRef').textContent = cfg.masked ? '$****/時' : `$${dot.toFixed(2)}/時`;
       }
       document.getElementById('mpfToggleBtn').textContent = (cfg.mpf ? '☑' : '☐') + ' 扣減 MPF (5%, 上限$1,500)';
       document.getElementById('b0').classList.toggle('active', sm.bonus===0);
@@ -1418,8 +1899,8 @@
       if (!isSimp) {
         let html = '';
         for (let d=1; d<=sm.dm; d++) {
-          const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = HK_HOL[k], red = wi===0||!!hol;
-          const dblDay = isDoubleOtDay(k), dblLbl = dblDay ? DOUBLE_OT_DAYS[k] : '';
+          const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = getHkHoliday(k), red = wi===0||!!hol;
+          const dblDay = isDoubleOtDay(k), dblLbl = dblDay ? getDoubleOtLabel(k) : '';
           const isT = cfg.highlightToday && k===tStr, isS = multi && sel.has(k), rec = S.records[k], c = rec ? calcDay(k,rec,sm.dm) : null;
           let line = hol
             ? `<span style="color:var(--coral);">${hol}</span>`
@@ -1431,9 +1912,34 @@
           if (dblDay && !(rec && c && c.dt==='normal' && (rec.doubleOT || rec.doubleOt))) {
             tags.push(`<span class="badge b-red">🔥 雙補水日</span>`);
           }
+          let dayOffCls = '', dayRight = '—', dayRightCol = 'var(--text-muted)';
           if (rec && c) {
-            if (c.dt !== 'normal') line = `<strong style="color:var(--sky);">${DT_LBL[c.dt]}</strong>`;
-            else if (rec.shiftType==='split') line = `🐍 ${fmtColon(rec.start1)}-${fmtColon(rec.end1)} / ${fmtColon(rec.start2)}-${fmtColon(rec.end2)} <span style="color:var(--amber);">(${fmtHm(c.totalMins)})</span>`;
+            if (c.dt === 'rd') {
+              dayOffCls = 'day-off-rd';
+              line = `<span class="day-off-pill-lg dop-rd">例假 RD</span> <span style="font-size:0.8em;color:var(--text-muted);font-weight:700;">無須返工</span>`;
+              dayRight = 'OFF';
+              dayRightCol = 'var(--text-muted)';
+            } else if (c.dt === 'stat') {
+              dayOffCls = 'day-off-stat';
+              line = `<span class="day-off-pill-lg dop-stat">法假 713</span> <span style="font-size:0.8em;color:var(--sky);font-weight:700;">有薪假期</span>`;
+              dayRight = c.delta > 0.004 ? fmtMoney(c.delta, true) : (cfg.masked ? '$****' : 'OFF');
+              dayRightCol = c.delta > 0.004 ? 'var(--emerald-bright)' : 'var(--sky)';
+            } else if (c.dt === 'al') {
+              dayOffCls = 'day-off-al';
+              line = `<span class="day-off-pill-lg dop-al">大假 713</span> <span style="font-size:0.8em;color:var(--purple);font-weight:700;">有薪年假</span>`;
+              dayRight = c.delta > 0.004 ? fmtMoney(c.delta, true) : (cfg.masked ? '$****' : 'OFF');
+              dayRightCol = c.delta > 0.004 ? 'var(--emerald-bright)' : 'var(--purple)';
+            } else if (c.dt === 'ul') {
+              dayOffCls = 'day-off-ul';
+              line = `<span class="day-off-pill-lg dop-ul">無薪假</span> <span style="font-size:0.8em;color:var(--coral);font-weight:700;">無須返工</span>`;
+              dayRight = Math.abs(c.delta) > 0.004 ? fmtMoney(c.delta, true) : 'OFF';
+              dayRightCol = 'var(--coral)';
+            } else if (c.dt === 'sl') {
+              dayOffCls = 'day-off-sl';
+              line = `<span class="day-off-pill-lg dop-sl">病假 4/5</span> <span style="font-size:0.8em;color:var(--amber);font-weight:700;">有薪病假</span>`;
+              dayRight = Math.abs(c.delta) > 0.004 ? fmtMoney(c.delta, true) : (cfg.masked ? '$****' : 'OFF');
+              dayRightCol = c.delta < -0.004 ? 'var(--coral)' : (c.delta > 0.004 ? 'var(--emerald-bright)' : 'var(--amber)');
+            } else if (rec.shiftType==='split') line = `🐍 ${fmtColon(rec.start1)}-${fmtColon(rec.end1)} / ${fmtColon(rec.start2)}-${fmtColon(rec.end2)} <span style="color:var(--amber);">(${fmtHm(c.totalMins)})</span>`;
             else if (rec.start||rec.end) line = `${fmtColon(rec.start)}-${fmtColon(rec.end)} <span style="color:var(--amber);">(${fmtHm(c.totalMins)})</span>`;
             else line = '已登記標記/津貼';
 
@@ -1441,19 +1947,21 @@
               if (rec.dutyPeriod==='morning') tags.push(`<span class="badge b-amber">☀️ 早更</span>`);
               if (rec.dutyPeriod==='night') tags.push(`<span class="badge b-purple">🌙 夜更</span>`);
               if (rec.yellowMaster) tags.push(`<span class="badge b-gold">🟡 黃師父</span>`);
-              if (c.w>0) tags.push(`<span class="badge b-sky">${sm.isH?`超時${c.w.toFixed(2)}h`:`補水${c.w.toFixed(1)}水`}</span>`);
+              if (c.w>0) tags.push(`<span class="badge b-sky">${(sm.isH||sm.isD)?`超時${c.w.toFixed(2)}h`:`補水${c.w.toFixed(1)}水`}</span>`);
               if (rec.noMeal || rec.noMealDeduct) tags.push(`<span class="badge b-amber">飯鐘轉小休</span>`);
               if (rec.doubleOT || rec.doubleOt) tags.push(`<span class="badge b-red">雙補水</span>`);
-              if (rec.night) tags.push(`<span class="badge b-purple">夜更津貼</span>`);
+              if (rec.night) tags.push(`<span class="badge b-purple">特別津貼</span>`);
               if (rec.overnight) tags.push(`<span class="badge b-purple">通宵</span>`);
               if (rec.carA || rec.aRoute) tags.push(`<span class="badge b-sky">A車</span>`);
               if (rec.carB || rec.bRoute) tags.push(`<span class="badge b-amber">B車</span>`);
-              if (rec.wrongDepot) tags.push(`<span class="badge b-emerald">錯廠</span>`);
+              if (rec.wrongDepot) { const wc = clampWdCnt(rec.wrongDepotCount); tags.push(`<span class="badge b-emerald">錯廠${wc>1?'×'+wc:''}</span>`); }
+              const dv = c.delta;
+              dayRight = fmtMoney(dv, true);
+              dayRightCol = dv === 0 ? 'var(--text-muted)' : (dv > 0 ? 'var(--emerald-bright)' : 'var(--coral)');
             }
             if (rec.note) tags.push(`<span class="badge b-slate" data-no-t2s="1">${esc(rec.note)}</span>`);
           }
-          const dv = c ? c.delta : 0, dc = !c||dv===0?'var(--text-muted)':(dv>0?'var(--emerald-bright)':'var(--coral)');
-          html += `<button type="button" data-date="${k}" class="day-card ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${multi?`<div class="sel-check ${isS?'on':''}">${isS?'✓':''}</div>`:''}<div class="date-box ${red?'red':''}"><strong class="tabular">${d}</strong><span class="wk" style="font-size:0.72em;">${WK[wi]}</span></div><div style="min-width:0;flex:1;"><div style="font-size:0.92em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${line}</div>${tags.length?`<div class="badge-row">${tags.join('')}</div>`:''}</div></div><strong class="tabular" style="font-size:0.92em;color:${dc};flex-shrink:0;">${c?fmtMoney(dv,true):'—'}</strong></button>`;
+          html += `<button type="button" data-date="${k}" class="day-card ${rec?'has-data':''} ${dayOffCls} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${multi?`<div class="sel-check ${isS?'on':''}">${isS?'✓':''}</div>`:''}<div class="date-box ${red?'red':''}"><strong class="tabular">${d}</strong><span class="wk" style="font-size:0.72em;">${WK[wi]}</span></div><div style="min-width:0;flex:1;"><div style="font-size:0.92em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${line}</div>${tags.length?`<div class="badge-row">${tags.join('')}</div>`:''}</div></div><strong class="tabular" style="font-size:0.92em;color:${dayRightCol};flex-shrink:0;">${dayRight}</strong></button>`;
         }
         document.getElementById('dayList').innerHTML = html;
       } else {
@@ -1461,25 +1969,51 @@
         let h = '';
         for (let i=0; i<fw; i++) h += `<div class="cal-cell empty"></div>`;
         for (let d=1; d<=sm.dm; d++) {
-          const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = HK_HOL[k], red = wi===0||!!hol;
+          const k = mkDate(y,m,d), wi = new Date(y,m-1,d).getDay(), hol = getHkHoliday(k), red = wi===0||!!hol;
           const dblDay = isDoubleOtDay(k);
           const isT = cfg.highlightToday && k===tStr, isS = multi && sel.has(k), rec = S.records[k], c = rec ? calcDay(k,rec,sm.dm) : null;
           const mb = [];
+          let offCls = '', botTxt = '', botCol = 'var(--text-muted)';
           if (isT) mb.push(`<span class="cal-mini" style="background:var(--emerald);color:#041a14;">今</span>`);
           if (rec && c) {
-            if (c.dt!=='normal') mb.push(`<span class="cal-mini" style="background:var(--sky-soft);color:var(--sky);">假</span>`);
-            else {
+            if (c.dt === 'rd') {
+              offCls = 'cal-off-rd';
+              mb.push(`<span class="cal-off-pill">例假</span>`);
+              botTxt = 'OFF';
+            } else if (c.dt === 'stat') {
+              offCls = 'cal-off-stat';
+              mb.push(`<span class="cal-off-pill">法假</span>`);
+              botTxt = (!cfg.masked && c.delta >= 1) ? '+$' + Math.round(c.delta) : 'OFF';
+            } else if (c.dt === 'al') {
+              offCls = 'cal-off-al';
+              mb.push(`<span class="cal-off-pill">大假</span>`);
+              botTxt = (!cfg.masked && c.delta >= 1) ? '+$' + Math.round(c.delta) : 'OFF';
+            } else if (c.dt === 'ul') {
+              offCls = 'cal-off-ul';
+              mb.push(`<span class="cal-off-pill">無薪</span>`);
+              botTxt = cfg.masked ? '-$**' : (c.delta <= -1 ? '-$' + Math.round(Math.abs(c.delta)) : 'OFF');
+            } else if (c.dt === 'sl') {
+              offCls = 'cal-off-sl';
+              mb.push(`<span class="cal-off-pill">病假</span>`);
+              botTxt = cfg.masked ? '$**' : (c.delta <= -1 ? '-$' + Math.round(Math.abs(c.delta)) : (c.delta >= 1 ? '+$' + Math.round(c.delta) : 'OFF'));
+            } else {
               if (rec.dutyPeriod==='morning') mb.push(`<span class="cal-mini" style="background:var(--amber-soft);color:var(--amber);">早</span>`);
               if (rec.dutyPeriod==='night') mb.push(`<span class="cal-mini" style="background:var(--purple-soft);color:var(--purple);">夜</span>`);
               if (rec.yellowMaster) mb.push(`<span class="cal-mini" style="background:var(--amber);color:#1c1917;">黃</span>`);
               if (rec.noMeal || rec.noMealDeduct) mb.push(`<span class="cal-mini" style="background:var(--amber-soft);color:var(--amber);">休</span>`);
               if (rec.doubleOT || rec.doubleOt) mb.push(`<span class="cal-mini" style="background:var(--danger-soft);color:var(--coral);">雙補水</span>`);
+              const dv = c.delta;
+              botTxt = cfg.masked ? '$**' : (dv >= 1 ? '+$' + Math.round(dv) : (dv <= -1 ? '-$' + Math.round(Math.abs(dv)) : '$0'));
+              botCol = dv > 0 ? 'var(--emerald-bright)' : (dv < 0 ? 'var(--coral)' : 'var(--text-muted)');
             }
           } else if (dblDay) {
             mb.push(`<span class="cal-mini" style="border:1px solid rgba(248,113,113,0.65);color:var(--coral);">雙補水</span>`);
           }
-          const dv = c ? c.delta : 0, mt = c ? (cfg.masked?'$**':(dv>=1?'+$'+Math.round(dv):(dv<=-1?'-$'+Math.round(Math.abs(dv)):'$0'))) : '';
-          h += `<button type="button" data-date="${k}" class="cal-cell ${red?'is-red':''} ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><span class="tabular" style="font-size:0.86em;font-weight:900;color:${red?'var(--coral)':'var(--text-main)'};">${d}</span><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px;">${mb.join('')}</div><span class="tabular" style="font-size:9px;font-weight:900;color:${dv>0?'var(--emerald-bright)':(dv<0?'var(--coral)':'var(--text-muted)')};">${mt}</span></button>`;
+          const holHtml = hol ? `<span class="cal-hol-txt" title="${esc(hol)}">${esc(shortHolName(hol))}</span>` : '';
+          const botHtml = offCls
+            ? `<span class="tabular cal-off-txt">${botTxt}</span>`
+            : `<span class="tabular" style="font-size:9px;font-weight:900;color:${botCol};">${botTxt}</span>`;
+          h += `<button type="button" data-date="${k}" class="cal-cell ${red?'is-red':''} ${offCls} ${rec?'has-data':''} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><div style="display:flex;flex-direction:column;align-items:center;line-height:1.05;max-width:100%;"><span class="tabular" style="font-size:0.86em;font-weight:900;color:${red?'var(--coral)':'var(--text-main)'};">${d}</span>${holHtml}</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1px;">${mb.join('')}</div>${botHtml}</button>`;
         }
         document.getElementById('calGrid').innerHTML = h;
       }
@@ -1531,7 +2065,7 @@
       getScopeMonths().forEach(({y,m}) => {
         const s = calcMonth(y,m), inc = yrMode==='all12' || s.has;
         if (inc) { g+=s.gross; n+=s.net; wd+=s.wd; nm+=s.netM; ot+=s.otP; al+=s.allowAll; }
-        h += `<button type="button" class="yr-row" onclick="jumpYm(${y},${m})"><div><strong>${y}年${m}月</strong><div style="font-size:0.74em;color:var(--text-muted);">${s.wd}日 · ${(s.netM/60).toFixed(1)}h · ${s.isH?`${s.w.toFixed(1)}h OT`:`${s.w.toFixed(1)}水`}</div></div><strong class="tabular" style="color:var(--emerald-bright);">${inc?fmtMoney(s.gross):'$0.00'} ›</strong></button>`;
+        h += `<button type="button" class="yr-row" onclick="jumpYm(${y},${m})"><div><strong>${y}年${m}月</strong><div style="font-size:0.74em;color:var(--text-muted);">${s.wd}日 · ${(s.netM/60).toFixed(1)}h · ${(s.isH||s.isD)?`${s.w.toFixed(1)}h OT`:`${s.w.toFixed(1)}水`}</div></div><strong class="tabular" style="color:var(--emerald-bright);">${inc?fmtMoney(s.gross):'$0.00'} ›</strong></button>`;
       });
       document.getElementById('yrGross').textContent = fmtMoney(g);
       document.getElementById('yrNet').textContent = fmtMoney(n);
@@ -1554,7 +2088,7 @@
       document.getElementById('pillBackGuard').classList.toggle('on', !!c.doubleBackExit);
       document.getElementById('togSwipeMonth').classList.toggle('active', c.swipeMonth !== false);
       document.getElementById('pillSwipeMonth').classList.toggle('on', c.swipeMonth !== false);
-      document.getElementById('updWeekly').classList.toggle('active', c.updateMode!=='manual');
+      document.getElementById('updDaily').classList.toggle('active', c.updateMode!=='manual');
       document.getElementById('updManual').classList.toggle('active', c.updateMode==='manual');
       document.getElementById('lastChkLbl').textContent = c.lastCheck ? `上次檢查：${new Date(c.lastCheck).toLocaleString('zh-HK')}` : '上次檢查：尚未檢查';
       updateSwStatusUI();
@@ -1568,7 +2102,7 @@
       document.getElementById('cfgYellow').value = c.yellowPay || 0;
       document.getElementById('salHistList').innerHTML = c.salaryHistory.map((x, i) => `
         <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-input);border:1px solid var(--border);border-radius:9px;padding:8px 10px;">
-          <div><span class="badge b-emerald tabular">${x.effectiveFrom}起</span> <strong class="tabular">${c.masked?'$****':(x.payMode==='hourly'?`$${x.hourly||x.hourlyRate||0}/時`:`$${Number(x.base||x.baseSalary||0).toLocaleString()}`)}</strong></div>
+          <div><span class="badge b-emerald tabular">${x.effectiveFrom}起</span> <strong class="tabular">${c.masked?'$****':(x.payMode==='daily'?`$${x.daily||x.dailyRate||0}/日 · OT $${x.dailyOt||x.dailyOtRate||0}/時`:(x.payMode==='hourly'?`$${x.hourly||x.hourlyRate||0}/時`:`$${Number(x.base||x.baseSalary||0).toLocaleString()}`))}</strong></div>
           ${c.salaryHistory.length>1?`<button type="button" class="pill-btn" style="color:var(--coral);" onclick="delSal(${i})">刪除</button>`:''}
         </div>`).join('');
     }
@@ -1715,12 +2249,13 @@
       document.getElementById('dayTitle').textContent = `${y}年${m}月${d}日 (週${WK[new Date(y,m-1,d).getDay()]})`;
       document.getElementById('copyPrevBtn').classList.remove('hidden');
       document.getElementById('copyPrevBtn').textContent = `📋 複製前一日 (${pDt.getMonth()+1}/${pDt.getDate()})`;
-      const hol = HK_HOL[k], ht = document.getElementById('dayHolTag');
+      const hol = getHkHoliday(k), ht = document.getElementById('dayHolTag');
       if (hol) { ht.textContent=hol; ht.classList.remove('hidden'); } else ht.classList.add('hidden');
       const dblDay = isDoubleOtDay(k), dtg = document.getElementById('dayDblTag');
       if (dblDay) {
-        const dl = DOUBLE_OT_DAYS[k];
-        dtg.textContent = (!hol && dl) ? `🔥 指定雙補水日 · ${dl}` : '🔥 指定雙補水日';
+        const dl = getDoubleOtLabel(k);
+        const dblPrefix = effRate(k.slice(0,7)).payMode === 'daily' ? '🔥 日薪雙補水日' : '🔥 指定雙補水日';
+        dtg.textContent = (!hol && dl) ? `${dblPrefix} · ${dl}` : dblPrefix;
         dtg.classList.remove('hidden');
       } else dtg.classList.add('hidden');
       const hasRec = Boolean(S.records[k]);
@@ -1740,6 +2275,7 @@
         carA: Boolean(ex.carA ?? ex.aRoute),
         carB: Boolean(ex.carB ?? ex.bRoute),
         wrongDepot: Boolean(ex.wrongDepot),
+        wrongDepotCount: clampWdCnt(ex.wrongDepotCount),
         otherAllow: ex.otherAllow || '',
         note: ex.note || ''
       };
@@ -1763,7 +2299,7 @@
       } else dtg.classList.add('hidden');
       document.getElementById('dayClearBtn').classList.add('hidden');
       document.getElementById('dayPrevBox').classList.add('hidden');
-      draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMeal:false, doubleOT:false, night:false, overnight:false, carA:false, carB:false, wrongDepot:false, otherAllow:'', note:'' };
+      draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMeal:false, doubleOT:false, night:false, overnight:false, carA:false, carB:false, wrongDepot:false, wrongDepotCount:1, otherAllow:'', note:'' };
       fillDraftInputs(); syncDayUI(); openModal('dayModal');
     }
     function fillDraftInputs() {
@@ -1785,14 +2321,24 @@
         noMeal: Boolean(pr.noMeal ?? pr.noMealDeduct),
         doubleOT: curDbl ? true : (prevDbl ? false : Boolean(pr.doubleOT ?? pr.doubleOt)),
         carA: Boolean(pr.carA ?? pr.aRoute),
-        carB: Boolean(pr.carB ?? pr.bRoute)
+        carB: Boolean(pr.carB ?? pr.bRoute),
+        wrongDepotCount: clampWdCnt(pr.wrongDepotCount)
       };
       fillDraftInputs(); syncDayUI(); toast(curDbl ? '已複製前一日設定（本日自動開啟雙補水）' : '已複製前一日設定');
     }
     function setDraftType(t) { draft.dayType=t; syncDayUI(); }
     function setDraftShift(t) { draft.shiftType=t; syncDayUI(); }
     function togglePeriod(p) { draft.dutyPeriod=draft.dutyPeriod===p?'':p; syncDayUI(); }
-    function toggleFlag(k) { draft[k]=!draft[k]; syncDayUI(); }
+    function toggleFlag(k) {
+      draft[k] = !draft[k];
+      if (k === 'wrongDepot' && draft.wrongDepot) draft.wrongDepotCount = clampWdCnt(draft.wrongDepotCount);
+      syncDayUI();
+    }
+    function setWrongDepotCnt(n) {
+      draft.wrongDepot = true;
+      draft.wrongDepotCount = clampWdCnt(n);
+      syncDayUI();
+    }
     function onTimeIn(id, nxt) {
       const el = document.getElementById(id), dig = el.value.replace(/\D/g,'').slice(0,4);
       el.value = dig.length>2 ? `${dig.slice(0,2)}:${dig.slice(2)}` : dig;
@@ -1829,31 +2375,41 @@
       document.getElementById('chA').classList.toggle('active', draft.carA);
       document.getElementById('chB').classList.toggle('active', draft.carB);
       document.getElementById('chW').classList.toggle('active', draft.wrongDepot);
+      const wdCnt = clampWdCnt(draft.wrongDepotCount);
+      document.getElementById('wrongDepotCntWrap').classList.toggle('hidden', !draft.wrongDepot);
+      [1,2,3,4].forEach(n => document.getElementById('wdc'+n).classList.toggle('active', wdCnt===n));
+      const wdUnit = Number(S.cfg.wrongDepot) || 0;
+      document.getElementById('wdCntHint').textContent = S.cfg.masked
+        ? '$****'
+        : (wdUnit > 0 ? `${fmtMoney(wdCnt * wdUnit, true)}（$${wdUnit}×${wdCnt}）` : '$0.00（單價未設）');
 
       if (!isBulk && editDate) {
         const [y,m] = editDate.split('-').map(Number), dmCur = dim(y,m), c = calcDay(editDate, draft, dmCur);
-        const r = effRate(editDate.slice(0,7)), isH = r.payMode === 'hourly';
+        const r = effRate(editDate.slice(0,7)), isH = r.payMode === 'hourly', isD = r.payMode === 'daily';
         const pHrs = document.getElementById('prevHrs'), pPay = document.getElementById('prevPay');
         const pt = [];
         if (draft.dayType === 'sl') {
-          if (isH) {
+          if (isD) {
+            pHrs.textContent = `病假當日薪：${fmtMoney(c.slPay)}（基本日薪/ADW × 4/5）`;
+          } else if (isH) {
             pHrs.textContent = `病假當日薪：${fmtMoney(c.slPay)}（8小時/ADW × 4/5）`;
           } else {
             pHrs.textContent = `病假當日薪：${fmtMoney(c.slPay)}（月薪÷${dmCur}日 × 4/5）`;
             pt.push(`<span class="badge b-amber">當日原日薪 ${fmtMoney(c.dBase)} · 底薪扣減 1/5</span>`);
           }
         } else if (draft.dayType === 'ul') {
-          pHrs.textContent = isH ? '無薪假（不計工時）' : `無薪假（月薪 ÷ ${dmCur}日全扣）`;
+          pHrs.textContent = isD ? '無薪假（不計日薪）' : (isH ? '無薪假（不計工時）' : `無薪假（月薪 ÷ ${dmCur}日全扣）`);
         } else if (draft.dayType === 'stat' || draft.dayType === 'al') {
-          pHrs.textContent = isH ? '713 有薪假（估算 ADW 日薪）' : '713 有薪假補差（對比基本日薪）';
+          pHrs.textContent = (isH || isD) ? '713 有薪假（估算 ADW 日薪）' : '713 有薪假補差（對比基本日薪）';
         } else if (draft.dayType === 'rd') {
-          pHrs.textContent = '例假 RD（不扣底薪）';
+          pHrs.textContent = (isH || isD) ? '例假 RD（不計人工）' : '例假 RD（不扣底薪）';
         } else {
-          pHrs.textContent = isH
+          pHrs.textContent = (isH || isD)
             ? `預計工時：${(c.netM/60).toFixed(2)} 小時（超時 ${c.w.toFixed(2)}h）`
             : `預計補水：${c.w.toFixed(1)}水（${fmtMoney(c.otP, true)}）`;
-          if (draft.noMeal) pt.push(`<span class="badge b-amber">${isH ? '含飯鐘轉小休 +1.0小時' : '含飯鐘轉小休 +2.0水'}</span>`);
+          if (draft.noMeal) pt.push(`<span class="badge b-amber">${(isH || isD) ? '含飯鐘轉小休 +1.0小時' : '含飯鐘轉小休 +2.0水'}</span>`);
           if (draft.doubleOT) pt.push(`<span class="badge b-red">雙補水 ×2</span>`);
+          if (draft.wrongDepot) pt.push(`<span class="badge b-emerald">錯廠 ×${wdCnt}</span>`);
         }
         pPay.textContent = fmtMoney(c.delta, true);
         pPay.style.color = c.delta < -0.004 ? 'var(--coral)' : 'var(--emerald-bright)';
@@ -1868,14 +2424,14 @@
         sel.forEach(k => {
           const recDbl = draft.dayType === 'normal' ? (draft.doubleOT || isDoubleOtDay(k)) : false;
           if (draft.dayType === 'normal' && !draft.doubleOT && isDoubleOtDay(k)) autoDbl++;
-          S.records[k] = { ...(S.records[k]||{}), ...draft, doubleOT: recDbl };
+          S.records[k] = { ...(S.records[k]||{}), ...draft, wrongDepotCount: draft.wrongDepot ? clampWdCnt(draft.wrongDepotCount) : 1, doubleOT: recDbl };
         });
         toast(autoDbl > 0 ? `已統一套用至 ${sel.size} 日（其中 ${autoDbl} 日自動開雙補水）` : `已統一套用至 ${sel.size} 日`);
         exitMulti();
       } else if (editDate) {
         const empty = baseEmpty && (isDoubleOtDay(editDate) ? true : !draft.doubleOT);
         if (empty) delete S.records[editDate];
-        else S.records[editDate] = { ...(S.records[editDate]||{}), ...draft };
+        else S.records[editDate] = { ...(S.records[editDate]||{}), ...draft, wrongDepotCount: draft.wrongDepot ? clampWdCnt(draft.wrongDepotCount) : 1 };
       }
       save(); render(); closeModal('dayModal');
     }
@@ -1884,10 +2440,27 @@
 
     // Salary Wizard & History
     function openWizard() { openModal('wizardModal'); }
-    function setWzMode(m) { wzMode=m; document.getElementById('wzM').classList.toggle('active',m==='monthly'); document.getElementById('wzH').classList.toggle('active',m==='hourly'); document.getElementById('wzMWrap').classList.toggle('hidden',m!=='monthly'); document.getElementById('wzHWrap').classList.toggle('hidden',m!=='hourly'); }
+    function setWzMode(m) {
+      wzMode = m;
+      document.getElementById('wzM').classList.toggle('active', m==='monthly');
+      document.getElementById('wzH').classList.toggle('active', m==='hourly');
+      document.getElementById('wzD').classList.toggle('active', m==='daily');
+      document.getElementById('wzMWrap').classList.toggle('hidden', m!=='monthly');
+      document.getElementById('wzHWrap').classList.toggle('hidden', m!=='hourly');
+      document.getElementById('wzDWrap').classList.toggle('hidden', m!=='daily');
+    }
     function setWzDiv(d) { wzDiv=d; document.getElementById('wzD240').classList.toggle('active',d===240); document.getElementById('wzD208').classList.toggle('active',d===208); }
     function confirmWizard() {
-      S.cfg.salaryHistory = [{ effectiveFrom:'2020-01', payMode:wzMode, base:Math.max(0,+document.getElementById('wzBase').value||0), div:wzDiv, hourly:Math.max(0,+document.getElementById('wzHour').value||0), mult:+document.getElementById('wzMult').value||1.5 }];
+      S.cfg.salaryHistory = [{
+        effectiveFrom: '2020-01',
+        payMode: wzMode,
+        base: Math.max(0, +document.getElementById('wzBase').value || 0),
+        div: wzDiv,
+        hourly: Math.max(0, +document.getElementById('wzHour').value || 0),
+        mult: +document.getElementById('wzMult').value || 1.5,
+        daily: Math.max(0, +document.getElementById('wzDaily').value || 0),
+        dailyOt: Math.max(0, +document.getElementById('wzDailyOt').value || 0)
+      }];
       safeSet(WIZARD_KEY,'1'); safeSet(LAST_VER_KEY,APP_VERSION); save(); closeModal('wizardModal'); render(); toast('已完成設定');
     }
     function openSalaryModal() {
@@ -1896,14 +2469,33 @@
       document.getElementById('smBase').value = (r.base||r.baseSalary)>0?(r.base||r.baseSalary):'';
       document.getElementById('smHour').value = (r.hourly||r.hourlyRate)>0?(r.hourly||r.hourlyRate):'';
       document.getElementById('smMult').value = r.mult||r.hourlyOtMult||1.5;
+      document.getElementById('smDaily').value = (r.daily||r.dailyRate)>0?(r.daily||r.dailyRate):'';
+      document.getElementById('smDailyOt').value = (r.dailyOt||r.dailyOtRate)>0?(r.dailyOt||r.dailyOtRate):'';
       document.getElementById('smEff').value = ym;
       setSmMode(smMode); setSmDiv(smDiv); openModal('salaryModal');
     }
-    function setSmMode(m) { smMode=m; document.getElementById('smMonthly').classList.toggle('active',m==='monthly'); document.getElementById('smHourly').classList.toggle('active',m==='hourly'); document.getElementById('smMWrap').classList.toggle('hidden',m!=='monthly'); document.getElementById('smHWrap').classList.toggle('hidden',m!=='hourly'); }
+    function setSmMode(m) {
+      smMode = m;
+      document.getElementById('smMonthly').classList.toggle('active', m==='monthly');
+      document.getElementById('smHourly').classList.toggle('active', m==='hourly');
+      document.getElementById('smDailyBtn').classList.toggle('active', m==='daily');
+      document.getElementById('smMWrap').classList.toggle('hidden', m!=='monthly');
+      document.getElementById('smHWrap').classList.toggle('hidden', m!=='hourly');
+      document.getElementById('smDWrap').classList.toggle('hidden', m!=='daily');
+    }
     function setSmDiv(d) { smDiv=d; document.getElementById('smD240').classList.toggle('active',d===240); document.getElementById('smD208').classList.toggle('active',d===208); }
     function saveSalaryModal() {
       const ef = document.getElementById('smEff').value || mkYm(S.year,S.month);
-      const entry = { effectiveFrom:ef, payMode:smMode, base:Math.max(0,+document.getElementById('smBase').value||0), div:smDiv, hourly:Math.max(0,+document.getElementById('smHour').value||0), mult:+document.getElementById('smMult').value||1.5 };
+      const entry = {
+        effectiveFrom: ef,
+        payMode: smMode,
+        base: Math.max(0, +document.getElementById('smBase').value || 0),
+        div: smDiv,
+        hourly: Math.max(0, +document.getElementById('smHour').value || 0),
+        mult: +document.getElementById('smMult').value || 1.5,
+        daily: Math.max(0, +document.getElementById('smDaily').value || 0),
+        dailyOt: Math.max(0, +document.getElementById('smDailyOt').value || 0)
+      };
       const idx = S.cfg.salaryHistory.findIndex(x=>x.effectiveFrom===ef);
       if (idx>=0) S.cfg.salaryHistory[idx]=entry; else S.cfg.salaryHistory.push(entry);
       save(); render(); closeModal('salaryModal'); toast(`已儲存 ${ef} 薪金設定`);
@@ -1985,7 +2577,7 @@
     }
     function dismissUpd() {
       closeModal('updModal');
-      if (S.cfg.updateMode === 'weekly') { S.cfg.updateMode = 'manual'; save(); render(); toast('已暫不更新，並切換為手動偵測模式'); }
+      if (S.cfg.updateMode !== 'manual') { S.cfg.updateMode = 'manual'; save(); render(); toast('已暫不更新，並切換為手動偵測模式'); }
     }
     // Service Worker (sw.js) integration: Strict Cache-First + Ask-Before-Update + Safe Cache Rescue
     let swReg = null;
@@ -2201,6 +2793,7 @@
         try {
           const p = JSON.parse(rd.result), d = defState();
           S = { ...d, ...p, cfg: { ...d.cfg, ...(p.cfg||p.config||{}) }, records: p.records||{}, bonuses: p.bonuses||p.monthBonuses||{} };
+          if (S.cfg.updateMode === 'weekly' || !S.cfg.updateMode) S.cfg.updateMode = 'daily';
           const recCount = migrate(S.records);
           save(); render();
           toast(recCount > 0 ? `已還原備份（並搶救 ${recCount} 筆舊標記）` : '已成功還原備份');
@@ -2343,7 +2936,7 @@
             if (!S.cfg.lastCheck) {
               S.cfg.lastCheck = Date.now();
               save();
-            } else if (Date.now() - S.cfg.lastCheck >= 7 * 86400000) {
+            } else if (Date.now() - S.cfg.lastCheck >= 1 * 86400000) {
               checkForUpdates(false);
             }
           }
