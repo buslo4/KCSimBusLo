@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.27" />
+  <meta name="app-version" content="1.28" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.27)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.27","date":"2026-12","items":["新增 2027 年全數 13 個指定雙補水日子（含年廿九、年初一、年初八、年初九、受難節翌日、清明節、9月1日、中秋節、國慶日、12月19日、冬至、12月24日及聖誕節）：月曆與列表清晰標示，開更／多選套用工作更時自動預開雙補水","補齊並強化 2027 年全部香港公眾假期標示：詳盡列表與簡易月曆均與星期日一致以紅色標示日期框與日期數字"]}</script>
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.28)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.28","date":"2026-12","items":["新增頂部年份月份快速選擇器：點擊「2026年 12月 ▾」即時彈出年份及 1–12 月格，一撳直達任何過去或未來月份（例如 2025 年 11 月），免逐月左右掃","年份月份選擇器自動以小圓點標示已有更表／獎金紀錄嘅月份，並標示今月位置，方便快速回查舊糧"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -124,7 +124,47 @@
       width: 32px; height: 32px; border-radius: 9px; background: var(--bg-input);
       border: 1px solid var(--border); font-size: 1.15em; font-weight: 800; color: var(--text-sub);
     }
-    .month-label { font-size: 1.05em; font-weight: 900; min-width: 108px; text-align: center; }
+    .month-label-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-width: 118px; padding: 5px 10px; border-radius: 9px;
+      background: transparent; border: 1px solid transparent;
+      font-size: 1.05em; font-weight: 900; color: var(--text-main);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .month-label-btn:active, .month-label-btn:hover { background: var(--bg-input); border-color: var(--border-strong); }
+    .month-caret { font-size: 0.7em; color: var(--emerald-bright); opacity: 0.9; }
+    .ym-yr-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 8px; margin-bottom: 8px;
+    }
+    .ym-yr-title { font-size: 1.12em; font-weight: 900; color: var(--text-main); }
+    .ym-yr-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    .ym-yr-pill {
+      padding: 6px 2px; border-radius: 8px; background: var(--bg-input);
+      border: 1px solid var(--border); color: var(--text-muted);
+      font-size: 0.8em; font-weight: 800; text-align: center;
+    }
+    .ym-yr-pill.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 900; }
+    .ym-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
+    .ym-cell {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-height: 46px; padding: 8px 4px; border-radius: 11px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-main); font-size: 0.92em; font-weight: 800;
+    }
+    .ym-cell.is-now { border-color: var(--emerald-bright); }
+    .ym-cell.active { background: var(--emerald); border-color: var(--emerald); color: #041a14; font-weight: 900; }
+    .ym-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--amber);
+      display: inline-block;
+    }
+    .ym-cell.active .ym-dot { background: #041a14; }
+    .ym-now-tag {
+      position: absolute; top: 3px; right: 4px; font-size: 9px; font-weight: 900;
+      color: var(--emerald-bright); line-height: 1;
+    }
+    .ym-cell.active .ym-now-tag { color: #041a14; }
     .today-btn {
       padding: 6px 11px; border-radius: 999px; background: var(--emerald-soft);
       border: 1px solid var(--border-strong); color: var(--emerald-bright); font-size: 0.82em; font-weight: 800;
@@ -400,7 +440,7 @@
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.27)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.28)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -412,7 +452,7 @@
     <div id="globalMonthBar" class="month-bar">
       <div class="month-nav">
         <button type="button" class="month-btn" onclick="changeMonth(-1)">‹</button>
-        <span id="monthLabel" class="month-label tabular">2026年 12月</span>
+        <button type="button" id="monthLabelBtn" class="month-label-btn tabular" onclick="openYmPicker()" aria-label="快速選擇年份及月份"><span id="monthLabel">2026年 12月</span><span class="month-caret">▾</span></button>
         <button type="button" class="month-btn" onclick="changeMonth(1)">›</button>
       </div>
       <button type="button" class="today-btn" onclick="jumpToToday()">📍 今月</button>
@@ -605,7 +645,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.27</span>
+          <span class="badge b-emerald tabular">v1.28</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
@@ -802,7 +842,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.27)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.28)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -862,7 +902,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.27)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.28)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -876,6 +916,28 @@
       <div id="vhBar" class="ver-bar"></div>
       <div id="vhDd" class="ver-dd hidden"></div>
       <div id="vhBody"></div>
+    </div>
+  </div>
+
+  <!-- Year & Month Quick Picker Modal -->
+  <div id="ymModal" class="modal-bg center" onclick="if(event.target===this) closeModal('ymModal')">
+    <div class="sheet" style="max-width:390px; border-color:var(--emerald);">
+      <div class="sheet-head">
+        <h3 class="sheet-title">📅 快速選擇年份及月份</h3>
+        <button type="button" class="pill-btn" onclick="closeModal('ymModal')">關閉</button>
+      </div>
+      <div class="ym-yr-bar">
+        <button type="button" class="month-btn" onclick="stepYmPickYear(-1)" aria-label="上一年">‹</button>
+        <span id="ymPickYearLbl" class="ym-yr-title tabular">2026年</span>
+        <button type="button" class="month-btn" onclick="stepYmPickYear(1)" aria-label="下一年">›</button>
+      </div>
+      <div id="ymYearStrip" class="ym-yr-strip"></div>
+      <div id="ymMonthGrid" class="ym-grid"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:0.75em; color:var(--text-muted);">
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span class="ym-dot"></span>已有更表／獎金紀錄</span>
+        <span>點擊月份即時跳轉</span>
+      </div>
+      <button type="button" class="btn-full btn-out" style="color:var(--emerald-bright);" onclick="jumpToTodayFromPicker()">📍 跳返今月</button>
     </div>
   </div>
 
@@ -897,11 +959,18 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.27';
+    const APP_VERSION = '1.28';
 
     const APP_CHANGELOG = [
       {
-        version: '1.27', date: '2026-12', tag: '最新版',
+        version: '1.28', date: '2026-12', tag: '最新版',
+        items: [
+          '新增頂部年份月份快速選擇器：點擊「2026年 12月 ▾」即時彈出年份及 1–12 月格，一撳直達任何過去或未來月份（例如 2025 年 11 月），免逐月左右掃',
+          '年份月份選擇器自動以小圓點標示已有更表／獎金紀錄嘅月份，並標示今月位置，方便快速回查舊糧'
+        ]
+      },
+      {
+        version: '1.27', date: '2026-12', tag: '歷史版本',
         items: [
           '新增 2027 年全數 13 個指定雙補水日子（含年廿九、年初一、年初八、年初九、受難節翌日、清明節、9月1日、中秋節、國慶日、12月19日、冬至、12月24日及聖誕節）：月曆與列表清晰標示，開更／多選套用工作更時自動預開雙補水',
           '補齊並強化 2027 年全部香港公眾假期標示：詳盡列表與簡易月曆均與星期日一致以紅色標示日期框與日期數字'
@@ -1005,7 +1074,7 @@
     const WK = ['日','一','二','三','四','五','六'];
     const DT_LBL = { normal:'工作', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
     const T2S = {
-      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐'
+      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐','達':'达','圓':'圆','擇':'择','擊':'击'
     };
 
     const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1514,6 +1583,61 @@
         document.getElementById('nav'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active', k===t);
       });
       render();
+    }
+    let ymPickYear = new Date().getFullYear();
+    function hasMonthData(y, m) {
+      const ym = mkYm(y, m);
+      if ((Number(S.bonuses[ym]) || 0) > 0) return true;
+      const prefix = ym + '-';
+      for (const k in S.records) {
+        if (k.startsWith(prefix)) return true;
+      }
+      return false;
+    }
+    function openYmPicker() {
+      ymPickYear = S.year;
+      renderYmPicker();
+      openModal('ymModal');
+    }
+    function stepYmPickYear(delta) {
+      ymPickYear = Math.max(2020, Math.min(2099, ymPickYear + delta));
+      renderYmPicker();
+    }
+    function setYmPickYear(y) {
+      ymPickYear = Math.max(2020, Math.min(2099, y));
+      renderYmPicker();
+    }
+    function renderYmPicker() {
+      const now = new Date(), ny = now.getFullYear(), nm = now.getMonth() + 1;
+      document.getElementById('ymPickYearLbl').textContent = `${ymPickYear}年`;
+      const startY = Math.max(2020, Math.min(2095, ymPickYear - 2));
+      let yrHtml = '';
+      for (let y = startY; y < startY + 5; y++) {
+        yrHtml += `<button type="button" class="ym-yr-pill tabular ${y===ymPickYear?'active':''}" onclick="setYmPickYear(${y})">${y}</button>`;
+      }
+      document.getElementById('ymYearStrip').innerHTML = yrHtml;
+      let mHtml = '';
+      for (let m = 1; m <= 12; m++) {
+        const isActive = (ymPickYear === S.year && m === S.month);
+        const isNow = (ymPickYear === ny && m === nm);
+        const hasRec = hasMonthData(ymPickYear, m);
+        mHtml += `<button type="button" class="ym-cell tabular ${isActive?'active':''} ${isNow?'is-now':''}" onclick="selectYm(${ymPickYear},${m})">${isNow?'<span class="ym-now-tag">今</span>':''}<span>${m}月</span>${hasRec?'<span class="ym-dot" aria-label="有紀錄"></span>':''}</button>`;
+      }
+      document.getElementById('ymMonthGrid').innerHTML = mHtml;
+      applyLang();
+    }
+    function selectYm(y, m) {
+      S.year = y; S.month = m; sel.clear(); save();
+      closeModal('ymModal');
+      render();
+      const now = new Date();
+      if (curTab === 'schedule' && y === now.getFullYear() && m === now.getMonth() + 1) {
+        setTimeout(scrollToToday, 80);
+      }
+    }
+    function jumpToTodayFromPicker() {
+      closeModal('ymModal');
+      jumpToToday();
     }
     function changeMonth(d) { S.month+=d; if(S.month>12){S.month=1;S.year++;} if(S.month<1){S.month=12;S.year--;} sel.clear(); save(); render(); }
     function jumpYm(y,m) { S.year=y; S.month=m; save(); switchTab('schedule'); }
@@ -2098,7 +2222,7 @@
       try { history.pushState({g:1}, ''); } catch(e) {}
       window.addEventListener('popstate', () => {
         if (!S.cfg.doubleBackExit) return;
-        for (const id of ['dayModal','salaryModal','bonusModal','resetModal','updModal','chgModal','vhModal','guideModal']) {
+        for (const id of ['dayModal','ymModal','salaryModal','bonusModal','resetModal','updModal','chgModal','vhModal','guideModal']) {
           if (document.getElementById(id)?.classList.contains('open')) {
             if (id==='resetModal') closeResetModal(); else if (id==='chgModal') closeChgModal(); else closeModal(id);
             try { history.pushState({g:1}, ''); } catch(e) {}
