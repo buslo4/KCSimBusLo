@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.31" />
+  <meta name="app-version" content="1.33" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.31)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.31","date":"2026-12","items":["新增「日薪制」計糧模式（設定精靈及調薪介面均可揀選）：由用家自訂基本日薪 ($/日) 及 8 小時後超時 OT 時薪 ($/時)，並支援飯鐘轉小休 (+1.0 小時)、雙補水 (OT ×2) 及 713 / 病假 (4/5)","區分 2027 年兩套官方指定雙補水日子：日薪版套用左欄 13 日（含 2/7 年初二、3/29 復活節星期一、5/13 佛誕）；月薪及時薪版套用右欄 13 日（含 3/27 受難節翌日、12/24、12/25 聖誕節）","詳盡模式加入與簡約模式一致嘅休假分色（例假／法假／大假／無薪假／病假專屬底色、框線、OFF 標籤），並於主畫面下方加入共用色彩圖例","更新偵測改為「每日自動偵測 (每1日)」，舊版「每7日」設定自動升級至每日偵測（只抓取細檔 version.json，全年流量仍不足 1 MB；手動模式維持不變）"]}</script>
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.33)</title>
+  <script type="application/json" id="app-changelog-data">{"version":"1.33","date":"2026-12","items":["將「例假 (RD)」配色改為鮮明易辨嘅「鮮桃粉／櫻花粉」（詳盡模式、簡易月曆及底部圖例同步更新），與法假藍、大假紫、無薪紅、病假琥珀及深綠底色完全區隔，黑暗及明亮模式都清晰舒服"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -254,9 +254,15 @@
 
     /* Detailed List off-work day highlighting matching Simple Calendar (rd / stat / al / ul / sl) */
     .day-card.day-off-rd {
-      background: repeating-linear-gradient(-45deg, rgba(148,163,184,0.14) 0 5px, rgba(15,23,42,0.16) 5px 10px);
-      border: 1.5px dashed rgba(148,163,184,0.58);
+      background: linear-gradient(135deg, #5c1d42 0%, #481533 100%);
+      border: 1.5px solid #f472b6;
+      box-shadow: inset 0 0 0 1px rgba(244,114,182,0.16);
     }
+    .day-card.day-off-rd .day-off-sub { color: #fbcfe8; }
+    .day-card.day-off-rd .day-off-right { color: #fbcfe8 !important; }
+    .day-card.day-off-rd .date-box:not(.red) { background: rgba(48,8,30,0.58); border-color: rgba(244,114,182,0.55); }
+    .day-card.day-off-rd .date-box.red { background: rgba(127,29,29,0.52); border-color: rgba(254,202,202,0.72); }
+    .day-card.day-off-rd .date-box.red .wk, .day-card.day-off-rd .date-box.red strong { color: #fecaca; }
     .day-card.day-off-stat {
       background: linear-gradient(135deg, rgba(56,189,248,0.20) 0%, rgba(14,116,144,0.14) 100%);
       border: 1.5px solid rgba(56,189,248,0.68);
@@ -274,9 +280,15 @@
       border: 1.5px solid rgba(245,158,11,0.58);
     }
     body.theme-light .day-card.day-off-rd {
-      background: repeating-linear-gradient(-45deg, rgba(100,116,139,0.12) 0 5px, rgba(241,245,249,0.92) 5px 10px);
-      border-color: rgba(100,116,139,0.55);
+      background: linear-gradient(135deg, #fce7f3 0%, #f9d8eb 100%);
+      border: 1.5px solid #db2777;
+      box-shadow: none;
     }
+    body.theme-light .day-card.day-off-rd .day-off-sub { color: #9d174d; }
+    body.theme-light .day-card.day-off-rd .day-off-right { color: #9d174d !important; }
+    body.theme-light .day-card.day-off-rd .date-box:not(.red) { background: #ffffff; border-color: #f472b6; }
+    body.theme-light .day-card.day-off-rd .date-box.red { background: #fff1f2; border-color: #dc2626; }
+    body.theme-light .day-card.day-off-rd .date-box.red .wk, body.theme-light .day-card.day-off-rd .date-box.red strong { color: #b91c1c; }
     body.theme-light .day-card.day-off-stat { background: #e0f2fe; border-color: #0284c7; }
     body.theme-light .day-card.day-off-al { background: #f3e8ff; border-color: #7c3aed; }
     body.theme-light .day-card.day-off-ul {
@@ -290,12 +302,12 @@
       display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
       font-size: 0.78em; font-weight: 900; letter-spacing: 0.3px; white-space: nowrap;
     }
-    .dop-rd { background: rgba(148,163,184,0.28); color: #e2e8f0; }
+    .dop-rd { background: #f472b6; color: #30081e; }
     .dop-stat { background: #0284c7; color: #f0f9ff; }
     .dop-al { background: #7c3aed; color: #f5f3ff; }
     .dop-ul { background: rgba(239,68,68,0.85); color: #fff; }
     .dop-sl { background: #d97706; color: #fffbeb; }
-    body.theme-light .dop-rd { background: #64748b; color: #fff; }
+    body.theme-light .dop-rd { background: #db2777; color: #ffffff; }
 
     @keyframes lpGlow {
       0% { transform: scale(0.985); box-shadow: 0 0 0 2px rgba(16,185,129,0.35); }
@@ -343,11 +355,13 @@
 
     /* Simple Calendar off-work day highlighting (rd / stat / al / ul / sl) */
     .cal-cell.cal-off-rd {
-      background: repeating-linear-gradient(-45deg, rgba(148,163,184,0.16) 0 4px, rgba(15,23,42,0.18) 4px 8px);
-      border: 1.5px dashed rgba(148,163,184,0.58);
+      background: linear-gradient(135deg, #5c1d42 0%, #481533 100%);
+      border: 1.5px solid #f472b6;
     }
-    .cal-cell.cal-off-rd .cal-off-pill { background: rgba(148,163,184,0.28); color: #e2e8f0; }
-    .cal-cell.cal-off-rd .cal-off-txt { color: #cbd5e1; }
+    .cal-cell.cal-off-rd .cal-off-pill { background: #f472b6; color: #30081e; }
+    .cal-cell.cal-off-rd .cal-off-txt { color: #fbcfe8; }
+    .cal-cell.cal-off-rd.is-red > div > span:first-child { color: #fecaca !important; }
+    .cal-cell.cal-off-rd .cal-hol-txt { color: #fecaca; }
 
     .cal-cell.cal-off-stat {
       background: rgba(56,189,248,0.20);
@@ -379,11 +393,13 @@
 
     /* Light theme overrides for clear contrast */
     body.theme-light .cal-cell.cal-off-rd {
-      background: repeating-linear-gradient(-45deg, rgba(100,116,139,0.14) 0 4px, rgba(241,245,249,0.92) 4px 8px);
-      border-color: rgba(100,116,139,0.55);
+      background: linear-gradient(135deg, #fce7f3 0%, #f9d8eb 100%);
+      border: 1.5px solid #db2777;
     }
-    body.theme-light .cal-cell.cal-off-rd .cal-off-pill { background: #64748b; color: #fff; }
-    body.theme-light .cal-cell.cal-off-rd .cal-off-txt { color: #475569; }
+    body.theme-light .cal-cell.cal-off-rd .cal-off-pill { background: #db2777; color: #ffffff; }
+    body.theme-light .cal-cell.cal-off-rd .cal-off-txt { color: #9d174d; }
+    body.theme-light .cal-cell.cal-off-rd.is-red > div > span:first-child { color: #b91c1c !important; }
+    body.theme-light .cal-cell.cal-off-rd .cal-hol-txt { color: #b91c1c; }
     body.theme-light .cal-cell.cal-off-stat { background: #e0f2fe; border-color: #0284c7; }
     body.theme-light .cal-cell.cal-off-stat .cal-off-txt { color: #0369a1; }
     body.theme-light .cal-cell.cal-off-al { background: #f3e8ff; border-color: #7c3aed; }
@@ -408,6 +424,8 @@
     }
     .cal-lg-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
     .cal-lg-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .cal-lg-sw.sw-rd { background: #f472b6; border: 1.5px solid #fbcfe8; }
+    body.theme-light .cal-lg-sw.sw-rd { background: #db2777; border: 1.5px solid #9d174d; }
 
     /* Wrong depot count selector */
     .wd-cnt-wrap {
@@ -566,7 +584,7 @@
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.31)</p>
+          <p class="brand-sub">九龍城巴士佬模擬器 (v1.33)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -667,7 +685,7 @@
         <div id="calGrid" class="cal-grid"></div>
       </div>
       <div id="calLegend" class="cal-legend">
-        <span class="cal-lg-item"><span class="cal-lg-sw" style="background:rgba(148,163,184,0.4);border:1px dashed #94a3b8;"></span>例假</span>
+        <span class="cal-lg-item"><span class="cal-lg-sw sw-rd"></span>例假</span>
         <span class="cal-lg-item"><span class="cal-lg-sw" style="background:#0284c7;"></span>法假</span>
         <span class="cal-lg-item"><span class="cal-lg-sw" style="background:#7c3aed;"></span>大假</span>
         <span class="cal-lg-item"><span class="cal-lg-sw" style="background:rgba(239,68,68,0.82);border:1px dashed #f87171;"></span>無薪</span>
@@ -786,7 +804,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.31</span>
+          <span class="badge b-emerald tabular">v1.33</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
@@ -1004,7 +1022,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.31)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.33)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -1072,7 +1090,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.31)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.33)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -1129,11 +1147,23 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.31';
+    const APP_VERSION = '1.33';
 
     const APP_CHANGELOG = [
       {
-        version: '1.31', date: '2026-12', tag: '最新版',
+        version: '1.33', date: '2026-12', tag: '最新版',
+        items: [
+          '將「例假 (RD)」配色改為鮮明易辨嘅「鮮桃粉／櫻花粉」（詳盡模式、簡易月曆及底部圖例同步更新），與法假藍、大假紫、無薪紅、病假琥珀及深綠底色完全區隔，黑暗及明亮模式都清晰舒服'
+        ]
+      },
+      {
+        version: '1.32', date: '2026-12', tag: '歷史版本',
+        items: [
+          '優化「例假 (RD)」配色（詳盡模式、簡易月曆及圖例同步更新）：改用柔和清晰嘅「霧感銀白／珍珠藍灰」底色配實色高對比標籤，黑暗模式同深綠底色鮮明區隔、明亮模式亦清楚易辨，久睇依然舒服'
+        ]
+      },
+      {
+        version: '1.31', date: '2026-12', tag: '歷史版本',
         items: [
           '新增「日薪制」計糧模式（設定精靈及調薪介面均可揀選）：由用家自訂基本日薪 ($/日) 及 8 小時後超時 OT 時薪 ($/時)，並支援飯鐘轉小休 (+1.0 小時)、雙補水 (OT ×2) 及 713 / 病假 (4/5)',
           '區分 2027 年兩套官方指定雙補水日子：日薪版套用左欄 13 日（含 2/7 年初二、3/29 復活節星期一、5/13 佛誕）；月薪及時薪版套用右欄 13 日（含 3/27 受難節翌日、12/24、12/25 聖誕節）',
@@ -1535,7 +1565,7 @@
     const WK = ['日','一','二','三','四','五','六'];
     const DT_LBL = { normal:'工作', rd:'例假 RD', stat:'法假 713', al:'大假 713', sl:'病假 4/5', ul:'無薪假' };
     const T2S = {
-      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐','達':'达','圓':'圆','擇':'择','擊':'击','別':'别','聖':'圣','勞':'劳','陽':'阳','慶':'庆','專':'专','屬':'属','籤':'签','衛':'卫','翌':'翌','樣':'样','訂':'订'
+      '體':'体','簡':'简','歷':'历','曆':'历','鐘':'钟','點':'点','數':'数','設':'设','備':'备','記':'记','錄':'录','計':'计','總':'总','結':'结','統':'统','額':'额','實':'实','際':'际','預':'预','開':'开','關':'关','閉':'闭','動':'动','顯':'显','隱':'隐','資':'资','儲':'储','傳':'传','載':'载','匯':'汇','還':'还','復':'复','製':'制','項':'项','選':'选','調':'调','標':'标','認':'认','問':'问','語':'语','課':'课','稅':'税','獎':'奖','貼':'贴','補':'补','減':'减','時':'时','間':'间','週':'周','節':'节','國':'国','區':'区','車':'车','廠':'厂','線':'线','軌':'轨','號':'号','碼':'码','糧':'粮','單':'单','雙':'双','兩':'两','個':'个','為':'为','與':'与','無':'无','萬':'万','這':'这','進':'进','導':'导','覽':'览','頁':'页','圖':'图','換':'换','轉':'转','變':'变','刪':'删','過':'过','錯':'错','誤':'误','觸':'触','鎖':'锁','離':'离','偵':'侦','測':'测','發':'发','現':'现','舊':'旧','詳':'详','盡':'尽','輸':'输','後':'后','內':'内','師':'师','黃':'黄','紅':'红','綠':'绿','藍':'蓝','係':'系','隨':'随','機':'机','檔':'档','裝':'装','學':'学','戶':'户','軟':'软','責':'责','強':'强','積':'积','飯':'饭','捲':'卷','撳':'按','揀':'选','睇':'看','唔':'不','喺':'在','嘅':'的','咗':'了','晒':'全','啲':'些','冇':'没','慳':'省','郁':'动','歸':'归','擬':'拟','龍':'龙','頂':'顶','險':'险','條':'条','淨':'净','啟':'启','網':'网','絡':'络','穩':'稳','驗':'验','證':'证','務':'务','準':'准','斷':'断','蓋':'盖','異':'异','護':'护','態':'态','陣':'阵','鈕':'钮','嚴':'严','掃':'扫','獨':'独','運':'运','徑':'径','誌':'志','應':'应','畫':'画','農':'农','誕':'诞','難':'难','穌':'稣','眾':'众','齊':'齐','達':'达','圓':'圆','擇':'择','擊':'击','別':'别','聖':'圣','勞':'劳','陽':'阳','慶':'庆','專':'专','屬':'属','籤':'签','衛':'卫','翌':'翌','樣':'样','訂':'订','霧':'雾','銀':'银','鮮':'鲜','對':'对','櫻':'樱'
     };
 
     const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1916,7 +1946,7 @@
           if (rec && c) {
             if (c.dt === 'rd') {
               dayOffCls = 'day-off-rd';
-              line = `<span class="day-off-pill-lg dop-rd">例假 RD</span> <span style="font-size:0.8em;color:var(--text-muted);font-weight:700;">無須返工</span>`;
+              line = `<span class="day-off-pill-lg dop-rd">例假 RD</span> <span class="day-off-sub" style="font-size:0.8em;font-weight:700;">無須返工</span>`;
               dayRight = 'OFF';
               dayRightCol = 'var(--text-muted)';
             } else if (c.dt === 'stat') {
@@ -1961,7 +1991,7 @@
             }
             if (rec.note) tags.push(`<span class="badge b-slate" data-no-t2s="1">${esc(rec.note)}</span>`);
           }
-          html += `<button type="button" data-date="${k}" class="day-card ${rec?'has-data':''} ${dayOffCls} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${multi?`<div class="sel-check ${isS?'on':''}">${isS?'✓':''}</div>`:''}<div class="date-box ${red?'red':''}"><strong class="tabular">${d}</strong><span class="wk" style="font-size:0.72em;">${WK[wi]}</span></div><div style="min-width:0;flex:1;"><div style="font-size:0.92em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${line}</div>${tags.length?`<div class="badge-row">${tags.join('')}</div>`:''}</div></div><strong class="tabular" style="font-size:0.92em;color:${dayRightCol};flex-shrink:0;">${dayRight}</strong></button>`;
+          html += `<button type="button" data-date="${k}" class="day-card ${rec?'has-data':''} ${dayOffCls} ${isT?'is-today':''} ${isS?'selected':''}" onclick="onDayTap('${k}')" ontouchstart="lpStart(event,'${k}',this)" ontouchmove="lpMove(event)" ontouchend="lpEnd()" ontouchcancel="lpEnd()" onmousedown="lpStart(event,'${k}',this)" onmousemove="lpMove(event)" onmouseup="lpEnd()" onmouseleave="lpEnd()" oncontextmenu="return false;"><div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">${multi?`<div class="sel-check ${isS?'on':''}">${isS?'✓':''}</div>`:''}<div class="date-box ${red?'red':''}"><strong class="tabular">${d}</strong><span class="wk" style="font-size:0.72em;">${WK[wi]}</span></div><div style="min-width:0;flex:1;"><div style="font-size:0.92em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${line}</div>${tags.length?`<div class="badge-row">${tags.join('')}</div>`:''}</div></div><strong class="tabular day-off-right" style="font-size:0.92em;color:${dayRightCol};flex-shrink:0;">${dayRight}</strong></button>`;
         }
         document.getElementById('dayList').innerHTML = html;
       } else {
