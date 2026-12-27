@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.35" />
+  <meta name="app-version" content="1.36" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.35)</title>
-  <script type="application/json" id="app-changelog-data">{"version": "1.35", "date": "2026-12-27", "items": ["月結統計頁新增左右掃切換功能：喺「本月」分頁右推上個月、左拉下個月（同步頂部月份欄與滑動動畫）；切換至「全年 (1-12月)」或「課稅年度 (4-3月)」時亦支援左右掃切換上／下一個年度", "設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關", "新增同源更表即時同步監聽：與「東方KLC」共用更表資料時，切換返原版 KLC 會自動刷新最新紀錄"]}</script>
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.36)</title>
+  <script type="application/json" id="app-changelog-data">{"version": "1.36", "date": "2026-12-27", "items": ["修正底部導覽列排版：將原版 KLC 底部 3 個分頁掣（更表計糧／月結統計／設定及備份）回復平均鋪滿整行寬度，消除右邊空白格", "同步還原快速年月選擇器為標準 4 欄排列"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -146,7 +146,7 @@
       font-size: 0.8em; font-weight: 800; text-align: center;
     }
     .ym-yr-pill.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 900; }
-    .ym-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .ym-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
     .ym-cell {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; min-height: 46px; padding: 8px 4px; border-radius: 11px;
@@ -441,7 +441,7 @@
       backdrop-filter: blur(12px); border-top: 1px solid var(--border);
       padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); z-index: 50;
     }
-    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .nav-item {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       padding: 6px 4px; border-radius: 10px; color: var(--text-muted); font-size: 0.76em; font-weight: 700;
@@ -582,7 +582,7 @@
         <div class="bus-badge" aria-hidden="true" style="padding:0;overflow:hidden;border:1.5px solid rgba(251,191,36,0.55);background:#041a14;"><img src="./icon-192.png" alt="KLC SimBusLo" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬離線更表計糧模擬器 (v1.35)</p>
+          <p class="brand-sub">九龍城巴士佬離線更表計糧模擬器 (v1.36)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -802,7 +802,7 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.35</span>
+          <span class="badge b-emerald tabular">v1.36</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
         <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:4px;">離線鎖版：檢查中...</div>
@@ -1020,7 +1020,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.35)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.36)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -1088,7 +1088,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.35)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.36)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -1145,11 +1145,18 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.35';
+    const APP_VERSION = '1.36';
 
     const APP_CHANGELOG = [
       {
-        version: '1.35', date: '2026-12-27', tag: '最新版',
+        version: '1.36', date: '2026-12-27', tag: '最新版',
+        items: [
+          '修正底部導覽列排版：原版 KLC 底部 3 個分頁掣回復平均鋪滿整行寬度，消除右邊空白格',
+          '同步還原快速年月選擇器為標準 4 欄排列'
+        ]
+      },
+      {
+        version: '1.35', date: '2026-12-27', tag: '歷史版本',
         items: [
           '月結統計頁新增左右掃切換功能：喺「本月」右推上個月、左拉下個月；「全年」及「課稅年度」亦支援左右掃切換上／下一個年度',
           '設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關',
