@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KLC SimBusLo" />
   <meta name="theme-color" content="#041a14" id="metaThemeColor" />
-  <meta name="app-version" content="1.34" />
+  <meta name="app-version" content="1.35" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.34)</title>
-  <script type="application/json" id="app-changelog-data">{"version":"1.34","date":"2026-12","items":["將「例假 (RD)」配色改為鮮明「金黃色」（詳盡模式、簡易月曆及底部圖例同步更新），深綠底配金黃標籤清晰搶眼、明亮模式亦柔和易辨","修正簡易月曆紅日例假字體對比：保持「例假」標籤實黑高對比字，並強化紅日日期與假期短名顯示"]}</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>KLC SimBusLo｜九龍城巴士佬模擬器 (v1.35)</title>
+  <script type="application/json" id="app-changelog-data">{"version": "1.35", "date": "2026-12-27", "items": ["月結統計頁新增左右掃切換功能：喺「本月」分頁右推上個月、左拉下個月（同步頂部月份欄與滑動動畫）；切換至「全年 (1-12月)」或「課稅年度 (4-3月)」時亦支援左右掃切換上／下一個年度", "設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關", "新增同源更表即時同步監聽：與「東方KLC」共用更表資料時，切換返原版 KLC 會自動刷新最新紀錄"]}</script>
   <style>
     :root {
       --bg-main: #041a14;
@@ -146,7 +146,7 @@
       font-size: 0.8em; font-weight: 800; text-align: center;
     }
     .ym-yr-pill.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 900; }
-    .ym-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
+    .ym-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
     .ym-cell {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; min-height: 46px; padding: 8px 4px; border-radius: 11px;
@@ -441,7 +441,7 @@
       backdrop-filter: blur(12px); border-top: 1px solid var(--border);
       padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); z-index: 50;
     }
-    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .nav-item {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       padding: 6px 4px; border-radius: 10px; color: var(--text-muted); font-size: 0.76em; font-weight: 700;
@@ -568,6 +568,8 @@
     @keyframes slideFromRight { from { opacity: 0.55; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
     .slide-prev { animation: slideFromLeft 0.2s ease-out; }
     .slide-next { animation: slideFromRight 0.2s ease-out; }
+    #tabStats { min-height: calc(100dvh - 200px); }
+
   </style>
 </head>
 <body class="font-md">
@@ -577,16 +579,10 @@
   <div class="app-shell">
     <header class="top-header">
       <div class="brand-left">
-        <div class="bus-badge" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#041a14" stroke-width="2.1" stroke-linecap="round">
-            <rect x="4" y="2.5" width="16" height="16.5" rx="3" />
-            <path d="M4 9h16M4 13.5h16M8 19v2M16 19v2" />
-            <text x="12" y="12.2" text-anchor="middle" fill="#041a14" stroke="none" font-size="4.6" font-weight="900">KLC</text>
-          </svg>
-        </div>
+        <div class="bus-badge" aria-hidden="true" style="padding:0;overflow:hidden;border:1.5px solid rgba(251,191,36,0.55);background:#041a14;"><img src="./icon-192.png" alt="KLC SimBusLo" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>
         <div style="min-width:0;">
           <h1 class="brand-title">KLC SimBusLo</h1>
-          <p class="brand-sub">九龍城巴士佬模擬器 (v1.34)</p>
+          <p class="brand-sub">九龍城巴士佬離線更表計糧模擬器 (v1.35)</p>
         </div>
       </div>
       <div class="top-actions">
@@ -798,7 +794,7 @@
           <div id="pillBackGuard" class="sw-pill"><div class="sw-dot"></div></div>
         </button>
         <button type="button" id="togSwipeMonth" class="toggle-row" onclick="toggleCfg('swipeMonth')">
-          <div><strong style="display:block;font-size:0.9em;">👆 左右掃切換月份</strong><span style="font-size:0.75em;color:var(--text-muted);">主畫面右推上個月、左拉下個月（可隨時關閉）</span></div>
+          <div><strong style="display:block;font-size:0.9em;">👆 左右掃切換月份</strong><span style="font-size:0.75em;color:var(--text-muted);">更表計糧及月結統計頁右推上個月／上一年、左拉下個月／下一年（可隨時關閉）</span></div>
           <div id="pillSwipeMonth" class="sw-pill"><div class="sw-dot"></div></div>
         </button>
       </section>
@@ -806,10 +802,10 @@
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
           <h2 style="font-size:1.02em; font-weight:900; margin:0;">🔄 版本更新與公告</h2>
-          <span class="badge b-emerald tabular">v1.34</span>
+          <span class="badge b-emerald tabular">v1.35</span>
         </div>
         <div id="lastChkLbl" style="font-size:0.76em; color:var(--text-muted); margin-bottom:4px;">上次檢查：尚未檢查</div>
-        <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:8px;">離線鎖版：檢查中...</div>
+        <div id="swStatusLbl" style="font-size:0.75em; color:var(--text-sub); margin-bottom:4px;">離線鎖版：檢查中...</div>
         <div class="grid-2" style="margin-bottom:8px;">
           <button type="button" id="updDaily" class="seg-btn" onclick="setCfg('updateMode','daily')">每日自動偵測 (每1日)</button>
           <button type="button" id="updManual" class="seg-btn" onclick="setCfg('updateMode','manual')">只手動偵測 (最慳Data)</button>
@@ -888,8 +884,8 @@
   <div id="dayModal" class="modal-bg" onclick="if(event.target===this) closeDayModal()">
     <div class="sheet">
       <div class="sheet-head">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <h3 id="dayTitle" class="sheet-title">編輯更表</h3>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; flex:1;">
+          <h3 id="dayTitle" class="sheet-title tabular">編輯更表</h3>
           <span id="dayHolTag" class="badge b-red hidden"></span>
           <span id="dayDblTag" class="badge b-amber hidden"></span>
         </div>
@@ -1024,7 +1020,7 @@
   <!-- First-time Setup Wizard -->
   <div id="wizardModal" class="modal-bg center">
     <div class="sheet" style="max-width:410px; border-color:var(--emerald);">
-      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.34)</h3>
+      <h3 class="sheet-title" style="margin-bottom:6px;">👋 歡迎使用 KLC SimBusLo (v1.35)</h3>
       <div style="background:var(--amber-soft); border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:9px; font-size:0.8em; margin-bottom:10px;">
         本工具純屬個人非官方估算用途，實際薪酬以公司糧單為準。所有資料 <strong>100% 僅存於您的手機本地</strong>，預設薪金為 <strong>$0</strong>。
       </div>
@@ -1092,7 +1088,7 @@
   <!-- Post-update Announcement Modal -->
   <div id="chgModal" class="modal-bg center" onclick="if(event.target===this) closeChgModal()">
     <div class="sheet" style="max-width:400px; border-color:var(--emerald);">
-      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.34)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
+      <div class="sheet-head"><h3 class="sheet-title">🎉 版本更新通告 (v1.35)</h3><button type="button" class="pill-btn" onclick="closeChgModal()">關閉</button></div>
       <ul id="chgList" class="ver-list" style="margin-bottom:12px;"></ul>
       <button type="button" class="btn-full btn-out" style="margin-bottom:7px; color:var(--amber);" onclick="closeChgModal(); openVersionHistory('all');">📋 查看版本更新歷史</button>
       <button type="button" class="btn-full btn-em" onclick="closeChgModal()">✓ 知道了</button>
@@ -1149,11 +1145,19 @@
     const STORAGE_KEY = 'klc_simbuslo_v1_data';
     const WIZARD_KEY = 'klc_simbuslo_v1_accepted';
     const LAST_VER_KEY = 'klc_simbuslo_v1_last_version';
-    const APP_VERSION = '1.34';
+    const APP_VERSION = '1.35';
 
     const APP_CHANGELOG = [
       {
-        version: '1.34', date: '2026-12', tag: '最新版',
+        version: '1.35', date: '2026-12-27', tag: '最新版',
+        items: [
+          '月結統計頁新增左右掃切換功能：喺「本月」右推上個月、左拉下個月；「全年」及「課稅年度」亦支援左右掃切換上／下一個年度',
+          '設定頁「👆 左右掃切換月份」開關同步控制更表計糧及月結統計兩頁，可隨時開／關',
+          '新增同源更表即時同步監聽：與「東方KLC」共用更表資料時，切換返原版 KLC 會自動刷新最新紀錄'
+        ]
+      },
+      {
+        version: '1.34', date: '2026-12', tag: '歷史版本',
         items: [
           '將「例假 (RD)」配色改為鮮明「金黃色」（詳盡模式、簡易月曆及底部圖例同步更新），深綠底配金黃標籤清晰搶眼、明亮模式亦柔和易辨'
         ]
@@ -1663,10 +1667,11 @@
     }
 
     function load() {
+      const d = defState();
       const raw = safeGet(STORAGE_KEY);
       if (!raw) return;
       try {
-        const p = JSON.parse(raw), d = defState();
+        const p = JSON.parse(raw);
         S = {
           ...d, ...p,
           cfg: { ...d.cfg, ...(p.cfg || p.config || {}) },
@@ -2040,6 +2045,7 @@
               if (rec.yellowMaster) mb.push(`<span class="cal-mini" style="background:var(--amber);color:#1c1917;">黃</span>`);
               if (rec.noMeal || rec.noMealDeduct) mb.push(`<span class="cal-mini" style="background:var(--amber-soft);color:var(--amber);">休</span>`);
               if (rec.doubleOT || rec.doubleOt) mb.push(`<span class="cal-mini" style="background:var(--danger-soft);color:var(--coral);">雙補水</span>`);
+              if (/(?:^|\s)飯(?:\s|$)|-[A-Za-z0-9]+飯$/.test(String(rec.note||'').trim())) mb.push(`<span class="cal-mini" style="background:var(--emerald-soft);color:var(--emerald-bright);">飯</span>`);
               const dv = c.delta;
               botTxt = cfg.masked ? '$**' : (dv >= 1 ? '+$' + Math.round(dv) : (dv <= -1 ? '-$' + Math.round(Math.abs(dv)) : '$0'));
               botCol = dv > 0 ? 'var(--emerald-bright)' : (dv < 0 ? 'var(--coral)' : 'var(--text-muted)');
@@ -2130,6 +2136,7 @@
       document.getElementById('updManual').classList.toggle('active', c.updateMode==='manual');
       document.getElementById('lastChkLbl').textContent = c.lastCheck ? `上次檢查：${new Date(c.lastCheck).toLocaleString('zh-HK')}` : '上次檢查：尚未檢查';
       updateSwStatusUI();
+      if (typeof updateEnDataStatusUI === 'function') updateEnDataStatusUI();
       if (document.activeElement !== document.getElementById('cfgAdwOverride')) document.getElementById('cfgAdwOverride').value = c.adwOverride > 0 ? c.adwOverride : '';
       if (document.activeElement !== document.getElementById('cfgCustOt')) document.getElementById('cfgCustOt').value = c.customOt > 0 ? c.customOt : '';
       document.getElementById('cfgNight').value = c.night;
@@ -2315,7 +2322,8 @@
         wrongDepot: Boolean(ex.wrongDepot),
         wrongDepotCount: clampWdCnt(ex.wrongDepotCount),
         otherAllow: ex.otherAllow || '',
-        note: ex.note || ''
+        note: ex.note || '',
+        dutyRef: ex.dutyRef || null
       };
       fillDraftInputs();
       document.getElementById('dayClearBtn').classList.remove('hidden');
@@ -2326,6 +2334,7 @@
       if (!sel.size) return;
       isBulk = true; editDate = null;
       document.getElementById('dayTitle').textContent = `✏️ 統一輸入（已選 ${sel.size} 日）`;
+      if (typeof clearPendingFill === 'function') clearPendingFill();
       document.getElementById('copyPrevBtn').classList.add('hidden');
       document.getElementById('dayHolTag').classList.add('hidden');
       let dblCnt = 0;
@@ -2337,7 +2346,7 @@
       } else dtg.classList.add('hidden');
       document.getElementById('dayClearBtn').classList.add('hidden');
       document.getElementById('dayPrevBox').classList.add('hidden');
-      draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMeal:false, doubleOT:false, night:false, overnight:false, carA:false, carB:false, wrongDepot:false, wrongDepotCount:1, otherAllow:'', note:'' };
+      draft = { dayType:'normal', shiftType:'single', start:'', end:'', start1:'', end1:'', start2:'', end2:'', dutyPeriod:'', yellowMaster:false, noMeal:false, doubleOT:false, night:false, overnight:false, carA:false, carB:false, wrongDepot:false, wrongDepotCount:1, otherAllow:'', note:'', dutyRef:null };
       fillDraftInputs(); syncDayUI(); openModal('dayModal');
     }
     function fillDraftInputs() {
@@ -2355,6 +2364,7 @@
       const prevDbl = isDoubleOtDay(prevKey);
       draft = {
         ...draft, ...pr,
+        dutyRef: pr.dutyRef ? { ...pr.dutyRef } : null,
         shiftType: pr.shiftType || 'single',
         noMeal: Boolean(pr.noMeal ?? pr.noMealDeduct),
         doubleOT: curDbl ? true : (prevDbl ? false : Boolean(pr.doubleOT ?? pr.doubleOt)),
@@ -2362,7 +2372,16 @@
         carB: Boolean(pr.carB ?? pr.bRoute),
         wrongDepotCount: clampWdCnt(pr.wrongDepotCount)
       };
-      fillDraftInputs(); syncDayUI(); toast(curDbl ? '已複製前一日設定（本日自動開啟雙補水）' : '已複製前一日設定');
+      let adaptedDayLbl = '';
+      if (typeof enAdaptDraftForDate === 'function' && draft.dayType === 'normal' && draft.dutyRef) {
+        adaptedDayLbl = enAdaptDraftForDate(draft, editDate);
+      }
+      fillDraftInputs(); syncDayUI();
+      if (adaptedDayLbl) {
+        toast(`已複製前一日並自動對齊「${adaptedDayLbl}」班表` + (curDbl ? '（已開雙補水）' : ''));
+      } else {
+        toast(curDbl ? '已複製前一日設定（本日自動開啟雙補水）' : '已複製前一日設定');
+      }
     }
     function setDraftType(t) { draft.dayType=t; syncDayUI(); }
     function setDraftShift(t) { draft.shiftType=t; syncDayUI(); }
@@ -2392,6 +2411,13 @@
       draft.end2 = document.getElementById('inE2').value.replace(/\D/g,'');
       draft.otherAllow = document.getElementById('inOther').value;
       draft.note = document.getElementById('inNote').value;
+      if (draft.dutyRef && draft.dutyRef.route && draft.dutyRef.duty) {
+        const expected = `${draft.dutyRef.route}-${draft.dutyRef.duty}`.toUpperCase();
+        const curN = draft.note.trim().toUpperCase();
+        if (curN !== expected && curN !== expected + ' 飯' && curN !== expected + '飯') {
+          draft.dutyRef = null;
+        }
+      }
       syncDayUI();
     }
     function syncDayUI() {
@@ -2453,28 +2479,46 @@
         pPay.style.color = c.delta < -0.004 ? 'var(--coral)' : 'var(--emerald-bright)';
         document.getElementById('prevTags').innerHTML = pt.join('');
       }
+      if (typeof renderDutyRefStrip === 'function') renderDutyRefStrip();
       applyLang();
     }
     function saveDayModal() {
       const baseEmpty = draft.dayType==='normal' && !draft.start && !draft.end && !draft.start1 && !draft.end1 && !draft.start2 && !draft.end2 && !draft.dutyPeriod && !draft.yellowMaster && !draft.noMeal && !draft.night && !draft.overnight && !draft.carA && !draft.carB && !draft.wrongDepot && !+draft.otherAllow && !draft.note.trim();
       if (isBulk) {
-        let autoDbl = 0;
+        let autoDbl = 0, adaptedCnt = 0;
         sel.forEach(k => {
           const recDbl = draft.dayType === 'normal' ? (draft.doubleOT || isDoubleOtDay(k)) : false;
           if (draft.dayType === 'normal' && !draft.doubleOT && isDoubleOtDay(k)) autoDbl++;
-          S.records[k] = { ...(S.records[k]||{}), ...draft, wrongDepotCount: draft.wrongDepot ? clampWdCnt(draft.wrongDepotCount) : 1, doubleOT: recDbl };
+          const dayRec = {
+            ...(S.records[k]||{}), ...draft,
+            dutyRef: draft.dutyRef ? { ...draft.dutyRef } : null,
+            wrongDepotCount: draft.wrongDepot ? clampWdCnt(draft.wrongDepotCount) : 1,
+            doubleOT: recDbl
+          };
+          if (typeof enAdaptDraftForDate === 'function' && dayRec.dayType === 'normal' && dayRec.dutyRef) {
+            if (enAdaptDraftForDate(dayRec, k)) adaptedCnt++;
+          }
+          S.records[k] = dayRec;
         });
-        toast(autoDbl > 0 ? `已統一套用至 ${sel.size} 日（其中 ${autoDbl} 日自動開雙補水）` : `已統一套用至 ${sel.size} 日`);
+        const extras = [];
+        if (adaptedCnt > 0) extras.push(`${adaptedCnt} 日自動對齊六/假日班表`);
+        if (autoDbl > 0) extras.push(`${autoDbl} 日自動開雙補水`);
+        toast(extras.length ? `已統一套用至 ${sel.size} 日（${extras.join('、')}）` : `已統一套用至 ${sel.size} 日`);
         exitMulti();
       } else if (editDate) {
         const empty = baseEmpty && (isDoubleOtDay(editDate) ? true : !draft.doubleOT);
         if (empty) delete S.records[editDate];
-        else S.records[editDate] = { ...(S.records[editDate]||{}), ...draft, wrongDepotCount: draft.wrongDepot ? clampWdCnt(draft.wrongDepotCount) : 1 };
+        else S.records[editDate] = {
+          ...(S.records[editDate]||{}), ...draft,
+          dutyRef: draft.dutyRef ? { ...draft.dutyRef } : null,
+          wrongDepotCount: draft.wrongDepot ? clampWdCnt(draft.wrongDepotCount) : 1
+        };
       }
+      if (typeof clearPendingFill === 'function') clearPendingFill();
       save(); render(); closeModal('dayModal');
     }
     function clearCurDay() { if(editDate) delete S.records[editDate]; save(); render(); closeModal('dayModal'); }
-    function closeDayModal() { closeModal('dayModal'); }
+    function closeDayModal() { if (typeof clearPendingFill === 'function') clearPendingFill(); closeModal('dayModal'); }
 
     // Salary Wizard & History
     function openWizard() { openModal('wizardModal'); }
@@ -2869,80 +2913,108 @@
       });
     }
 
-    // Horizontal swipe on main schedule view to switch months (right -> prev month, left -> next month)
+    // Horizontal swipe on schedule & stats views to switch months / years (right -> prev, left -> next)
     function setupSwipeMonth() {
-      const area = document.getElementById('tabSchedule');
       const pill = document.getElementById('swipePill');
-      if (!area || !pill) return;
+      if (!pill) return;
       const EDGE_GUARD = 22;
       const THRESHOLD = 68;
-      let sx = 0, sy = 0, lastDx = 0, mode = ''; // '', 'h', 'v'
 
-      const hidePill = () => {
-        pill.classList.remove('show', 'ready');
-        mode = ''; lastDx = 0;
-      };
-      const targetYmText = (delta) => {
-        let ny = S.year, nm = S.month + delta;
-        if (nm > 12) { nm = 1; ny++; }
-        if (nm < 1) { nm = 12; ny--; }
-        const label = delta < 0 ? `‹ 上個月：${ny}年${nm}月` : `下個月：${ny}年${nm}月 ›`;
+      const targetSwipeText = (tabName, delta) => {
+        let label = '';
+        if (tabName === 'stats' && statsScope === 'year') {
+          const ny = stYear + delta;
+          label = delta < 0 ? `‹ 上一年：${ny}年` : `下一年：${ny}年 ›`;
+        } else if (tabName === 'stats' && statsScope === 'tax') {
+          const ny = stTaxY + delta;
+          const taxStr = `${ny}/${String(ny + 1).slice(2)}`;
+          label = delta < 0 ? `‹ 上個課稅年度：${taxStr}` : `下個課稅年度：${taxStr} ›`;
+        } else {
+          let ny = S.year, nm = S.month + delta;
+          if (nm > 12) { nm = 1; ny++; }
+          if (nm < 1) { nm = 12; ny--; }
+          label = delta < 0 ? `‹ 上個月：${ny}年${nm}月` : `下個月：${ny}年${nm}月 ›`;
+        }
         return S.cfg.lang === 'zh-Hans' ? t2s(label) : label;
       };
 
-      area.addEventListener('touchstart', (e) => {
-        if (S.cfg.swipeMonth === false || curTab !== 'schedule' || multi) return;
-        if (document.querySelector('.modal-bg.open')) return;
-        if (!e.touches || e.touches.length !== 1) return;
-        const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-        const t = e.touches[0];
-        if (t.clientX < EDGE_GUARD || t.clientX > window.innerWidth - EDGE_GUARD) return;
-        sx = t.clientX; sy = t.clientY; lastDx = 0; mode = '';
-      }, { passive: true });
-
-      area.addEventListener('touchmove', (e) => {
-        if (!sx && !sy) return;
-        if (S.cfg.swipeMonth === false || curTab !== 'schedule' || multi || !e.touches || e.touches.length !== 1) {
-          hidePill(); sx = sy = 0; return;
-        }
-        const t = e.touches[0];
-        const dx = t.clientX - sx, dy = t.clientY - sy;
-        if (!mode) {
-          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
-          if (Math.abs(dy) > Math.abs(dx) * 0.85) { mode = 'v'; return; }
-          mode = 'h';
-          lpEnd(); // Cancel long-press if user is swiping horizontally
-        }
-        if (mode !== 'h') return;
-        lastDx = dx;
-        const dir = dx > 0 ? -1 : 1; // Right push -> previous month; Left pull -> next month
-        pill.textContent = targetYmText(dir);
-        pill.classList.add('show');
-        pill.classList.toggle('ready', Math.abs(dx) >= THRESHOLD);
-      }, { passive: true });
-
-      const finishSwipe = () => {
-        if (mode === 'h' && Math.abs(lastDx) >= THRESHOLD && S.cfg.swipeMonth !== false && curTab === 'schedule' && !multi) {
-          const dir = lastDx > 0 ? -1 : 1;
-          hidePill(); sx = sy = 0;
-          try { navigator.vibrate?.(18); } catch (err) {}
-          changeMonth(dir);
-          const animEl = document.getElementById(S.cfg.view === 'simple' ? 'calWrap' : 'dayList');
-          if (animEl) {
-            const cls = dir < 0 ? 'slide-prev' : 'slide-next';
-            animEl.classList.remove('slide-prev', 'slide-next');
-            void animEl.offsetWidth;
-            animEl.classList.add(cls);
-            setTimeout(() => animEl.classList.remove(cls), 240);
-          }
-          return;
-        }
-        hidePill(); sx = sy = 0;
+      const playSlideAnim = (animEl, dir) => {
+        if (!animEl) return;
+        const cls = dir < 0 ? 'slide-prev' : 'slide-next';
+        animEl.classList.remove('slide-prev', 'slide-next');
+        void animEl.offsetWidth;
+        animEl.classList.add(cls);
+        setTimeout(() => animEl.classList.remove(cls), 240);
       };
 
-      area.addEventListener('touchend', finishSwipe, { passive: true });
-      area.addEventListener('touchcancel', () => { hidePill(); sx = sy = 0; }, { passive: true });
+      const bindSwipeArea = (area, tabName) => {
+        if (!area) return;
+        let sx = 0, sy = 0, lastDx = 0, mode = ''; // '', 'h', 'v'
+
+        const hidePill = () => {
+          pill.classList.remove('show', 'ready');
+          mode = ''; lastDx = 0;
+        };
+
+        area.addEventListener('touchstart', (e) => {
+          if (S.cfg.swipeMonth === false || curTab !== tabName) return;
+          if (tabName === 'schedule' && multi) return;
+          if (document.querySelector('.modal-bg.open')) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          const tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          const t = e.touches[0];
+          if (t.clientX < EDGE_GUARD || t.clientX > window.innerWidth - EDGE_GUARD) return;
+          sx = t.clientX; sy = t.clientY; lastDx = 0; mode = '';
+        }, { passive: true });
+
+        area.addEventListener('touchmove', (e) => {
+          if (!sx && !sy) return;
+          if (S.cfg.swipeMonth === false || curTab !== tabName || (tabName === 'schedule' && multi) || !e.touches || e.touches.length !== 1) {
+            hidePill(); sx = sy = 0; return;
+          }
+          const t = e.touches[0];
+          const dx = t.clientX - sx, dy = t.clientY - sy;
+          if (!mode) {
+            if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+            if (Math.abs(dy) > Math.abs(dx) * 0.85) { mode = 'v'; return; }
+            mode = 'h';
+            if (tabName === 'schedule') lpEnd(); // Cancel long-press if user is swiping horizontally
+          }
+          if (mode !== 'h') return;
+          lastDx = dx;
+          const dir = dx > 0 ? -1 : 1; // Right push -> previous; Left pull -> next
+          pill.textContent = targetSwipeText(tabName, dir);
+          pill.classList.add('show');
+          pill.classList.toggle('ready', Math.abs(dx) >= THRESHOLD);
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (mode === 'h' && Math.abs(lastDx) >= THRESHOLD && S.cfg.swipeMonth !== false && curTab === tabName && !(tabName === 'schedule' && multi)) {
+            const dir = lastDx > 0 ? -1 : 1;
+            hidePill(); sx = sy = 0;
+            try { navigator.vibrate?.(18); } catch (err) {}
+            if (tabName === 'stats' && statsScope !== 'month') {
+              changeStatsYear(dir);
+              playSlideAnim(document.getElementById('statsYearPanel'), dir);
+            } else {
+              changeMonth(dir);
+              const animEl = tabName === 'schedule'
+                ? document.getElementById(S.cfg.view === 'simple' ? 'calWrap' : 'dayList')
+                : document.getElementById('statsMonthPanel');
+              playSlideAnim(animEl, dir);
+            }
+            return;
+          }
+          hidePill(); sx = sy = 0;
+        };
+
+        area.addEventListener('touchend', finishSwipe, { passive: true });
+        area.addEventListener('touchcancel', () => { hidePill(); sx = sy = 0; }, { passive: true });
+      };
+
+      bindSwipeArea(document.getElementById('tabSchedule'), 'schedule');
+      bindSwipeArea(document.getElementById('tabStats'), 'stats');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -2980,6 +3052,24 @@
           }
         }
       } catch (e) { console.error(e); }
+    });
+  </script>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const refreshSharedData = () => {
+        if (document.querySelector('.modal-bg.open')) return;
+        const curY = S.year, curM = S.month;
+        load();
+        S.year = curY; S.month = curM;
+        render();
+      };
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) refreshSharedData();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refreshSharedData();
+      });
     });
   </script>
 </body>
